@@ -1,3 +1,4 @@
+export { CSSAdapter, type CSSAdapterProps } from './CSSAdapter';
 export { DefaultAdapter, type DefaultAdapterProps } from './DefaultAdapter';
 export {
   PagerViewAdapter,
