@@ -17,7 +17,7 @@ import {
   useLinkBuilder,
 } from '@react-navigation/native';
 import * as React from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, Platform, StyleSheet } from 'react-native';
 
 import type {
   NativeStackDescriptor,
@@ -119,9 +119,8 @@ export function NativeStackView({ state, descriptors }: Props) {
           return null;
         }
 
-        return (
+        const element = (
           <SceneView
-            key={route.key}
             route={route}
             descriptor={descriptor}
             previousDescriptor={previousDescriptor}
@@ -131,6 +130,19 @@ export function NativeStackView({ state, descriptors }: Props) {
             activityMode={activityMode}
             visible={isVisible}
           />
+        );
+
+        if (Platform.OS !== 'web' || !modalRouteKeys.includes(route.key)) {
+          return <React.Fragment key={route.key}>{element}</React.Fragment>;
+        }
+
+        // Keep the dialog open if focused or if there's another modal on top
+        const isDialogOpen = (isFocused || isNextScreenModal) && !isInactive;
+
+        return (
+          <Dialog key={route.key} open={isDialogOpen}>
+            {element}
+          </Dialog>
         );
       })}
     </SafeAreaProviderCompat>
@@ -256,6 +268,55 @@ const SceneView = React.memo(function SceneView({
     </ActivityView>
   );
 });
+
+const Dialog = ({
+  open,
+  children,
+}: {
+  open: boolean;
+  children: React.ReactNode;
+}) => {
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
+
+  React.useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    if (open) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else {
+      if (dialog.open) {
+        dialog.close();
+      }
+    }
+  }, [open]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
+        maxWidth: '100%',
+        maxHeight: '100%',
+        margin: 0,
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+      }}
+    >
+      {children}
+    </dialog>
+  );
+};
 
 const AnimatedHeaderHeightProvider = ({
   children,
