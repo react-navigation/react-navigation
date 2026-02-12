@@ -20,6 +20,7 @@ import {
   MaterialDarkTheme,
   MaterialLightTheme,
   type Theme,
+  ThemeProvider,
   useNavigation,
   useNavigationContainerRef,
   useTheme,
@@ -410,47 +411,57 @@ export function App() {
       ) : null}
       <LargeScreenContext.Provider value={isLargeScreen}>
         <SettingsContext.Provider value={settings}>
-          <Navigation
-            ref={navigationRef}
-            onReady={() => {
-              SplashScreen.hideAsync();
-            }}
-            theme={theme}
-            direction={isRTL ? 'rtl' : 'ltr'}
-            linking={{
-              // To test deep linking on, run the following in the Terminal:
-              // Android: npx uri-scheme@latest open "rne://simple-stack" --android
-              // iOS: npx uri-scheme@latest open "rne://simple-stack" --ios
-              prefixes: [createURL('/')],
-              // When using Dev Client, launching app from the server has an internal URL
-              // This is not a URL we can handle, so we filter it out
-              filter: (url) => !url.includes('/expo-development-client/'),
-              config: {
-                initialRouteName: 'Home',
-              },
-            }}
-            persistor={{
-              async persist(state) {
-                if (state == null) {
-                  await AsyncStorage.removeItem(NAVIGATION_PERSISTENCE_KEY);
-                } else {
-                  await AsyncStorage.setItem(NAVIGATION_PERSISTENCE_KEY, state);
-                }
-              },
-              async restore() {
-                const value = await AsyncStorage.getItem(
-                  NAVIGATION_PERSISTENCE_KEY
-                );
+          <React.Suspense
+            fallback={
+              <ThemeProvider value={theme}>
+                <Text>Loading…</Text>
+              </ThemeProvider>
+            }
+          >
+            <Navigation
+              ref={navigationRef}
+              onReady={() => {
+                SplashScreen.hideAsync();
+              }}
+              theme={theme}
+              direction={isRTL ? 'rtl' : 'ltr'}
+              linking={{
+                // To test deep linking on, run the following in the Terminal:
+                // Android: npx uri-scheme@latest open "rne://simple-stack" --android
+                // iOS: npx uri-scheme@latest open "rne://simple-stack" --ios
+                prefixes: [createURL('/')],
+                // When using Dev Client, launching app from the server has an internal URL
+                // This is not a URL we can handle, so we filter it out
+                filter: (url) => !url.includes('/expo-development-client/'),
+                config: {
+                  initialRouteName: 'Home',
+                },
+              }}
+              persistor={{
+                async persist(state) {
+                  if (state == null) {
+                    await AsyncStorage.removeItem(NAVIGATION_PERSISTENCE_KEY);
+                  } else {
+                    await AsyncStorage.setItem(
+                      NAVIGATION_PERSISTENCE_KEY,
+                      state
+                    );
+                  }
+                },
+                async restore() {
+                  const value = await AsyncStorage.getItem(
+                    NAVIGATION_PERSISTENCE_KEY
+                  );
 
-                return value ?? undefined;
-              },
-            }}
-            fallback={<Text>Loading…</Text>}
-            documentTitle={{
-              formatter: (options, route) =>
-                `${options?.title ?? route?.name} - React Navigation Example`,
-            }}
-          />
+                  return value ?? undefined;
+                },
+              }}
+              documentTitle={{
+                formatter: (options, route) =>
+                  `${options?.title ?? route?.name} - React Navigation Example`,
+              }}
+            />
+          </React.Suspense>
         </SettingsContext.Provider>
       </LargeScreenContext.Provider>
     </Providers>

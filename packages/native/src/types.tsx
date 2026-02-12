@@ -237,7 +237,7 @@ export type Persistor = {
    *
    * Should return the serialized state or a Promise which resolves to the serialized state.
    *
-   * If a Promise is returned, providing a `fallback` component is recommended.
+   * Wrap the navigation container in a Suspense boundary to show a loading screen while the promise is pending.
    */
   restore: () => PromiseLike<string | undefined> | string | undefined;
   /**

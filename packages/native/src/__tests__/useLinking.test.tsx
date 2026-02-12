@@ -8,6 +8,7 @@ import {
   useNavigationBuilder,
 } from '@react-navigation/core';
 import { act, render, waitFor } from '@testing-library/react-native';
+import { Suspense } from 'react';
 import { Linking, Text } from 'react-native';
 
 import { NavigationContainer } from '../NavigationContainer';
@@ -49,23 +50,24 @@ test('handles Linking initial URL', async () => {
   const navigation = createNavigationContainerRef<ParamListBase>();
 
   const root = await render(
-    <NavigationContainer
-      ref={navigation}
-      linking={{
-        config: {
-          screens: {
-            Home: '',
-            Profile: 'profile/:user',
+    <Suspense fallback={<Text>Loading</Text>}>
+      <NavigationContainer
+        ref={navigation}
+        linking={{
+          config: {
+            screens: {
+              Home: '',
+              Profile: 'profile/:user',
+            },
           },
-        },
-      }}
-      fallback={<Text>Loading</Text>}
-    >
-      <Stack.Navigator>
-        <Stack.Screen name="Home" component={TestScreen} />
-        <Stack.Screen name="Profile" component={TestScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+        }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home" component={TestScreen} />
+          <Stack.Screen name="Profile" component={TestScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </Suspense>
   );
 
   expect(Linking.getInitialURL).toHaveBeenCalledTimes(1);
@@ -290,24 +292,25 @@ test('handles custom initial URL', async () => {
   const navigation = createNavigationContainerRef<ParamListBase>();
 
   const root = await render(
-    <NavigationContainer
-      ref={navigation}
-      linking={{
-        getInitialURL: () => promise,
-        config: {
-          screens: {
-            Home: '',
-            Profile: 'profile/:user',
+    <Suspense fallback={<Text>Loading</Text>}>
+      <NavigationContainer
+        ref={navigation}
+        linking={{
+          getInitialURL: () => promise,
+          config: {
+            screens: {
+              Home: '',
+              Profile: 'profile/:user',
+            },
           },
-        },
-      }}
-      fallback={<Text>Loading</Text>}
-    >
-      <Stack.Navigator>
-        <Stack.Screen name="Home" component={TestScreen} />
-        <Stack.Screen name="Profile" component={TestScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+        }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home" component={TestScreen} />
+          <Stack.Screen name="Profile" component={TestScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </Suspense>
   );
 
   expect(root).toMatchInlineSnapshot(`
@@ -384,24 +387,25 @@ test("doesn't show fallback for synchronous initial URL", async () => {
   const navigation = createNavigationContainerRef<ParamListBase>();
 
   const root = await render(
-    <NavigationContainer
-      ref={navigation}
-      linking={{
-        getInitialURL: () => 'example://profile/jane',
-        config: {
-          screens: {
-            Home: '',
-            Profile: 'profile/:user',
+    <Suspense fallback={<Text>Loading</Text>}>
+      <NavigationContainer
+        ref={navigation}
+        linking={{
+          getInitialURL: () => 'example://profile/jane',
+          config: {
+            screens: {
+              Home: '',
+              Profile: 'profile/:user',
+            },
           },
-        },
-      }}
-      fallback={<Text>Loading</Text>}
-    >
-      <Stack.Navigator>
-        <Stack.Screen name="Home" component={TestScreen} />
-        <Stack.Screen name="Profile" component={TestScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+        }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home" component={TestScreen} />
+          <Stack.Screen name="Profile" component={TestScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </Suspense>
   );
 
   expect(root).toMatchInlineSnapshot(`

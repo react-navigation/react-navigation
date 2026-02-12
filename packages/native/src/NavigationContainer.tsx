@@ -9,7 +9,6 @@ import {
   type NavigationState,
   type PartialState,
   type RootParamList,
-  ThemeProvider,
   validatePathConfig,
 } from '@react-navigation/core';
 import * as React from 'react';
@@ -30,7 +29,6 @@ import type {
 import { useBackButton } from './useBackButton';
 import { useDocumentTitle } from './useDocumentTitle';
 import { useLinking } from './useLinking';
-import { type Thenable, useThenable } from './useThenable';
 
 declare global {
   var REACT_NAVIGATION_DEVTOOLS: WeakMap<
@@ -100,13 +98,6 @@ type Props<ParamList extends {}> = NavigationContainerProps & {
    */
   persistor?: Persistor | undefined;
   /**
-   * Fallback element to render until initial state is resolved.
-   * Used when deep link or persisted state is being restored asynchronously.
-   *
-   * Defaults to `null`.
-   */
-  fallback?: React.ReactElement | null | undefined;
-  /**
    * Options to configure the document title on Web.
    *
    * Updating document title is handled by default,
@@ -130,6 +121,42 @@ const PERSIST_STATE_ERROR = 'Failed to persist the navigation state.';
 const STRINGIFY_STATE_ERROR =
   'Failed to stringify the navigation state. The state will not be persisted.';
 
+function restoreState(persistor: Persistor) {
+  const parse = (
+    serializedState: string | undefined
+  ): InitialState | undefined => {
+    if (serializedState == null) {
+      return undefined;
+    }
+
+    try {
+      return persistor.parse
+        ? persistor.parse(serializedState)
+        : JSON.parse(serializedState);
+    } catch (e) {
+      console.error(PARSE_STATE_ERROR, e);
+
+      return undefined;
+    }
+  };
+
+  try {
+    const result = persistor.restore();
+
+    return result != null && typeof result === 'object' && 'then' in result
+      ? Promise.resolve(result).then(parse, (e) => {
+          console.error(RESTORE_STATE_ERROR, e);
+
+          return undefined;
+        })
+      : parse(result);
+  } catch (e) {
+    console.error(RESTORE_STATE_ERROR, e);
+
+    return undefined;
+  }
+}
+
 /**
  * Container component that manages the navigation state.
  *
@@ -140,7 +167,6 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
   theme = LightTheme,
   linking,
   persistor,
-  fallback = null,
   documentTitle,
   onStateChange,
   ref,
@@ -196,61 +222,38 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
     }
   });
 
-  const [isLinkStateResolved, initialStateFromLink] = useThenable(() => {
-    if (rest.initialState != null || !linkingConfig.options.enabled) {
+  const [initialState] = React.useState(() => {
+    if (rest.initialState != null) {
       return undefined;
     }
 
-    return getInitialState();
+    const isLinkingEnabled = linkingConfig.options.enabled;
+    const linkState = isLinkingEnabled ? getInitialState() : undefined;
+    const persistedState =
+      (IS_NATIVE || !isLinkingEnabled) && persistor != null
+        ? restoreState(persistor)
+        : undefined;
+
+    if (linkState instanceof Promise || persistedState instanceof Promise) {
+      return Promise.all([linkState, persistedState]).then(
+        ([link, persisted]) => ({ state: link ?? persisted }),
+        (error: unknown) => ({ error })
+      );
+    }
+
+    return linkState ?? persistedState;
   });
 
-  const isPersistenceSupported = IS_NATIVE || !linkingConfig.options.enabled;
+  const [canSuspend, setCanSuspend] = React.useState(false);
 
-  const [isPersistedStateResolved, initialStateFromPersisted] = useThenable(
-    (): InitialState | undefined | Thenable<InitialState | undefined> => {
-      if (
-        isPersistenceSupported === false ||
-        rest.initialState != null ||
-        persistor == null
-      ) {
-        return undefined;
-      }
-
-      const parse = (
-        serializedState: string | undefined
-      ): InitialState | undefined => {
-        if (serializedState == null) {
-          return undefined;
-        }
-
-        try {
-          return persistor.parse
-            ? persistor.parse(serializedState)
-            : JSON.parse(serializedState);
-        } catch (e) {
-          console.error(PARSE_STATE_ERROR, e);
-
-          return undefined;
-        }
-      };
-
-      try {
-        const result = persistor.restore();
-
-        return result != null && typeof result === 'object' && 'then' in result
-          ? result.then(parse, (e) => {
-              console.error(RESTORE_STATE_ERROR, e);
-
-              return undefined;
-            })
-          : parse(result);
-      } catch (e) {
-        console.error(RESTORE_STATE_ERROR, e);
-
-        return undefined;
-      }
+  React.useLayoutEffect(() => {
+    if (initialState instanceof Promise) {
+      // FIXME: React discards state on a suspended first render. Enable
+      // suspension after the first commit so retries reuse the same promise.
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
+      setCanSuspend(true);
     }
-  );
+  }, [initialState]);
 
   const onPersistState = (state: Readonly<NavigationState> | undefined) => {
     if (persistor == null) {
@@ -303,16 +306,16 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
   // @ts-expect-error not sure why this is not working
   React.useImperativeHandle(ref, () => refContainer.current);
 
-  const isStateReady =
-    rest.initialState != null ||
-    (isLinkStateResolved && isPersistedStateResolved);
+  const state = rest.initialState ?? initialState;
 
-  if (!isStateReady) {
-    return (
-      <LocaleDirContext.Provider value={direction}>
-        <ThemeProvider value={theme}>{fallback}</ThemeProvider>
-      </LocaleDirContext.Provider>
-    );
+  if (!canSuspend && state instanceof Promise) {
+    return null;
+  }
+
+  const loaded = state instanceof Promise ? React.use(state) : { state };
+
+  if ('error' in loaded) {
+    throw loaded.error;
   }
 
   return (
@@ -321,11 +324,7 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
         <BaseNavigationContainer
           {...rest}
           theme={theme}
-          initialState={
-            rest.initialState ??
-            initialStateFromLink ??
-            initialStateFromPersisted
-          }
+          initialState={loaded.state}
           onStateChange={(state) => {
             onStateChange?.(state);
             onPersistState(state);

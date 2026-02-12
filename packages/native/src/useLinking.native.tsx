@@ -4,7 +4,6 @@ import {
   type NavigationContainerRef,
   type NavigationState,
   type ParamListBase,
-  type PartialState,
   useNavigationIndependentTree,
 } from '@react-navigation/core';
 import * as React from 'react';
@@ -12,7 +11,6 @@ import { Linking, Platform } from 'react-native';
 
 import { getStateFromHref } from './getStateFromHref';
 import type { LinkingOptions } from './types';
-import type { Thenable } from './useThenable';
 
 const linkingHandlers = new Set<symbol>();
 
@@ -139,33 +137,19 @@ export function useLinking<ParamList extends ParamListBase>(
   );
 
   const getInitialState = React.useCallback(() => {
-    let state: PartialState<NavigationState> | undefined;
-
-    if (enabledRef.current) {
-      const url = getInitialURLRef.current();
-
-      if (url != null) {
-        if (typeof url !== 'string') {
-          return url.then((url) => {
-            const state = getStateFromURL(url, undefined);
-
-            return state;
-          });
-        }
-      }
-
-      state = getStateFromURL(url, undefined);
+    if (!enabledRef.current) {
+      return undefined;
     }
 
-    const thenable: Thenable<PartialState<NavigationState> | undefined> = {
-      then(
-        onfulfilled?: (state: PartialState<NavigationState> | undefined) => void
-      ) {
-        return Promise.resolve(onfulfilled ? onfulfilled(state) : state);
-      },
-    };
+    const url = getInitialURLRef.current();
 
-    return thenable;
+    if (url != null && typeof url !== 'string') {
+      return Promise.resolve(url).then((value) =>
+        getStateFromURL(value, undefined)
+      );
+    }
+
+    return getStateFromURL(url, undefined);
   }, [getStateFromURL]);
 
   React.useEffect(() => {

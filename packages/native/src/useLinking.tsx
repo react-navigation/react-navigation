@@ -16,7 +16,6 @@ import * as React from 'react';
 import { createMemoryHistory } from './createMemoryHistory';
 import { ServerContext } from './server/ServerContext';
 import type { LinkingOptions } from './types';
-import type { Thenable } from './useThenable';
 
 /**
  * History delta already applied by the browser when handling `popstate`
@@ -334,13 +333,7 @@ export function useLinking<ParamList extends ParamListBase>(
       }
     }
 
-    const thenable: Thenable<PartialState<NavigationState> | undefined> = {
-      then(onfulfilled) {
-        return Promise.resolve(onfulfilled ? onfulfilled(value) : value);
-      },
-    };
-
-    return thenable;
+    return value;
     // eslint-disable-next-line @eslint-react/exhaustive-deps
   }, []);
 

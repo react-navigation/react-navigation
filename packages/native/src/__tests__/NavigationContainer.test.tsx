@@ -8,6 +8,7 @@ import {
   useNavigationBuilder,
 } from '@react-navigation/core';
 import { act, render, screen, waitFor } from '@testing-library/react-native';
+import { Suspense } from 'react';
 import { Text } from 'react-native';
 
 import { NavigationContainer } from '../NavigationContainer';
@@ -36,21 +37,23 @@ test('renders fallback before state is restored asynchronously', async () => {
   const navigation = createNavigationContainerRef<ParamListBase>();
 
   const { promise, resolve } = Promise.withResolvers<string | undefined>();
+  const restore = jest.fn(() => promise);
 
   await render(
-    <NavigationContainer
-      ref={navigation}
-      fallback={<Text>Loading</Text>}
-      persistor={{
-        persist() {},
-        restore: () => promise,
-      }}
-    >
-      <Stack.Navigator>
-        <Stack.Screen name="Home" component={TestScreen} />
-        <Stack.Screen name="Profile" component={TestScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Suspense fallback={<Text>Loading</Text>}>
+      <NavigationContainer
+        ref={navigation}
+        persistor={{
+          persist() {},
+          restore,
+        }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home" component={TestScreen} />
+          <Stack.Screen name="Profile" component={TestScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </Suspense>
   );
 
   expect(screen.getByText('Loading')).toBeOnTheScreen();
@@ -66,6 +69,7 @@ test('renders fallback before state is restored asynchronously', async () => {
 
   expect(screen.getByText('Profile{"user":"jane"}')).toBeOnTheScreen();
   expect(screen.queryByText('Loading')).not.toBeOnTheScreen();
+  expect(restore).toHaveBeenCalledTimes(1);
 
   expect(navigation.getCurrentRoute()).toMatchObject({
     name: 'Profile',
@@ -240,22 +244,23 @@ test('renders navigation tree immediately when state is restored synchronously',
   const navigation = createNavigationContainerRef<ParamListBase>();
 
   await render(
-    <NavigationContainer
-      ref={navigation}
-      fallback={<Text>Loading</Text>}
-      persistor={{
-        persist() {},
-        restore: () =>
-          JSON.stringify({
-            routes: [{ name: 'Profile', params: { user: 'jane' } }],
-          }),
-      }}
-    >
-      <Stack.Navigator>
-        <Stack.Screen name="Home" component={TestScreen} />
-        <Stack.Screen name="Profile" component={TestScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Suspense fallback={<Text>Loading</Text>}>
+      <NavigationContainer
+        ref={navigation}
+        persistor={{
+          persist() {},
+          restore: () =>
+            JSON.stringify({
+              routes: [{ name: 'Profile', params: { user: 'jane' } }],
+            }),
+        }}
+      >
+        <Stack.Navigator>
+          <Stack.Screen name="Home" component={TestScreen} />
+          <Stack.Screen name="Profile" component={TestScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </Suspense>
   );
 
   expect(screen.getByText('Profile{"user":"jane"}')).toBeOnTheScreen();
