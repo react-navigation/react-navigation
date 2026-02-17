@@ -27,6 +27,7 @@ import { NativeStackFormSheet } from './Screens/NativeStackFormSheet';
 import { NativeStackHeaderCustomization } from './Screens/NativeStackHeaderCustomization';
 import { NativeStackPreloadFlow } from './Screens/NativeStackPreloadFlow';
 import { NativeStackPreventRemove } from './Screens/NativeStackPreventRemove';
+import { NativeStackZoom } from './Screens/NativeStackZoom';
 import { NavigatorLayout } from './Screens/NavigatorLayout';
 import { ScreenLayout } from './Screens/ScreenLayout';
 import { StackAnimations } from './Screens/StackAnimations';
@@ -55,6 +56,7 @@ export const SCREENS = {
   NativeStackHeaderCustomization,
   NativeStackPreloadFlow,
   NativeStackPreventRemove,
+  NativeStackZoom,
   StackAnimations,
   StackBasic,
   StackCardModal,
