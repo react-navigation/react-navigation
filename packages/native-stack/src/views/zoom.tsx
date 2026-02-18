@@ -133,9 +133,11 @@ export function ZoomTarget({
       routeKey,
       sourceId: sourceId ?? id,
       targetId: id,
-      dimmingColor,
-      dimmingBlurEffect,
-      interactiveDismissEnabled,
+      ...(dimmingColor === undefined ? {} : { dimmingColor }),
+      ...(dimmingBlurEffect === undefined ? {} : { dimmingBlurEffect }),
+      ...(interactiveDismissEnabled === undefined
+        ? {}
+        : { interactiveDismissEnabled }),
     });
 
     return () => {

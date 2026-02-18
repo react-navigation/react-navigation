@@ -1,8 +1,6 @@
-/* eslint-disable import-x/no-default-export */
-
 import {
   codegenNativeComponent,
-  CodegenTypes,
+  type CodegenTypes,
   type ViewProps,
 } from 'react-native';
 
