@@ -33,6 +33,7 @@ import {
   ScreenStackItem,
 } from 'react-native-screens';
 
+import ZoomTransitionEnablerNativeComponent from '../native/ZoomTransitionEnablerNativeComponent';
 import type {
   NativeStackDescriptor,
   NativeStackDescriptorMap,
@@ -472,8 +473,16 @@ const SceneView = React.memo(function SceneView({
         >
           <HeaderBackContext.Provider value={headerBack}>
             <ZoomTransitionRouteKeyContext.Provider value={route.key}>
+              {Platform.OS === 'ios' ? (
+                <ZoomTransitionEnablerNativeComponent
+                  collapsable={false}
+                  routeKey={route.key}
+                  style={styles.zoomTransitionEnabler}
+                />
+              ) : null}
               {render()}
-            </ZoomTransitionRouteKeyContext.Provider>          </HeaderBackContext.Provider>
+            </ZoomTransitionRouteKeyContext.Provider>
+          </HeaderBackContext.Provider>
         </HeaderShownContext.Provider>
       </HeaderHeightContext.Provider>
     </AnimatedHeaderHeightContext.Provider>
@@ -670,5 +679,10 @@ const styles = StyleSheet.create({
   },
   background: {
     overflow: 'hidden',
+  },
+  zoomTransitionEnabler: {
+    width: 0,
+    height: 0,
+    opacity: 0,
   },
 });
