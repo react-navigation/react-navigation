@@ -1,9 +1,109 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { emitKeypressEvents } from 'node:readline';
 import { pipeline } from 'node:stream/promises';
+import { styleText } from 'node:util';
 
 import config from 'react-native-builder-bob/vite-config';
 import { defaultServerConditions, defineConfig, mergeConfig } from 'vite';
+
+function shortcuts() {
+  return {
+    name: 'shortcuts',
+    configureServer(server) {
+      const keys = [
+        {
+          key: 'u',
+          description: 'show server url',
+          action: () => {
+            server.config.logger.info('');
+            server.printUrls();
+          },
+        },
+        {
+          key: 'o',
+          description: 'open in browser',
+          action: () => server.openBrowser(),
+        },
+        {
+          key: '?',
+          description: 'show url and shortcuts',
+          action: () => {
+            server.config.logger.info('');
+            server.printUrls();
+            help();
+          },
+        },
+      ];
+
+      const help = () => {
+        server.config.logger.info('');
+
+        for (const s of keys) {
+          server.config.logger.info(
+            styleText('dim', '  ➜  Press ') +
+              styleText('bold', s.key) +
+              styleText('dim', ` │ `) +
+              styleText('reset', s.description)
+          );
+        }
+      };
+
+      // Prevent Vite's default readline-based shortcuts on initial start.
+      // On restart, Vite calls the internal bindCLIShortcuts directly (bypassing this),
+      // so shortcuts are set up in the returned function below which runs on every start.
+      server.bindCLIShortcuts = () => {
+        help();
+      };
+
+      return () => {
+        if (!server.httpServer || !process.stdin.isTTY || process.env.CI) {
+          return;
+        }
+
+        emitKeypressEvents(process.stdin);
+
+        process.stdin.setRawMode(true);
+
+        const onKeypress = async (str, key) => {
+          if (key?.ctrl && key.name === 'c') {
+            server.close();
+            process.exit(130);
+          }
+
+          if (key?.ctrl || key?.meta || !str) {
+            return;
+          }
+
+          const shortcut = keys.find((s) => s.key === str);
+
+          if (!shortcut) {
+            return;
+          }
+
+          process.stdin.off('keypress', onKeypress);
+
+          try {
+            await shortcut.action();
+          } finally {
+            process.stdin.on('keypress', onKeypress);
+          }
+        };
+
+        process.stdin.on('keypress', onKeypress);
+
+        server.httpServer.on('close', () => {
+          process.stdin.off('keypress', onKeypress);
+
+          if (process.stdin.listenerCount('keypress') === 0) {
+            process.stdin.setRawMode(false);
+          }
+        });
+      };
+    },
+  };
+}
+
 
 import pack from '../package.json' with { type: 'json' };
 
@@ -53,6 +153,7 @@ export default defineConfig((env) => {
       },
     },
     plugins: [
+      shortcuts(),
       {
         name: 'react-native-web-import',
         enforce: 'pre',
