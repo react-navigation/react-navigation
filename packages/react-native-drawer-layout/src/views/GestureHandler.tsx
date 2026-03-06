@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { View } from 'react-native';
 import type {
   PanGesture,
   PanGestureConfig,
@@ -19,7 +18,26 @@ export const GestureDetector = ({
   return <>{children}</>;
 };
 
-export const GestureHandlerRootView: typeof View = View;
+export function GestureHandlerRootView({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: React.CSSProperties | undefined;
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flex: 1,
+        flexDirection: 'column',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function usePanGesture(config: PanGestureConfig) {
   React.useDebugValue(config);

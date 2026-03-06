@@ -126,7 +126,7 @@ const DrawerMasterDetailNavigator = createDrawerNavigator({
     <Navigator
       screenOptions={{
         drawerType: isLargeScreen ? 'permanent' : 'back',
-        drawerStyle: isLargeScreen ? null : { width: '100%' },
+        drawerStyle: isLargeScreen ? undefined : { width: '100%' },
       }}
     />
   );

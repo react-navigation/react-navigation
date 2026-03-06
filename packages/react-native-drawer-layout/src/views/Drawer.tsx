@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
 import useLatestCallback from 'use-latest-callback';
 
 import type { DrawerProps } from '../types';
@@ -22,10 +21,9 @@ export function Drawer({
   renderDrawerContent,
   children,
   style,
-}: DrawerProps) {
-  const flattenedDrawerStyle = StyleSheet.flatten(drawerStyle) || {};
+}: DrawerProps<React.CSSProperties>) {
   const drawerWidth = getDrawerWidthWeb({
-    drawerStyle: flattenedDrawerStyle,
+    drawerStyle: drawerStyle || {},
   });
 
   const progress = useFakeSharedValue(open ? 1 : 0);
@@ -34,7 +32,7 @@ export function Drawer({
     progress.set(open ? 1 : 0);
   }, [open, progress]);
 
-  const drawerRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const drawerRef = React.useRef<HTMLDivElement>(null);
 
   const onTransitionStartLatest = useLatestCallback((e: TransitionEvent) => {
     if (e.target === e.currentTarget && e.propertyName === 'transform') {
@@ -49,11 +47,7 @@ export function Drawer({
   });
 
   React.useEffect(() => {
-    const element =
-      typeof HTMLElement !== 'undefined' &&
-      drawerRef.current instanceof HTMLElement
-        ? drawerRef.current
-        : null;
+    const element = drawerRef.current;
 
     element?.addEventListener('transitionstart', onTransitionStartLatest);
     element?.addEventListener('transitionend', onTransitionEndLatest);
@@ -99,37 +93,31 @@ export function Drawer({
       : null;
 
   const drawerElement = (
-    <View
+    <div
       key="drawer"
       ref={drawerRef}
-      style={[
-        styles.drawer,
-        {
-          position: drawerType === 'permanent' ? 'relative' : 'absolute',
-          zIndex: drawerType === 'back' ? -1 : 1,
-        },
-        // FIXME: width contains `px` on web
-        { width: drawerWidth } as ViewStyle,
-        drawerType !== 'permanent'
-          ? // Position drawer off-screen by default in closed state
-            // And add a translation only when drawer is open
-            // So changing position in closed state won't trigger a visible transition
-            drawerPosition === 'right'
+      style={{
+        ...styles.drawer,
+        position: drawerType === 'permanent' ? 'relative' : 'absolute',
+        zIndex: drawerType === 'back' ? -1 : 1,
+        width: drawerWidth,
+        ...(drawerType !== 'permanent'
+          ? drawerPosition === 'right'
             ? { right: `calc(${drawerWidth} * -1)` }
             : { left: `calc(${drawerWidth} * -1)` }
-          : null,
-        drawerAnimatedStyle,
-        drawerStyle,
-      ]}
+          : null),
+        ...drawerAnimatedStyle,
+        ...drawerStyle,
+      }}
     >
       <Inert enabled={drawerType !== 'permanent' && !isOpen}>
         {renderDrawerContent()}
       </Inert>
-    </View>
+    </div>
   );
 
   const mainContent = (
-    <View key="content" style={[styles.content, contentAnimatedStyle]}>
+    <div key="content" style={{ ...styles.content, ...contentAnimatedStyle }}>
       <Inert enabled={drawerType !== 'permanent' && isOpen}>{children}</Inert>
       {drawerType !== 'permanent' ? (
         <Overlay
@@ -140,16 +128,16 @@ export function Drawer({
           accessibilityLabel={overlayAccessibilityLabel}
         />
       ) : null}
-    </View>
+    </div>
   );
 
   return (
     <DrawerProgressContext.Provider value={progress}>
-      <View style={[styles.container, style]}>
+      <div style={{ ...styles.container, ...style }}>
         {!isRight && drawerElement}
         {mainContent}
         {isRight && drawerElement}
-      </View>
+      </div>
     </DrawerProgressContext.Provider>
   );
 }
@@ -178,18 +166,31 @@ function Inert({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   container: {
+    position: 'relative',
+    display: 'flex',
     flex: 1,
     flexDirection: 'row',
   },
   drawer: {
+    display: 'flex',
+    flexDirection: 'column',
+    flexShrink: 0,
+    boxSizing: 'border-box',
+    borderStyle: 'solid',
+    borderWidth: 0,
     top: 0,
     bottom: 0,
     maxWidth: '100%',
     backgroundColor: 'white',
   },
   content: {
+    position: 'relative',
+    display: 'flex',
     flex: 1,
+    flexDirection: 'column',
+    minHeight: 0,
+    minWidth: 0,
   },
-});
+} satisfies Record<string, React.CSSProperties>;

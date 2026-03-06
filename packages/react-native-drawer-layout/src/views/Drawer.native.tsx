@@ -86,8 +86,7 @@ export function Drawer({
   children,
   style,
 }: DrawerProps) {
-  const { width: customWidth, maxWidth: customMaxWidth } =
-    StyleSheet.flatten(drawerStyle) || {};
+  const { width: customWidth, maxWidth: customMaxWidth } = drawerStyle ?? {};
 
   const isOpen = drawerType === 'permanent' ? true : open;
   const isRight = drawerPosition === 'right';
@@ -664,7 +663,8 @@ export function Drawer({
   });
 
   return (
-    <GestureHandlerRootView style={[styles.container, style]}>
+    // @ts-expect-error: TS resolves web stub types, but native uses real GestureHandlerRootView
+    <GestureHandlerRootView style={{ ...styles.container, ...style }}>
       <DrawerProgressContext.Provider value={progress}>
         <DrawerGestureContext.Provider value={pan}>
           <GestureDetector gesture={pan}>
@@ -699,6 +699,7 @@ export function Drawer({
                     open={open}
                     progress={progress}
                     onPress={() => toggleDrawer(false)}
+                    // @ts-expect-error: TS resolves web Overlay types, native uses real Overlay
                     style={overlayStyle}
                     accessibilityLabel={overlayAccessibilityLabel}
                   />
