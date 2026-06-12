@@ -24,6 +24,8 @@ import type { Thenable } from './useThenable';
  */
 type PopStateDelta = number | 'replace';
 
+const getPathWithoutHash = (path: string) => path.split('#')[0] ?? '';
+
 const getRoutesUntilIndex = (state: NavigationState) =>
   state.routes.slice(0, state.index + 1);
 
@@ -347,7 +349,12 @@ export function useLinking<ParamList extends ParamListBase>(
   const previousIndexRef = React.useRef<number | undefined>(undefined);
   const previousStateRef = React.useRef<NavigationState | undefined>(undefined);
   const pendingPopStateRef = React.useRef<
-    { state: NavigationState | undefined; delta: PopStateDelta } | undefined
+    | {
+        state: NavigationState | undefined;
+        delta: PopStateDelta;
+        path: string;
+      }
+    | undefined
   >(undefined);
 
   React.useEffect(() => {
@@ -366,7 +373,8 @@ export function useLinking<ParamList extends ParamListBase>(
 
       const { location } = window;
 
-      const path = location.pathname + location.search;
+      const fullPath = location.pathname + location.search + location.hash;
+      const path = getPathWithoutHash(fullPath);
       const index = history.index;
 
       const previousIndex = previousIndexRef.current ?? 0;
@@ -432,6 +440,7 @@ export function useLinking<ParamList extends ParamListBase>(
           pendingPopStateRef.current = {
             state: navigation.getRootState(),
             delta: pendingDelta,
+            path: fullPath,
           };
         } else if (removePrevented) {
           rollbackHistory();
@@ -463,12 +472,16 @@ export function useLinking<ParamList extends ParamListBase>(
       // Otherwise, we'll handle it like a regular deep link
       const record = history.get(index);
 
-      if (record?.path === path && record?.state) {
+      if (record?.path === fullPath && record?.state) {
         const pending = pendingPopStateRef.current;
 
         // Use the state synced to browser history or the result of a pending traversal,
         // since the store may already contain another navigation that hasn't committed yet.
         const currentState = pending?.state ?? previousStateRef.current;
+
+        if (isEqual(currentState, record.state)) {
+          return;
+        }
 
         const [currentFocused, recordFocused] = findMatchingState(
           currentState,
@@ -575,7 +588,7 @@ export function useLinking<ParamList extends ParamListBase>(
           // Ignore any errors from deep linking.
           // This could happen in case of malformed links, navigation object not being initialized etc.
           console.warn(
-            `An error occurred when trying to handle the link '${path}': ${
+            `An error occurred when trying to handle the link '${fullPath}': ${
               typeof e === 'object' && e != null && 'message' in e
                 ? e.message
                 : e
@@ -607,7 +620,7 @@ export function useLinking<ParamList extends ParamListBase>(
 
         try {
           stateForPath = getStateFromPathRef.current(
-            route.path,
+            getPathWithoutHash(route.path),
             configRef.current
           );
         } catch (e) {
@@ -643,9 +656,10 @@ export function useLinking<ParamList extends ParamListBase>(
         route &&
         'key' in previousRoute &&
         'key' in route &&
-        previousRoute.key === route.key
+        previousRoute.key === route.key &&
+        !path.includes('#')
       ) {
-        path = path + location.hash;
+        path = path + window.location.hash;
       }
 
       return path;
@@ -694,9 +708,15 @@ export function useLinking<ParamList extends ParamListBase>(
       const stateForPath = getStateForPath(state, navigation.getState());
 
       const route = findFocusedRoute(stateForPath);
-      const path = getPathForRoute(route, stateForPath);
+      const generatedPath = getPathForRoute(route, stateForPath);
+      const pending = pendingPopStateRef.current;
+      const path =
+        pending &&
+        getPathWithoutHash(generatedPath) === getPathWithoutHash(pending.path)
+          ? pending.path
+          : generatedPath;
 
-      const pendingPopStateDelta = pendingPopStateRef.current?.delta;
+      const pendingPopStateDelta = pending?.delta;
 
       previousStateRef.current = state;
       pendingPopStateRef.current = undefined;
