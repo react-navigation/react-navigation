@@ -151,7 +151,7 @@ export type QueryParamInput = string | string[] | null | undefined;
  * Supports repeated params with `+` and `*` suffixes as strings.
  * Params must start with `:` at the beginning of a segment (after `/`).
  */
-type ExtractParamStrings<Path extends string> =
+export type ExtractParamStrings<Path extends string> =
   Path extends `${infer Segment}/${infer Rest}`
     ? ExtractSegmentParam<Segment> & ExtractParamStrings<Rest>
     : ExtractSegmentParam<Path>;
