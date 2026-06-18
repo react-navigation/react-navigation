@@ -1,0 +1,41 @@
+diff --git a/lib/src/targets/typescript.js b/lib/src/targets/typescript.js
+index a48ec13f6ee13f433c8b611113c4436e17956c8b..d5f212f56e46294f6673bcb4f36cc7ce9f56d7c6 100644
+--- a/lib/src/targets/typescript.js
++++ b/lib/src/targets/typescript.js
+@@ -6,7 +6,8 @@ import fs from 'fs-extra';
+ import { glob } from 'glob';
+ import JSON5 from 'json5';
+ import kleur from 'kleur';
+-import ts from 'typescript';
++import * as ts from 'typescript/ast';
++import { API } from 'typescript/sync';
+ import which from 'which';
+ import { isCodegenSpec } from "../utils/isCodegenSpec.js";
+ import { resolveModuleSpecifier, SOURCE_EXTENSIONS, } from "../utils/resolveModuleSpecifier.js";
+@@ -33,6 +34,7 @@ const getModuleSpecifier = (node) => {
+     return undefined;
+ };
+ const rewriteDeclarationImports = async (output, source, root, codegenEnabled) => {
++    using api = new API();
+     const isCodegenImport = (filepath, specifier) => {
+         if (!codegenEnabled || !specifier.startsWith('.')) {
+             return false;
+@@ -58,7 +60,8 @@ const rewriteDeclarationImports = async (output, source, root, codegenEnabled) =
+             .slice(i, i + DECLARATION_REWRITE_BATCH_SIZE)
+             .map(async (filepath) => {
+             const code = await fs.readFile(filepath, 'utf-8');
+-            const sourceFile = ts.createSourceFile(filepath, code, ts.ScriptTarget.Latest, true);
++            using file = api.createSourceFile(filepath, code);
++            const { sourceFile } = file;
+             // Collect text changes before writing the file.
+             const replacements = [];
+             const addReplacement = (node) => {
+@@ -85,7 +88,7 @@ const rewriteDeclarationImports = async (output, source, root, codegenEnabled) =
+                 if (specifier && !isCodegenImport(filepath, specifier.text)) {
+                     addReplacement(specifier);
+                 }
+-                ts.forEachChild(node, visit);
++                node.forEachChild(visit);
+             };
+             visit(sourceFile);
+             if (replacements.length) {
