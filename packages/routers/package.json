@@ -46,8 +46,8 @@
   "devDependencies": {
     "@jest/globals": "^30.5.2",
     "del-cli": "^8.0.1",
-    "react-native-builder-bob": "^0.44.1",
-    "typescript": "^6.0.3"
+    "react-native-builder-bob": "^0.44.2",
+    "typescript": "^7.1.2"
   },
   "react-native-builder-bob": {
     "source": "src",
