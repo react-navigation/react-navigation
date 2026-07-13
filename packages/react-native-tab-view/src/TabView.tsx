@@ -10,7 +10,7 @@ import {
 
 import { DefaultAdapter } from './DefaultAdapter';
 import { SceneView } from './SceneView';
-import { TabBar } from './TabBar';
+import { TabBar, type Props as TabBarProps } from './TabBar';
 import type {
   AdapterCommonProps,
   AdapterProps,
@@ -146,6 +146,14 @@ export type Props<T extends Route> = AdapterCommonProps & {
 
 const renderLazyPlaceholderDefault = () => null;
 
+const renderTabBarDefault = <T extends Route>(props: TabBarProps<T>) => (
+  <TabBar {...props} />
+);
+
+const renderAdapterDefault = (props: AdapterProps) => (
+  <DefaultAdapter {...props} />
+);
+
 export function TabView<T extends Route>({
   onIndexChange,
   onTabSelect,
@@ -157,8 +165,8 @@ export function TabView<T extends Route>({
   onSwipeStart,
   onSwipeEnd,
   renderLazyPlaceholder = renderLazyPlaceholderDefault,
-  renderTabBar = (props) => <TabBar {...props} />,
-  renderAdapter = (props) => <DefaultAdapter {...props} />,
+  renderTabBar = renderTabBarDefault,
+  renderAdapter = renderAdapterDefault,
   pagerStyle,
   style,
   direction = I18nManager.getConstants().isRTL ? 'rtl' : 'ltr',
