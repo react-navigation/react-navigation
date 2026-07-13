@@ -1,1 +1,8 @@
-{"m":{"p":"nano","h":"86ead0027721c577e1d682b51652484c1077f08d4663e23d43ad3f34d726c3eb"},"s":{"for-you":"nano.for-you"},"d":{"for-you":"nano_for_you"}}
+{
+  "m": {
+    "p": "nano",
+    "h": "86ead0027721c577e1d682b51652484c1077f08d4663e23d43ad3f34d726c3eb"
+  },
+  "s": { "for-you": "nano.for-you" },
+  "d": { "for-you": "nano_for_you" }
+}

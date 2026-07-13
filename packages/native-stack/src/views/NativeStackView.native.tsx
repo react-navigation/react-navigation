@@ -273,6 +273,7 @@ const SceneView = React.memo(function SceneView({
   // eslint-disable-next-line @eslint-react/exhaustive-deps
   const setHeaderHeightDebounced = React.useCallback(
     // Debounce the header height updates to avoid excessive re-renders
+    // oxlint-disable-next-line react/use-memo
     debounce(setHeaderHeight, 100),
     []
   );

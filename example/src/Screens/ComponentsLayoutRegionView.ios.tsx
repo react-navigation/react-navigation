@@ -24,6 +24,7 @@ import {
   View,
 } from 'react-native';
 import Animated, {
+  createAnimatedComponent,
   useAnimatedStyle,
   useEvent,
   useSharedValue,
@@ -54,7 +55,7 @@ type Dino = {
 const BAR_HEIGHT = 44;
 const SIDEBAR_WIDTH = 300;
 
-const AnimatedLayoutRegionView = Animated.createAnimatedComponent(
+const AnimatedLayoutRegionView = createAnimatedComponent(
   UNSTABLE_LayoutRegionView
 );
 
