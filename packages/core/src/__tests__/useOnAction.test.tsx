@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import {
   CommonActions,
   type DefaultRouterOptions,
+  type NavigationAction,
   type NavigationState,
   type ParamListBase,
   type PartialState,
@@ -795,7 +796,10 @@ test("emits 'beforeRemove' when removing a screen", async () => {
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -936,7 +940,10 @@ test("emits 'beforeRemove' when removing a child screen", async () => {
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -1105,7 +1112,10 @@ test("emits 'beforeRemove' when removing a grand child screen", async () => {
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -1313,7 +1323,10 @@ test("emits 'beforeRemove' for multiple removed screens in reverse order", async
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>

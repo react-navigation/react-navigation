@@ -278,7 +278,9 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
     ]
   );
 
-  const navigation: GenericNavigation<ParamListBase> = React.useMemo(() => {
+  const navigation = React.useMemo<
+    GenericNavigation<ParamListBase, NavigationAction>
+  >(() => {
     const events = emitter.create('root');
 
     const dispatch = (

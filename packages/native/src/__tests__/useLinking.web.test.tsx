@@ -2240,10 +2240,7 @@ test('replaces an interrupted destination when navigating again from the visible
     return (
       <button
         type="button"
-        onClick={() =>
-          // @ts-expect-error: the test navigator's routes differ from the registered root routes
-          navigation.dispatch(CommonActions.navigate('Settings'))
-        }
+        onClick={() => navigation.dispatch(CommonActions.navigate('Settings'))}
       >
         Open settings
       </button>
@@ -3258,7 +3255,10 @@ test("doesn't add history entry for navigation interrupted before commit", async
     return <Text>Profile</Text>;
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   render(
     <NavigationContainer ref={navigation} linking={linking}>
@@ -3412,7 +3412,10 @@ test('queues replace while programmatic back is delayed', async () => {
     },
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   render(
     <NavigationContainer ref={navigation} linking={linking}>
@@ -3672,7 +3675,10 @@ test('syncs a delayed multi-entry programmatic pop', async () => {
     },
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   render(
     <NavigationContainer ref={navigation} linking={linking}>

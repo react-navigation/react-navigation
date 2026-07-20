@@ -41,7 +41,7 @@ export function usePreventRemove(
   }, [id, routeKey, preventRemove, notifyPreventRemove]);
 
   const beforeRemoveListener = useLatestCallback<
-    EventListenerCallback<EventMapCore<any, any>, 'beforeRemove'>
+    EventListenerCallback<EventMapCore<any>, 'beforeRemove'>
   >((e) => {
     if (!preventRemove) {
       return;

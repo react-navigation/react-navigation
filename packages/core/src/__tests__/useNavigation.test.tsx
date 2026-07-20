@@ -214,7 +214,6 @@ test('dispatches to the root navigator by default and preserves explicit targets
   const target = ref.getRootState()?.routes[0]!.state!.key;
 
   act(() => {
-    // @ts-expect-error: the test navigator's routes differ from the registered root routes
     dispatch(() => ({
       ...CommonActions.navigate('second'),
       target,
@@ -241,7 +240,6 @@ test('dispatches to the root navigator by default and preserves explicit targets
   );
 
   act(() => {
-    // @ts-expect-error: the test navigator's routes differ from the registered root routes
     dispatch(() => CommonActions.navigate('second'));
   });
 
@@ -331,7 +329,6 @@ test('emits state events from the root navigator', async () => {
         );
       });
 
-      // @ts-expect-error: the test navigator's routes differ from the registered root routes
       navigation.dispatch(CommonActions.navigate('second'));
 
       return unsubscribe;

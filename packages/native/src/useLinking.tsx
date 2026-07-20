@@ -4,6 +4,7 @@ import {
   getActionFromState as getActionFromStateDefault,
   getPathFromState as getPathFromStateDefault,
   getStateFromPath as getStateFromPathDefault,
+  type NavigationAction,
   type NavigationContainerRef,
   type NavigationState,
   type ParamListBase,
@@ -229,7 +230,10 @@ const series = (cb: () => Promise<void>) => {
 const linkingHandlers = new Set<symbol>();
 
 export function useLinking<ParamList extends ParamListBase>(
-  ref: React.RefObject<NavigationContainerRef<ParamList> | null>,
+  ref: React.RefObject<NavigationContainerRef<
+    ParamList,
+    NavigationAction
+  > | null>,
   {
     enabled = true,
     config,
@@ -439,7 +443,7 @@ export function useLinking<ParamList extends ParamListBase>(
       };
 
       const dispatch = (
-        action: Parameters<typeof navigation.dispatch>[0],
+        action: NavigationAction,
         pendingDelta: PopStateDelta
       ) => {
         rollbackHistoryIfPrevented(
@@ -566,7 +570,6 @@ export function useLinking<ParamList extends ParamListBase>(
         try {
           const rootAction = { target: rootState?.key, ...action };
 
-          // @ts-expect-error: getActionFromState cannot infer the root param list from a link
           dispatch(rootAction, 'replace');
         } catch (e) {
           // Ignore any errors from deep linking.

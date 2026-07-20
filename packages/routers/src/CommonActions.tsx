@@ -130,7 +130,7 @@ export function navigate(
       merge: options?.merge,
       pop: options?.pop,
     },
-  } as const satisfies NavigateAction;
+  } as const satisfies Action;
 }
 
 export function reset(state: ResetState) {

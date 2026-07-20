@@ -8,10 +8,12 @@ import {
 } from '@jest/globals';
 import { useHeaderHeight } from '@react-navigation/elements';
 import {
+  type CommonNavigationAction,
   createNavigationContainerRef,
   NavigationContainer,
   type NavigatorScreenParams,
   StackActions,
+  type StackActionType,
 } from '@react-navigation/native';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -57,7 +59,11 @@ test('inactiveBehavior="unmount" keeps screens with nested navigators mounted', 
   const Stack = createNativeStackNavigator<ParentStackParamList>();
   const NestedStack = createNativeStackNavigator<ChildStackParamList>();
 
-  const navigation = createNavigationContainerRef<ParentStackParamList>();
+  const navigation = createNavigationContainerRef<
+    ParentStackParamList,
+    | CommonNavigationAction<ParentStackParamList>
+    | StackActionType<ParentStackParamList>
+  >();
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
   const Counter = ({ name }: { name: string }) => {

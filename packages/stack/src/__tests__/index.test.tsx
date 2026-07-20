@@ -2,10 +2,12 @@ import 'react-native-gesture-handler/jestSetup';
 
 import { expect, jest, test } from '@jest/globals';
 import {
+  type CommonNavigationAction,
   createNavigationContainerRef,
   NavigationContainer,
   type NavigatorScreenParams,
   StackActions,
+  type StackActionType,
   useFocusEffect,
   useIsFocused,
 } from '@react-navigation/native';
@@ -446,7 +448,11 @@ test('inactiveBehavior="unmount" keeps screens with nested navigators mounted', 
   const Stack = createStackNavigator<ParentStackParamList>();
   const NestedStack = createStackNavigator<ChildStackParamList>();
 
-  const navigation = createNavigationContainerRef<ParentStackParamList>();
+  const navigation = createNavigationContainerRef<
+    ParentStackParamList,
+    | CommonNavigationAction<ParentStackParamList>
+    | StackActionType<ParentStackParamList>
+  >();
   const user = userEvent.setup();
 
   const Counter = ({ name }: { name: string }) => {

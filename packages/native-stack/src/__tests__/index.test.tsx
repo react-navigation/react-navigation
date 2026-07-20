@@ -9,11 +9,13 @@ import {
 import { getHeaderTitle, useHeaderHeight } from '@react-navigation/elements';
 import {
   CommonActions,
+  type CommonNavigationAction,
   createNavigationContainerRef,
   type NavigationAction,
   NavigationContainer,
   type NavigatorScreenParams,
   StackActions,
+  type StackActionType,
   usePreventRemove,
 } from '@react-navigation/native';
 import {
@@ -72,7 +74,10 @@ test('keeps a newly pushed screen when an earlier screen finishes dismissing', a
 
   const Stack = createNativeStackNavigator<ParamList>();
 
-  const navigation = createNavigationContainerRef<ParamList>();
+  const navigation = createNavigationContainerRef<
+    ParamList,
+    NavigationAction
+  >();
 
   const Test = ({ route }: NativeStackScreenProps<ParamList>) => (
     <Text>Screen {route.name}</Text>
@@ -120,7 +125,10 @@ test('removes multiple dismissed screens with params history and keeps a newly p
 
   const Stack = createNativeStackNavigator<ParamList>();
 
-  const navigation = createNavigationContainerRef<ParamList>();
+  const navigation = createNavigationContainerRef<
+    ParamList,
+    NavigationAction
+  >();
 
   const Test = ({ route }: NativeStackScreenProps<ParamList>) => (
     <Text>Screen {route.name}</Text>
@@ -261,7 +269,10 @@ test('preserves retained and preloaded screens when multiple screens are dismiss
 
   const Stack = createNativeStackNavigator<ParamList>();
 
-  const navigation = createNavigationContainerRef<ParamList>();
+  const navigation = createNavigationContainerRef<
+    ParamList,
+    NavigationAction
+  >();
 
   const Test = ({ route }: NativeStackScreenProps<ParamList>) => (
     <Text>Screen {route.name}</Text>
@@ -406,7 +417,11 @@ test('inactiveBehavior="unmount" keeps screens with nested navigators mounted', 
   const Stack = createNativeStackNavigator<ParentStackParamList>();
   const NestedStack = createNativeStackNavigator<ChildStackParamList>();
 
-  const navigation = createNavigationContainerRef<ParentStackParamList>();
+  const navigation = createNavigationContainerRef<
+    ParentStackParamList,
+    | CommonNavigationAction<ParentStackParamList>
+    | StackActionType<ParentStackParamList>
+  >();
   const user = userEvent.setup();
 
   const Counter = ({ name }: { name: string }) => {

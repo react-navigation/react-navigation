@@ -1,6 +1,7 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import {
   CommonActions,
+  type NavigationAction,
   type ParamListBase,
   StackActions,
   StackRouter,
@@ -60,7 +61,10 @@ test("prevents removing a screen with 'usePreventRemove' hook", async () => {
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -174,7 +178,10 @@ test("prevents removing a screen when 'usePreventRemove' hook is called multiple
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -277,7 +284,10 @@ test("doesn't prevent retaining a screen in inactive routes", async () => {
     return null;
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   await render(
     <BaseNavigationContainer ref={navigation}>
@@ -332,7 +342,10 @@ test("should have no effect when 'usePreventRemove' hook is set to false", async
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -438,7 +451,10 @@ test("prevents removing a child screen with 'usePreventRemove' hook", async () =
   };
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -667,7 +683,10 @@ test("prevents removing a grand child screen with 'usePreventRemove' hook", asyn
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -854,7 +873,10 @@ test("prevents removing by multiple screens with 'usePreventRemove' hook", async
 
   const onStateChange = jest.fn();
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation} onStateChange={onStateChange}>
@@ -1127,7 +1149,10 @@ test('keeps preventing removal while the screen is hidden with an activity', asy
     return null;
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation}>
@@ -1203,7 +1228,10 @@ test('stops preventing removal when a hidden screen is removed', async () => {
     return null;
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation}>
@@ -1267,7 +1295,10 @@ test('keeps preventing removal for hidden screens in strict mode', async () => {
     return null;
   };
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <React.StrictMode>
@@ -1360,7 +1391,10 @@ test('keeps parent prevention when a nested navigator is hidden with an activity
     </NestedNavigator>
   );
 
-  const navigation = createNavigationContainerRef<ParamListBase>();
+  const navigation = createNavigationContainerRef<
+    ParamListBase,
+    NavigationAction
+  >();
 
   const element = (
     <BaseNavigationContainer ref={navigation}>

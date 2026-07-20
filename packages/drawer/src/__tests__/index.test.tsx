@@ -4,6 +4,7 @@ import { afterEach, expect, jest, test } from '@jest/globals';
 import {
   createNavigationContainerRef,
   DrawerActions,
+  type NavigationAction,
   NavigationContainer,
 } from '@react-navigation/native';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
@@ -241,7 +242,10 @@ test('dismisses the keyboard when the drawer is opened or closed', async () => {
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
 
   const Drawer = createDrawerNavigator<DrawerParamList>();
-  const navigation = createNavigationContainerRef<DrawerParamList>();
+  const navigation = createNavigationContainerRef<
+    DrawerParamList,
+    NavigationAction
+  >();
 
   await render(
     <NavigationContainer ref={navigation}>
@@ -268,7 +272,10 @@ test("doesn't dismiss the keyboard with keyboardDismissMode='none'", async () =>
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
 
   const Drawer = createDrawerNavigator<DrawerParamList>();
-  const navigation = createNavigationContainerRef<DrawerParamList>();
+  const navigation = createNavigationContainerRef<
+    DrawerParamList,
+    NavigationAction
+  >();
 
   await render(
     <NavigationContainer ref={navigation}>
