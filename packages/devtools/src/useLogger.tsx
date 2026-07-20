@@ -28,8 +28,8 @@ function findRouteNameByKey(
   return undefined;
 }
 
-export function useLogger(
-  ref: React.RefObject<NavigationContainerRef<any> | null>
+export function useLogger<ParamList extends {}>(
+  ref: React.RefObject<NavigationContainerRef<ParamList> | null>
 ) {
   const actionColor = '#C2185B';
   const keyColor = '#43A047';

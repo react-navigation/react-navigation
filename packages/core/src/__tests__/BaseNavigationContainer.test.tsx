@@ -173,6 +173,7 @@ test('handle dispatching with ref', async () => {
   await render(element);
 
   await act(() => {
+    // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
     navigation.dispatch({ type: 'REVERSE' });
   });
 
@@ -846,6 +847,7 @@ test("doesn't emit '__unsafe_action__' when action isn't handled", async () => {
 
   await act(() =>
     navigation.dispatch({
+      // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
       type: 'UNKNOWN',
     })
   );
@@ -895,6 +897,7 @@ test('invokes unhandled action listener when targeted action is not handled', as
 
   const target = navigation.getRootState()?.key;
 
+  // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
   await act(() => navigation.dispatch({ type: 'UNKNOWN', target }));
 
   expect(events).toEqual([]);
@@ -1528,6 +1531,7 @@ test('throws if there is no navigator rendered', async () => {
 
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
+  // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
   navigation.dispatch({ type: 'WHATEVER' });
   navigation.resetRoot({ routes: [] });
 
@@ -1602,6 +1606,7 @@ test('warns for unhandled navigate action without a screen name', async () => {
     </BaseNavigationContainer>
   );
 
+  // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
   await act(() => navigation.dispatch({ type: 'NAVIGATE', payload: {} }));
 
   expect(spy.mock.calls[0]?.[0]).toMatch(
@@ -1674,6 +1679,7 @@ test("throws if the ref hasn't finished initializing", async () => {
     React.useInsertionEffect(() => {
       const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
+      // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
       navigation.dispatch({ type: 'WHATEVER' });
 
       expect(spy.mock.calls[0]?.[0]).toMatch(
@@ -1741,6 +1747,7 @@ test('handles action dispatched on the ref after navigator is rendered', async (
 
   const TestScreen = () => {
     React.useEffect(() => {
+      // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
       navigation.dispatch({ type: 'REVERSE' });
     }, []);
 

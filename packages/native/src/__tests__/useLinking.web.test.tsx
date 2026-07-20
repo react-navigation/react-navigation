@@ -2240,7 +2240,10 @@ test('replaces an interrupted destination when navigating again from the visible
     return (
       <button
         type="button"
-        onClick={() => navigation.dispatch(CommonActions.navigate('Settings'))}
+        onClick={() =>
+          // @ts-expect-error: the test navigator's routes differ from the registered root routes
+          navigation.dispatch(CommonActions.navigate('Settings'))
+        }
       >
         Open settings
       </button>

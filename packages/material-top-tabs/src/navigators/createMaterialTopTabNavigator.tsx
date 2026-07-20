@@ -1,9 +1,11 @@
 import {
+  type CommonNavigationAction,
   createNavigatorFactory,
   createScreenFactory,
   type NavigatorTypeBagBase,
   type ParamListBase,
   type TabActionHelpers,
+  type TabActionType,
   type TabNavigationState,
   TabRouter,
   type TabRouterOptions,
@@ -62,6 +64,9 @@ export interface MaterialTopTabTypeBag extends NavigatorTypeBagBase {
   ScreenOptions: MaterialTopTabNavigationOptions;
   EventMap: MaterialTopTabNavigationEventMap;
   ActionHelpers: TabActionHelpers<this['ParamList']>;
+  Action:
+    | CommonNavigationAction<this['ParamList']>
+    | TabActionType<this['ParamList']>;
   Navigator: typeof MaterialTopTabNavigator;
 }
 

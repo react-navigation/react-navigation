@@ -195,10 +195,10 @@ export function useLinking<ParamList extends ParamListBase>(
 
         if (action !== undefined) {
           try {
-            navigation.dispatch({
-              target: rootState?.key,
-              ...action,
-            });
+            const rootAction = { target: rootState?.key, ...action };
+
+            // @ts-expect-error: getActionFromState cannot infer the root param list from a link
+            navigation.dispatch(rootAction);
           } catch (e) {
             // Ignore any errors from deep linking.
             // This could happen in case of malformed links, navigation object not being initialized etc.

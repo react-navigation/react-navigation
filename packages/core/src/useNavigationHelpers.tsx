@@ -87,7 +87,8 @@ export function useNavigationHelpers<
         : () => true,
       canGoBack: () => canGoBack(),
       getState,
-    } as NavigationHelpers<ParamListBase, State, EventMap> & ActionHelpers;
+    } as NavigationHelpers<ParamListBase, State, EventMap, Action> &
+      ActionHelpers;
 
     return navigationHelpers;
   }, [

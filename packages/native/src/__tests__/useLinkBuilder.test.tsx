@@ -798,7 +798,12 @@ test('handles the built action in the root navigator', async () => {
     const { buildAction } = useLinkBuilder();
 
     return (
-      <Pressable onPress={() => navigation.dispatch(buildAction('/target'))}>
+      <Pressable
+        onPress={() =>
+          // @ts-expect-error: the link action's destination is determined at runtime
+          navigation.dispatch(buildAction('/target'))
+        }
+      >
         <Text>Open target</Text>
       </Pressable>
     );
@@ -866,7 +871,12 @@ test('handles the reset action in the root navigator', async () => {
     const { buildAction } = useLinkBuilder();
 
     return (
-      <Pressable onPress={() => navigation.dispatch(buildAction('/target'))}>
+      <Pressable
+        onPress={() =>
+          // @ts-expect-error: the link action's destination is determined at runtime
+          navigation.dispatch(buildAction('/target'))
+        }
+      >
         <Text>Open target</Text>
       </Pressable>
     );

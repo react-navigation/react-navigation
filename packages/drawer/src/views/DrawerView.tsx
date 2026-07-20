@@ -179,6 +179,7 @@ function DrawerViewBase({
         ((prevRoute.state.index ?? prevRoute.state.routes.length - 1) > 0 ||
           prevRoute.state.routes[0]?.history?.length)
       ) {
+        // @ts-expect-error: dispatching a stack action to a nested stack navigator
         navigation.dispatch({
           ...StackActions.popToTop(),
           target: prevRoute.state.key,

@@ -176,6 +176,7 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
         withStackTrace(dispatch, () => {
           listener((navigation) =>
             React.startTransition(() => {
+              // @ts-expect-error: a wide NavigationAction is re-dispatched to the root navigator
               navigation.dispatch(action);
             })
           );
@@ -292,6 +293,7 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
 
       withStackTrace(dispatch, () => {
         React.startTransition(() => {
+          // @ts-expect-error: a wide NavigationAction is re-dispatched to the root navigator
           root.dispatch(thunk);
         });
       });
@@ -580,7 +582,10 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
 
   return (
     <NavigationIndependentTreeContext.Provider value={false}>
-      <NavigationContainerRefContext.Provider value={container}>
+      <NavigationContainerRefContext.Provider
+        // @ts-expect-error: the ref is generic over ParamList but the context is typed with ParamListBase
+        value={container}
+      >
         <NavigationRootContext.Provider value={navigation}>
           <NavigationBuilderContext.Provider value={builderContext}>
             <NavigationStateContext.Provider value={context}>

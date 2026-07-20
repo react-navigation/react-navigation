@@ -444,6 +444,7 @@ test('action goes to correct child navigator if target is specified', async () =
   await render(element);
 
   await act(() => {
+    // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
     navigation.dispatch({ type: 'REVERSE', target: '1' });
   });
 
@@ -574,6 +575,7 @@ test("action doesn't bubble to parent if target is specified", async () => {
 
   const target = stateBeforeAction?.routes[0]?.state?.key;
 
+  // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
   await act(() => navigation.dispatch({ type: 'REVERSE', target }));
 
   expect(navigation.getRootState()).toEqual(stateBeforeAction);
@@ -582,6 +584,7 @@ test("action doesn't bubble to parent if target is specified", async () => {
     target,
   });
 
+  // @ts-expect-error: intentionally dispatching an action outside the typed dispatch union
   await act(() => navigation.dispatch({ type: 'REVERSE' }));
 
   expect(navigation.getRootState()?.routes.map((route) => route.name)).toEqual([

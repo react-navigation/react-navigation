@@ -500,6 +500,7 @@ test('inactiveBehavior="unmount" keeps screens with nested navigators mounted', 
 
   expect(screen.getByText('Plain: 0')).toBeOnTheScreen();
 
+  // @ts-expect-error: popping to an existing route without updating its params
   await act(() => navigation.dispatch(StackActions.popTo('A')));
 
   expect(screen.getByText('Nested: 1')).toBeOnTheScreen();

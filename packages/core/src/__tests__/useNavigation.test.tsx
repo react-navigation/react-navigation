@@ -1,16 +1,12 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import {
-  CommonActions,
-  type ParamListBase,
-  StackRouter,
-} from '@react-navigation/routers';
+import { CommonActions, StackRouter } from '@react-navigation/routers';
 import { render } from '@testing-library/react-native';
 import { act, useEffect } from 'react';
 
 import { BaseNavigationContainer } from '../BaseNavigationContainer';
 import { createNavigationContainerRef } from '../createNavigationContainerRef';
 import { Screen } from '../Screen';
-import type { GenericNavigation } from '../types';
+import type { GenericNavigation, RootParamList } from '../types';
 import { useNavigation } from '../useNavigation';
 import { useNavigationBuilder } from '../useNavigationBuilder';
 import { MockRouter, MockRouterKey } from './__fixtures__/MockRouter';
@@ -173,7 +169,7 @@ test('dispatches to the root navigator by default and preserves explicit targets
   const onStateChange = jest.fn();
   const onAction = jest.fn();
 
-  let dispatch: GenericNavigation<ParamListBase>['dispatch'];
+  let dispatch: GenericNavigation<RootParamList>['dispatch'];
 
   const TestNavigator = (props: any): any => {
     const { state, descriptors, render } = useNavigationBuilder(
@@ -218,6 +214,7 @@ test('dispatches to the root navigator by default and preserves explicit targets
   const target = ref.getRootState()?.routes[0]!.state!.key;
 
   act(() => {
+    // @ts-expect-error: the test navigator's routes differ from the registered root routes
     dispatch(() => ({
       ...CommonActions.navigate('second'),
       target,
@@ -244,6 +241,7 @@ test('dispatches to the root navigator by default and preserves explicit targets
   );
 
   act(() => {
+    // @ts-expect-error: the test navigator's routes differ from the registered root routes
     dispatch(() => CommonActions.navigate('second'));
   });
 
@@ -262,7 +260,7 @@ test('dispatches to the root navigator by default and preserves explicit targets
 test('warns when an action is not handled by the root navigator', async () => {
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-  let navigation: GenericNavigation<ParamListBase>;
+  let navigation: GenericNavigation<RootParamList>;
 
   const TestNavigator = (props: any): any => {
     const { state, descriptors, render } = useNavigationBuilder(
@@ -298,6 +296,7 @@ test('warns when an action is not handled by the root navigator', async () => {
 
   // The screen only exists in a child navigator, so the root navigator can't handle it
   act(() => {
+    // @ts-expect-error: the test navigator's routes differ from the registered root routes
     navigation.navigate('nested');
   });
 
@@ -332,6 +331,7 @@ test('emits state events from the root navigator', async () => {
         );
       });
 
+      // @ts-expect-error: the test navigator's routes differ from the registered root routes
       navigation.dispatch(CommonActions.navigate('second'));
 
       return unsubscribe;

@@ -18,8 +18,8 @@ type DevToolsExtension = {
 
 declare const __REDUX_DEVTOOLS_EXTENSION__: DevToolsExtension | undefined;
 
-export function useReduxDevToolsExtension(
-  ref: React.RefObject<NavigationContainerRef<any> | null>
+export function useReduxDevToolsExtension<ParamList extends {}>(
+  ref: React.RefObject<NavigationContainerRef<ParamList> | null>
 ) {
   const devToolsRef = React.useRef<DevToolsConnection>(undefined);
 

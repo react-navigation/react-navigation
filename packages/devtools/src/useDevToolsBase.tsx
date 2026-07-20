@@ -43,8 +43,8 @@ type DeepLinkData = {
 
 type ResultData = InitData | ActionData | EventData | DeepLinkData;
 
-export function useDevToolsBase(
-  ref: React.RefObject<NavigationContainerRef<any> | null>,
+export function useDevToolsBase<ParamList extends {}>(
+  ref: React.RefObject<NavigationContainerRef<ParamList> | null>,
   callback: (result: ResultData) => void
 ) {
   const lastStateRef = React.useRef<NavigationState | undefined>(undefined);
@@ -143,7 +143,7 @@ export function useDevToolsBase(
     let cleaned = false;
 
     let timer: ReturnType<typeof setInterval>;
-    let navigation: NavigationContainerRef<any> | undefined;
+    let navigation: NavigationContainerRef<ParamList> | undefined;
     let unsubscribeAction: (() => void) | undefined;
     let unsubscribeState: (() => void) | undefined;
     let unsubscribeEvent: (() => void) | undefined;
