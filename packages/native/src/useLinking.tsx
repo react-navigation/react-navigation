@@ -37,8 +37,8 @@ const getRoutesUntilIndex = (state: NavigationState) =>
 const getStateForPath = (
   state: NavigationState | PartialState<NavigationState>,
   fallbackState: NavigationState | PartialState<NavigationState> | undefined
-): Omit<PartialState<NavigationState>, 'stale'> => {
-  const index = state.index ?? state.routes.length - 1;
+): NavigationState | PartialState<NavigationState> => {
+  const index = state.index;
   const route = state.routes[index];
 
   if (route == null) {
@@ -68,6 +68,7 @@ const getStateForPath = (
 
   return {
     ...state,
+    stale: true,
     routes: state.routes.map((item) =>
       item === route ? { ...item, state: childState } : item
     ),

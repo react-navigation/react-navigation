@@ -2466,6 +2466,7 @@ test('resets state of a nested child in a navigator', async () => {
   await act(() =>
     navigation.navigate('bar', {
       state: {
+        index: 0,
         routes: [{ name: 'bar-a' }, { name: 'bar-b' }],
       },
     })
@@ -2488,6 +2489,7 @@ test('resets state of a nested child in a navigator', async () => {
         name: 'bar',
         params: {
           state: {
+            index: 0,
             routes: [{ name: 'bar-a' }, { name: 'bar-b' }],
           },
         },
@@ -5999,7 +6001,7 @@ test.each<{ initialMode: 'hidden' | 'visible'; partial: boolean }>([
           routes: state.routes.map((route) => ({
             ...route,
             state: partial
-              ? { routes: [{ name }] }
+              ? { index: 0, routes: [{ name }] }
               : {
                   stale: false,
                   type: 'stack',

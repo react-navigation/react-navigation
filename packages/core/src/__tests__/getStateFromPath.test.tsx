@@ -33,6 +33,7 @@ test.each([
     const config = { screens: { Foo: 'foo', NotFound: '*' } };
 
     expect(getStateFromPath(path, config)).toEqual({
+      index: 0,
       routes: [
         {
           name: 'Foo',
@@ -68,6 +69,7 @@ test('matches malformed encoded path against wildcard', () => {
   };
 
   const state = {
+    index: 0,
     routes: [{ name: '404', path }],
   };
 
@@ -84,6 +86,7 @@ test('matches malformed encoded first segment against wildcard', () => {
   };
 
   const state = {
+    index: 0,
     routes: [{ name: '404', path }],
   };
 
@@ -103,14 +106,17 @@ test('returns undefined for malformed encoded first segment without wildcard', (
 test('converts path string to initial state', () => {
   const path = 'foo/bar/baz%20qux?author=jane%20%26%20co&valid=true';
   const state = {
+    index: 0,
     routes: [
       {
         name: 'foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'bar',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'baz qux',
@@ -148,10 +154,12 @@ test('decodes encoded params in path', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
@@ -186,10 +194,12 @@ test('decodes encoded params in path that have encoded /', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
@@ -238,15 +248,18 @@ test('converts path string to initial state with config', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               params: { fruit: 'apple', type: 'sweet' },
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Baz',
@@ -277,10 +290,12 @@ test('handles leading slash when converting', () => {
   const path = '/foo/bar/?count=42';
 
   expect(getStateFromPath<object>(path)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'bar',
@@ -298,10 +313,12 @@ test('handles ending slash when converting', () => {
   const path = 'foo/bar/?count=42';
 
   expect(getStateFromPath<object>(path)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'bar',
@@ -318,10 +335,12 @@ test('handles ending slash when converting', () => {
 test('handles route without param', () => {
   const path = 'foo/bar';
   const state = {
+    index: 0,
     routes: [
       {
         name: 'foo',
         state: {
+          index: 0,
           routes: [{ name: 'bar', path }],
         },
       },
@@ -370,19 +389,23 @@ test('converts path string to initial state with config with nested screens', ()
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Foe',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Bar',
                     params: { fruit: 'apple', type: 'sweet' },
                     state: {
+                      index: 0,
                       routes: [
                         {
                           name: 'Baz',
@@ -441,14 +464,17 @@ test('converts path string to initial state with config with nested screens and 
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Foe',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Baz',
@@ -518,23 +544,28 @@ test('handles nested object with unused configs and with parse in it', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Bar',
         params: { fruit: 'apple', type: 'sweet' },
         state: {
+          index: 0,
           routes: [
             {
               name: 'Foo',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Foe',
                     state: {
+                      index: 0,
                       routes: [
                         {
                           name: 'Baz',
                           state: {
+                            index: 0,
                             routes: [
                               {
                                 name: 'Bis',
@@ -594,14 +625,17 @@ test('handles parse in nested object for second route depth', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Baz', path }],
               },
             },
@@ -645,14 +679,17 @@ test('handles parse in nested object for second route depth and and path and par
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Baz', path }],
               },
             },
@@ -682,10 +719,12 @@ test('handles path at top level', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Fruits',
@@ -729,10 +768,12 @@ test('handles initialRouteName at top level', () => {
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Baz', path }],
               },
             },
@@ -767,6 +808,7 @@ test('handles initialRouteName inside a screen', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -779,6 +821,7 @@ test('handles initialRouteName inside a screen', () => {
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Baz', path }],
               },
             },
@@ -816,6 +859,7 @@ test('parses query params when inserting a nested initial route', () => {
   };
 
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Root',
@@ -854,14 +898,17 @@ test('handles initialRouteName included in path', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Foe',
               state: {
+                index: 0,
                 routes: [{ name: 'Baz', path }],
               },
             },
@@ -921,19 +968,23 @@ test('handles two initialRouteNames', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Bar',
         params: { fruit: 'apple', type: 'sweet' },
         state: {
+          index: 0,
           routes: [
             {
               name: 'Foo',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Foe',
                     state: {
+                      index: 0,
                       routes: [
                         {
                           name: 'Baz',
@@ -1016,19 +1067,23 @@ test('accepts initialRouteName without config for it', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Bar',
         params: { fruit: 'apple', type: 'sweet' },
         state: {
+          index: 0,
           routes: [
             {
               name: 'Foo',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Foe',
                     state: {
+                      index: 0,
                       routes: [
                         {
                           name: 'Baz',
@@ -1148,14 +1203,17 @@ test('returns matching screen if path is empty', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Qux', path }],
               },
             },
@@ -1190,14 +1248,17 @@ test('returns matching screen if path is only slash', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Qux', path: '' }],
               },
             },
@@ -1235,14 +1296,17 @@ test('returns matching screen with params if path is empty', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: 'Qux', params: { foo: 42 }, path }],
               },
             },
@@ -1305,6 +1369,7 @@ test('chooses more exhaustive pattern', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1350,6 +1415,7 @@ test('handles same paths beginnings', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1397,6 +1463,7 @@ test('handles same paths beginnings with params', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1452,6 +1519,7 @@ test('handles not taking path with too many segments', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1507,6 +1575,7 @@ test('handles differently ordered params v1', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1562,6 +1631,7 @@ test('handles differently ordered params v2', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1617,6 +1687,7 @@ test('handles differently ordered params v3', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1672,6 +1743,7 @@ test('handles differently ordered params v4', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1727,6 +1799,7 @@ test('handles simple optional params', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1782,6 +1855,7 @@ test('handle 2 optional params at the end v1', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1837,6 +1911,7 @@ test('handle 2 optional params at the end v2', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1893,6 +1968,7 @@ test('handle 2 optional params at the end v3', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -1949,6 +2025,7 @@ test('handle optional params in the middle v1', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2005,6 +2082,7 @@ test('handle optional params in the middle v2', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2062,6 +2140,7 @@ test('handle optional params in the middle v3', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2119,6 +2198,7 @@ test('handle optional params in the middle v4', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2176,6 +2256,7 @@ test('handle optional params in the middle v5', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2233,6 +2314,7 @@ test('handle optional params in the beginning v1', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2290,6 +2372,7 @@ test('handle optional params in the beginning v2', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foe',
@@ -2334,11 +2417,13 @@ test('merges parent patterns if needed', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         params: { bar: 42 },
         state: {
+          index: 0,
           routes: [
             {
               name: 'Baz',
@@ -2372,10 +2457,12 @@ test('ignores extra slashes in the pattern', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
@@ -2410,6 +2497,7 @@ test('matches wildcard patterns at root', () => {
   };
 
   const state = {
+    index: 0,
     routes: [{ name: '404', path }],
   };
 
@@ -2430,10 +2518,12 @@ test('matches param and wildcard patterns after unrelated static first segments'
   };
 
   expect(getStateFromPath<object>('/bar/42', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Bar', params: { id: '42' }, path: '/bar/42' }],
   });
 
   expect(getStateFromPath<object>('/baz/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Dynamic',
@@ -2444,6 +2534,7 @@ test('matches param and wildcard patterns after unrelated static first segments'
   });
 
   expect(getStateFromPath<object>('/foo/42/extra', config)).toEqual({
+    index: 0,
     routes: [{ name: 'NotFound', path: '/foo/42/extra' }],
   });
 });
@@ -2466,15 +2557,18 @@ test('matches wildcard patterns at nested level', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               params: { id: '42' },
               state: {
+                index: 0,
                 routes: [{ name: '404', path }],
               },
             },
@@ -2512,14 +2606,17 @@ test('matches wildcard patterns at nested level with exact', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               state: {
+                index: 0,
                 routes: [{ name: '404', path }],
               },
             },
@@ -2555,15 +2652,18 @@ test('tries to match wildcard patterns at the end', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
               params: { id: '42' },
               state: {
+                index: 0,
                 routes: [{ name: 'Test', path }],
               },
             },
@@ -2598,10 +2698,12 @@ test('uses nearest parent wildcard match for unmatched paths', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [{ name: '404', path }],
         },
       },
@@ -2633,10 +2735,12 @@ test('matches screen with overlapping initial path and wildcard', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [{ name: 'Baz', params: { id: '42' }, path }],
         },
       },
@@ -2773,14 +2877,17 @@ test('correctly applies initialRouteName for config with similar route names', (
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'RootTabs',
         state: {
+          index: 0,
           routes: [
             {
               name: 'HomeTab',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'WeeklyEarnings',
@@ -2829,10 +2936,12 @@ test('correctly applies initialRouteName for config with similar route names v2'
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'RootTabs',
         state: {
+          index: 0,
           routes: [
             {
               name: 'EarningsTab',
@@ -2951,10 +3060,12 @@ test('encodes special characters in params', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Users',
         state: {
+          index: 0,
           routes: [
             {
               name: 'User',
@@ -2993,11 +3104,13 @@ test('resolves nested path params with same name to correct screen', () => {
   };
 
   const state = {
+    index: 0,
     routes: [
       {
         name: 'Foo',
         params: { id: '42' },
         state: {
+          index: 0,
           routes: [
             {
               name: 'Bar',
@@ -3067,6 +3180,7 @@ test('matches regexp patterns when provided', () => {
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3077,6 +3191,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/bar', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3087,6 +3202,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/42/bar', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Baz',
@@ -3097,6 +3213,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/@bar', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Qux',
@@ -3107,6 +3224,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/@bar', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Qux',
@@ -3119,6 +3237,7 @@ test('matches regexp patterns when provided', () => {
   expect(getStateFromPath<object>('foo/42a', config)).toBeUndefined();
 
   expect(getStateFromPath<object>('foo/bar/123', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Quy',
@@ -3129,6 +3248,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/bar/test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Quz',
@@ -3139,6 +3259,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/bar/baz', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Quu',
@@ -3148,6 +3269,7 @@ test('matches regexp patterns when provided', () => {
   });
 
   expect(getStateFromPath<object>('foo/bar/hello/world', config)).toEqual({
+    index: 0,
     routes: [{ name: 'NotFound', path: 'foo/bar/hello/world' }],
   });
 });
@@ -3170,6 +3292,7 @@ test("doesn't match pattern when standard schema validation fails", () => {
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3180,6 +3303,7 @@ test("doesn't match pattern when standard schema validation fails", () => {
   });
 
   expect(getStateFromPath<object>('foo/@test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3212,6 +3336,7 @@ test('parses values with valibot schema and falls back on validation failure', (
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3222,6 +3347,7 @@ test('parses values with valibot schema and falls back on validation failure', (
   });
 
   expect(getStateFromPath<object>('foo/x', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3251,6 +3377,7 @@ test('falls back to next pattern when query param schema validation fails', () =
   };
 
   expect(getStateFromPath<object>('foo/42?query=bad', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3271,6 +3398,7 @@ test("doesn't overwrite path param with same-named query param", () => {
   };
 
   expect(getStateFromPath<object>('foo/42?id=7&query=test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3294,6 +3422,7 @@ test("doesn't use same-named query param when optional path param is missing wit
   };
 
   expect(getStateFromPath<object>('foo?query=test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3317,6 +3446,7 @@ test("doesn't use same-named query param when optional path param is missing wit
   };
 
   expect(getStateFromPath<object>('foo?query=test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3340,6 +3470,7 @@ test('keeps params object when optional path param is missing with optional func
   };
 
   expect(getStateFromPath<object>('foo', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3350,6 +3481,7 @@ test('keeps params object when optional path param is missing with optional func
   });
 
   expect(getStateFromPath<object>('foo?query=test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3375,6 +3507,7 @@ test('keeps params object when optional path param is missing with optional sche
   };
 
   expect(getStateFromPath<object>('foo', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3385,6 +3518,7 @@ test('keeps params object when optional path param is missing with optional sche
   });
 
   expect(getStateFromPath<object>('foo?query=@ok', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3414,6 +3548,7 @@ test('falls back to next pattern when required query param is missing', () => {
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3424,6 +3559,7 @@ test('falls back to next pattern when required query param is missing', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=@ok', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3453,6 +3589,7 @@ test('allows missing query param when schema is optional', () => {
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3463,6 +3600,7 @@ test('allows missing query param when schema is optional', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=@ok', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3490,6 +3628,7 @@ test('treats function query parser as optional when query param is missing', () 
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3500,6 +3639,7 @@ test('treats function query parser as optional when query param is missing', () 
   });
 
   expect(getStateFromPath<object>('foo/42?query=test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3533,6 +3673,7 @@ test('uses optional schema default for missing query param', () => {
   };
 
   expect(getStateFromPath<object>('foo/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3562,6 +3703,7 @@ test('uses optional schema default for missing query param with no path params',
   };
 
   expect(getStateFromPath<object>('foo', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3591,6 +3733,7 @@ test('validates ?query and ?query= through schema parsers', () => {
   };
 
   expect(getStateFromPath<object>('foo/42?query', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3601,6 +3744,7 @@ test('validates ?query and ?query= through schema parsers', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3611,6 +3755,7 @@ test('validates ?query and ?query= through schema parsers', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=@ok', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3629,6 +3774,7 @@ test('keeps query string intact when it contains an extra question mark', () => 
   };
 
   expect(getStateFromPath<object>('/foo?raw=x?y=1', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3649,37 +3795,48 @@ test('matches percent-encoded static segments', () => {
   };
 
   expect(getStateFromPath<object>('/café/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/café/foo' }],
   });
 
   expect(getStateFromPath<object>('/caf%C3%A9/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/caf%C3%A9/foo' }],
   });
 
   expect(getStateFromPath<object>('/caf%c3%a9/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/caf%c3%a9/foo' }],
   });
 
   expect(getStateFromPath<object>('/c%61f%C3%A9/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/c%61f%C3%A9/foo' }],
   });
 
   expect(getStateFromPath<object>('/foo%20bar', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Bar', path: '/foo%20bar' }],
   });
 
   expect(getStateFromPath<object>('/f%6Fo%20bar', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Bar', path: '/f%6Fo%20bar' }],
   });
 
   expect(getStateFromPath<object>('/foo/caf%C3%A9', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Baz', path: '/foo/caf%C3%A9' }],
   });
 
-  const path = getPathFromState<object>({ routes: [{ name: 'Foo' }] }, config);
+  const path = getPathFromState<object>(
+    { index: 0, routes: [{ name: 'Foo' }] },
+    config
+  );
 
   expect(path).toBe('/caf%C3%A9/foo');
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/caf%C3%A9/foo' }],
   });
 });
@@ -3695,37 +3852,47 @@ test('parses paths with a literal percent sign in a static segment', () => {
   };
 
   expect(getStateFromPath<object>('/a%2541', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/a%2541' }],
   });
 
   expect(getStateFromPath<object>('/a%41', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Baz', path: '/a%41' }],
   });
 
   expect(getStateFromPath<object>('/%61%41', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Baz', path: '/%61%41' }],
   });
 
   expect(getStateFromPath<object>('/a%42', config)).toBeUndefined();
 
   expect(getStateFromPath<object>('/100%', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Bar', path: '/100%' }],
   });
 
   expect(getStateFromPath<object>('/100%25', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Bar', path: '/100%25' }],
   });
 
   expect(getStateFromPath<object>('/b%254a', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Qux', path: '/b%254a' }],
   });
 
   expect(getStateFromPath<object>('/b%4a', config)).toBeUndefined();
 
-  const path = getPathFromState<object>({ routes: [{ name: 'Foo' }] }, config);
+  const path = getPathFromState<object>(
+    { index: 0, routes: [{ name: 'Foo' }] },
+    config
+  );
 
   expect(path).toBe('/a%2541');
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/a%2541' }],
   });
 });
@@ -3739,6 +3906,7 @@ test('matches custom param regex against the decoded value', () => {
   };
 
   expect(getStateFromPath<object>('/bar/john doe', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3749,6 +3917,7 @@ test('matches custom param regex against the decoded value', () => {
   });
 
   expect(getStateFromPath<object>('/bar/john%20doe', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3759,6 +3928,7 @@ test('matches custom param regex against the decoded value', () => {
   });
 
   expect(getStateFromPath<object>('/bar/%34%32', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Baz',
@@ -3771,12 +3941,13 @@ test('matches custom param regex against the decoded value', () => {
   expect(getStateFromPath<object>('/bar/john%2Fdoe42', config)).toBeUndefined();
 
   const path = getPathFromState<object>(
-    { routes: [{ name: 'Bar', params: { name: 'john doe' } }] },
+    { index: 0, routes: [{ name: 'Bar', params: { name: 'john doe' } }] },
     config
   );
 
   expect(path).toBe('/bar/john%20doe');
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -3806,18 +3977,22 @@ test('matches percent-encoded root path prefix', () => {
   };
 
   expect(getStateFromPath<object>('/café/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/café/foo' }],
   });
 
   expect(getStateFromPath<object>('/caf%C3%A9/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/caf%C3%A9/foo' }],
   });
 
   expect(getStateFromPath<object>('/caf%c3%a9/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/caf%c3%a9/foo' }],
   });
 
   expect(getStateFromPath<object>('/c%61f%C3%A9/foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: '/c%61f%C3%A9/foo' }],
   });
 
@@ -3834,6 +4009,7 @@ test('parses array and null query params without parse config', () => {
   const path = '/foo?tags=a&tags=b&flag';
 
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3883,6 +4059,7 @@ test('passes null, string and string[] query values to schema parser', () => {
   };
 
   expect(getStateFromPath<object>('foo/42?query', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3893,6 +4070,7 @@ test('passes null, string and string[] query values to schema parser', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3903,6 +4081,7 @@ test('passes null, string and string[] query values to schema parser', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=a&query=b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3930,6 +4109,7 @@ test('uses first repeated query value for function parser', () => {
   };
 
   expect(getStateFromPath<object>('foo/42?query=a&query=b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3971,6 +4151,7 @@ test('prefers standard schema when parser is both callable and schema', () => {
   };
 
   expect(getStateFromPath<object>('foo/42?query=@ok', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -3981,6 +4162,7 @@ test('prefers standard schema when parser is both callable and schema', () => {
   });
 
   expect(getStateFromPath<object>('foo/42?query=bad', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Bar',
@@ -4092,6 +4274,7 @@ test('strips null query param when function parser is configured', () => {
   };
 
   expect(getStateFromPath<object>('foo/42?query', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
@@ -4118,6 +4301,7 @@ test('strips nested navigation query params for routes with nested screens', () 
     'parent?screen=Child&params=value&initial=false&path=/child&merge=true&pop=true&state=keep&query=test';
 
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Parent',
@@ -4142,6 +4326,7 @@ test("doesn't strip nested navigation query params for leaf routes", () => {
     'leaf?screen=Child&params=value&initial=false&path=/child&merge=true&pop=true';
 
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Leaf',
@@ -4175,6 +4360,7 @@ test("doesn't strip nested navigation query params without screen", () => {
     'parent?params=value&initial=false&path=/child&merge=true&pop=true';
 
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Parent',
@@ -4215,6 +4401,7 @@ test('keeps reserved query params configured with parsers on routes with nested 
     'parent?screen=Child&params=value&initial=false&path=/child&merge=true&pop=true';
 
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Parent',
@@ -4262,12 +4449,14 @@ test('matches a custom param regex against a single path segment', () => {
   };
 
   expect(getStateFromPath<object>('/files/a', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Files', params: { path: 'a' }, path: '/files/a' }],
   });
 
   expect(getStateFromPath<object>('/files/a/b', config)).toBeUndefined();
 
   expect(getStateFromPath<object>('/pair/x/y/z', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Pair',
@@ -4278,6 +4467,7 @@ test('matches a custom param regex against a single path segment', () => {
   });
 
   expect(getStateFromPath<object>('/letters/a/b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Segments',
@@ -4288,6 +4478,7 @@ test('matches a custom param regex against a single path segment', () => {
   });
 
   expect(getStateFromPath<object>('/name/1/a\nb', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Name',
@@ -4302,6 +4493,7 @@ test('matches a custom param regex against a single path segment', () => {
   expect(getStateFromPath<object>('/parts/a/b', config)).toBeUndefined();
 
   expect(getStateFromPath<object>('/parts/a%2Fb', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Parts', params: { parts: 'a/b' }, path: '/parts/a%2Fb' }],
   });
 });
@@ -4320,10 +4512,12 @@ test("doesn't add params of a screen with the same name to a navigator", () => {
   };
 
   expect(getStateFromPath<object>('/settings/a/b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Settings',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Other',
@@ -4352,10 +4546,12 @@ test("doesn't add params of a screen with the same name to a navigator", () => {
   };
 
   expect(getStateFromPath<object>('/user/1/details', tabsConfig)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Profile',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Details',
@@ -4404,6 +4600,7 @@ test('handles alias for paths', () => {
   };
 
   expect(getStateFromPath<object>('foo', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: 'foo' }],
   });
 
@@ -4412,6 +4609,7 @@ test('handles alias for paths', () => {
   ).toBe('/foo');
 
   expect(getStateFromPath<object>('first', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Foo', path: 'first' }],
   });
 
@@ -4420,10 +4618,12 @@ test('handles alias for paths', () => {
   ).toBe('/foo');
 
   expect(getStateFromPath<object>('foo/baz/@$test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Baz',
@@ -4444,10 +4644,12 @@ test('handles alias for paths', () => {
   ).toBe('/foo/baz/$test');
 
   expect(getStateFromPath<object>('second/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Baz',
@@ -4468,10 +4670,12 @@ test('handles alias for paths', () => {
   ).toBe('/foo/baz/42');
 
   expect(getStateFromPath<object>('foo/third', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Baz',
@@ -4491,10 +4695,12 @@ test('handles alias for paths', () => {
   ).toBe('/foo/baz');
 
   expect(getStateFromPath<object>('foo/fourth/@$test', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Baz',
@@ -4515,10 +4721,12 @@ test('handles alias for paths', () => {
   ).toBe('/foo/baz/@test');
 
   expect(getStateFromPath<object>('foo/qux/42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Foo',
         state: {
+          index: 0,
           routes: [
             {
               name: 'Qux',
@@ -4585,10 +4793,12 @@ test('resolves shared paths to the initial tab or current tab', () => {
   };
 
   expect(getStateFromPath<object>('/profile/123', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
         state: {
+          index: 0,
           routes: [
             {
               name: 'HomeTab',
@@ -4649,6 +4859,7 @@ test('resolves shared paths to the initial tab or current tab', () => {
   const state = getStateFromPath<object>('/profile/123', config, previous);
 
   expect(state).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
@@ -4717,10 +4928,12 @@ test('uses parse config from the selected shared screen', () => {
   };
 
   expect(getStateFromPath<object>('/profile/123', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
         state: {
+          index: 0,
           routes: [
             {
               name: 'HomeTab',
@@ -4779,6 +4992,7 @@ test('uses parse config from the selected shared screen', () => {
   };
 
   expect(getStateFromPath<object>('/profile/123', config, previous)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
@@ -4869,10 +5083,12 @@ test("uses the initial tab for shared paths when the current tab doesn't contain
   };
 
   expect(getStateFromPath<object>('/profile/123', config, previous)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
         state: {
+          index: 0,
           routes: [
             {
               name: 'HomeTab',
@@ -4922,14 +5138,17 @@ test('uses the first shared screen in the config when no tab is preferred', () =
   };
 
   expect(getStateFromPath<object>('/profile/123', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
         state: {
+          index: 0,
           routes: [
             {
               name: 'HomeTab',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Profile',
@@ -5034,6 +5253,7 @@ test('resolves nested shared paths in the current tab', () => {
   expect(
     getStateFromPath<object>('/post/9/comments', config, previous)
   ).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
@@ -5051,6 +5271,7 @@ test('resolves nested shared paths in the current tab', () => {
                     name: 'Post',
                     params: { id: '9' },
                     state: {
+                      index: 0,
                       routes: [
                         {
                           name: 'Comments',
@@ -5119,6 +5340,7 @@ test('resolves shared alias paths in the current tab', () => {
   };
 
   expect(getStateFromPath<object>('/u/123', config, previous)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Tabs',
@@ -5129,6 +5351,7 @@ test('resolves shared alias paths in the current tab', () => {
             {
               name: 'SearchTab',
               state: {
+                index: 0,
                 routes: [
                   {
                     name: 'Profile',
@@ -5186,6 +5409,7 @@ test('parses one or more path segments into a string', () => {
   };
 
   expect(getStateFromPath<object>('/files/a', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5196,6 +5420,7 @@ test('parses one or more path segments into a string', () => {
   });
 
   expect(getStateFromPath<object>('/files/a/b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5216,6 +5441,7 @@ test('parses zero or more path segments into a string', () => {
   };
 
   expect(getStateFromPath<object>('/files', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5226,6 +5452,7 @@ test('parses zero or more path segments into a string', () => {
   });
 
   expect(getStateFromPath<object>('/files/a/b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5244,6 +5471,7 @@ test('parses zero path segments at the root into an empty string', () => {
   };
 
   expect(getStateFromPath<object>('/', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5262,6 +5490,7 @@ test('parses one or more path segments at the root into a string', () => {
   };
 
   expect(getStateFromPath<object>('/a/b', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5281,6 +5510,7 @@ test('matches a root zero-or-more param after a prefix', () => {
   };
 
   expect(getStateFromPath<object>('/app', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5301,23 +5531,30 @@ test('parses the root path of an app under a subpath', () => {
   };
 
   expect(getStateFromPath<object>('/app', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '/app' }],
   });
 
   expect(getStateFromPath<object>('/app/', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '/app' }],
   });
 
   expect(getStateFromPath<object>('/app/user/jane', config)).toEqual({
+    index: 0,
     routes: [
       { name: 'Profile', params: { id: 'jane' }, path: '/app/user/jane' },
     ],
   });
 
-  const path = getPathFromState<object>({ routes: [{ name: 'Home' }] }, config);
+  const path = getPathFromState<object>(
+    { index: 0, routes: [{ name: 'Home' }] },
+    config
+  );
 
   expect(path).toBe('/app');
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '/app' }],
   });
 });
@@ -5330,16 +5567,18 @@ test('parses the empty path for a screen with only optional params', () => {
   };
 
   expect(getStateFromPath<object>('/', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Feed', params: { sort: undefined }, path: '' }],
   });
 
   expect(getStateFromPath<object>('/latest', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Feed', params: { sort: 'latest' }, path: '/latest' }],
   });
 
-  expect(getPathFromState<object>({ routes: [{ name: 'Feed' }] }, config)).toBe(
-    '/'
-  );
+  expect(
+    getPathFromState<object>({ index: 0, routes: [{ name: 'Feed' }] }, config)
+  ).toBe('/');
 
   const subpathConfig = {
     path: 'app',
@@ -5349,11 +5588,15 @@ test('parses the empty path for a screen with only optional params', () => {
   };
 
   expect(getStateFromPath<object>('/app', subpathConfig)).toEqual({
+    index: 0,
     routes: [{ name: 'Feed', params: { sort: undefined }, path: '/app' }],
   });
 
   expect(
-    getPathFromState<object>({ routes: [{ name: 'Feed' }] }, subpathConfig)
+    getPathFromState<object>(
+      { index: 0, routes: [{ name: 'Feed' }] },
+      subpathConfig
+    )
   ).toBe('/app');
 
   const configWithHome = {
@@ -5364,6 +5607,7 @@ test('parses the empty path for a screen with only optional params', () => {
   };
 
   expect(getStateFromPath<object>('/', configWithHome)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '' }],
   });
 
@@ -5375,6 +5619,7 @@ test('parses the empty path for a screen with only optional params', () => {
   };
 
   expect(getStateFromPath<object>('/', configWithFiles)).toEqual({
+    index: 0,
     routes: [{ name: 'Feed', params: { sort: undefined }, path: '' }],
   });
 });
@@ -5396,14 +5641,17 @@ test('parses the empty path to the next screen with an empty path when one is re
   };
 
   expect(getStateFromPath<object>('/', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '' }],
   });
 
   expect(getStateFromPath<object>('/?id=42', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Home',
         state: {
+          index: 0,
           routes: [{ name: 'Detail', params: { id: '42' }, path: '/?id=42' }],
         },
       },
@@ -5421,28 +5669,31 @@ test('parses paths for an app under a subpath with encoded characters', () => {
   };
 
   const profilePath = getPathFromState<object>(
-    { routes: [{ name: 'Profile', params: { id: 'jane' } }] },
+    { index: 0, routes: [{ name: 'Profile', params: { id: 'jane' } }] },
     config
   );
 
   expect(profilePath).toBe('/my%20app/user/jane');
   expect(getStateFromPath<object>(profilePath, config)).toEqual({
+    index: 0,
     routes: [
       { name: 'Profile', params: { id: 'jane' }, path: '/my%20app/user/jane' },
     ],
   });
 
   const homePath = getPathFromState<object>(
-    { routes: [{ name: 'Home' }] },
+    { index: 0, routes: [{ name: 'Home' }] },
     config
   );
 
   expect(homePath).toBe('/my%20app');
   expect(getStateFromPath<object>(homePath, config)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '/my%20app' }],
   });
 
   expect(getStateFromPath<object>('/my app/user/jane', config)).toEqual({
+    index: 0,
     routes: [
       { name: 'Profile', params: { id: 'jane' }, path: '/my app/user/jane' },
     ],
@@ -5456,16 +5707,18 @@ test('parses paths for an app under a subpath with encoded characters', () => {
   };
 
   const percentPath = getPathFromState<object>(
-    { routes: [{ name: 'Home' }] },
+    { index: 0, routes: [{ name: 'Home' }] },
     percentConfig
   );
 
   expect(percentPath).toBe('/100%25/home');
   expect(getStateFromPath<object>(percentPath, percentConfig)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '/100%25/home' }],
   });
 
   expect(getStateFromPath<object>('/100%/home', percentConfig)).toEqual({
+    index: 0,
     routes: [{ name: 'Home', path: '/100%/home' }],
   });
 });
@@ -5479,16 +5732,18 @@ test('parses paths for an app under a subpath with consecutive slashes', () => {
   };
 
   const path = getPathFromState<object>(
-    { routes: [{ name: 'Guide' }] },
+    { index: 0, routes: [{ name: 'Guide' }] },
     config
   );
 
   expect(path).toBe('/app/docs/guide');
   expect(getStateFromPath<object>(path, config)).toEqual({
+    index: 0,
     routes: [{ name: 'Guide', path: '/app/docs/guide' }],
   });
 
   expect(getStateFromPath<object>('/app//docs/guide', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Guide', path: '/app//docs/guide' }],
   });
 });
@@ -5533,6 +5788,7 @@ test('falls back from an invalid empty path config to a root repeated path', () 
   };
 
   expect(getStateFromPath<object>('/', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5566,6 +5822,7 @@ test('falls back after query validation fails for a root repeated path', () => {
   };
 
   expect(getStateFromPath<object>('/', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Second',
@@ -5612,6 +5869,7 @@ test('falls back when a selected shared root repeated path does not match', () =
   };
 
   expect(getStateFromPath<object>('/', config, previous)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'First',
@@ -5630,6 +5888,7 @@ test('decodes each repeated path segment', () => {
   };
 
   expect(getStateFromPath<object>('/files/a%20b/c%20d', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5649,6 +5908,7 @@ test('prefers a scalar param over a repeated param for one segment', () => {
   };
 
   expect(getStateFromPath<object>('/files/a', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Scalar',
@@ -5668,6 +5928,7 @@ test('prefers an exact static path over a zero-or-more param', () => {
   };
 
   expect(getStateFromPath<object>('/files', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Exact', path: '/files' }],
   });
 });
@@ -5682,6 +5943,7 @@ test('prefers an exact path over a zero-or-more param with an unrelated route be
   };
 
   expect(getStateFromPath<object>('/a', config)).toEqual({
+    index: 0,
     routes: [{ name: 'Exact', path: '/a' }],
   });
 });
@@ -5706,10 +5968,12 @@ test.each(getRouteOrderPermutations('Exact', 'Repeated', 'Wildcard'))(
     );
 
     expect(getStateFromPath<object>('/a', { screens })).toEqual({
+      index: 0,
       routes: [{ name: 'Exact', path: '/a' }],
     });
 
     expect(getStateFromPath<object>('/a/x', { screens })).toEqual({
+      index: 0,
       routes: [
         {
           name: 'Repeated',
@@ -5736,6 +6000,7 @@ test.each(getRouteOrderPermutations('Exact', 'RegexStar', 'Other'))(
     );
 
     expect(getStateFromPath<object>('/a', { screens })).toEqual({
+      index: 0,
       routes: [{ name: 'Exact', path: '/a' }],
     });
   }
@@ -5755,6 +6020,7 @@ test.each([
     );
 
     expect(getStateFromPath<object>('/files/a', { screens })).toEqual({
+      index: 0,
       routes: [
         {
           name: 'Repeated',
@@ -5775,6 +6041,7 @@ test('prefers one-or-more over zero-or-more for non-empty segments', () => {
   };
 
   expect(getStateFromPath<object>('/files/a', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'OneOrMore',
@@ -5793,6 +6060,7 @@ test('parses zero repeated segments before a trailing static segment', () => {
   };
 
   expect(getStateFromPath<object>('/files/edit', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5820,6 +6088,7 @@ test('passes repeated path params to a function parser as a string', () => {
   };
 
   expect(getStateFromPath<ParamList>('/files/10/20', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5842,6 +6111,7 @@ test('passes repeated path params to a function parser as a string', () => {
   };
 
   expect(getStateFromPath<ParamList>('/files', zeroOrMoreConfig)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5889,6 +6159,7 @@ test('passes repeated path params to a schema parser as a string', () => {
   };
 
   expect(getStateFromPath<ParamList>('/files/10/20', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5912,6 +6183,7 @@ test('passes repeated path params to a schema parser as a string', () => {
   };
 
   expect(getStateFromPath<ParamList>('/files', zeroOrMoreConfig)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5930,6 +6202,7 @@ test('applies a custom regex to every repeated path segment', () => {
   };
 
   expect(getStateFromPath<object>('/files/10/20', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5941,6 +6214,7 @@ test('applies a custom regex to every repeated path segment', () => {
 
   expect(getStateFromPath<object>('/files/10/nope', config)).toBeUndefined();
   expect(getStateFromPath<object>('/files/10/%32%30', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5959,6 +6233,7 @@ test('backtracks repeated custom regex params at static segments', () => {
   };
 
   expect(getStateFromPath<object>('/1/edit/2/edit/3', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',
@@ -5977,6 +6252,7 @@ test('supports named capture groups in repeated custom regex params', () => {
   };
 
   expect(getStateFromPath<object>('/files/10/20', config)).toEqual({
+    index: 0,
     routes: [
       {
         name: 'Files',

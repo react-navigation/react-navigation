@@ -1529,7 +1529,7 @@ test('throws if there is no navigator rendered', async () => {
   const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
   navigation.dispatch({ type: 'WHATEVER' });
-  navigation.resetRoot({ routes: [] });
+  navigation.resetRoot({ index: 0, routes: [] });
 
   expect(spy.mock.calls[0]?.[0]).toMatch(
     "The 'navigation' object hasn't been initialized yet."
@@ -1954,6 +1954,7 @@ test('applies updates from parent and child navigators scheduled in the same pha
   const root = await render(<Test expanded={false} />);
 
   expect(navigation.getRootState()).toMatchObject({
+    index: 0,
     routeNames: ['parent-a'],
     routes: [{ name: 'parent-a', state: { routeNames: ['child-a'] } }],
   });
@@ -1961,6 +1962,7 @@ test('applies updates from parent and child navigators scheduled in the same pha
   await root.rerender(<Test expanded={true} />);
 
   expect(navigation.getRootState()).toMatchObject({
+    index: 0,
     routeNames: ['parent-a', 'parent-b'],
     routes: [
       { name: 'parent-a', state: { routeNames: ['child-a', 'child-b'] } },

@@ -1,8 +1,7 @@
-import type { NavigationState, PartialState, Route } from './types';
+import type { NavigationState, ResetState, Route } from './types';
 
-type ResetState =
-  | PartialState<NavigationState>
-  | NavigationState
+type ResetPayload =
+  | ResetState<NavigationState>
   | (Omit<NavigationState, 'routes'> & {
       routes: Omit<Route<string>, 'key'>[];
     });
@@ -28,7 +27,7 @@ type NavigateAction = {
 
 type ResetAction = {
   type: 'RESET';
-  payload: ResetState;
+  payload: ResetPayload;
   source?: string | undefined;
   target?: string | undefined;
 };
@@ -98,8 +97,11 @@ export function navigate(
   } as const satisfies NavigateAction;
 }
 
-export function reset(state: ResetState) {
-  return { type: 'RESET', payload: state } as const satisfies ResetAction;
+export function reset(state: ResetPayload) {
+  return {
+    type: 'RESET',
+    payload: state,
+  } as const satisfies ResetAction;
 }
 
 export function setParams(params: object) {

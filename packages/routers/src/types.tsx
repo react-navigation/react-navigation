@@ -43,26 +43,27 @@ export type NavigationState<ParamList extends ParamListBase = ParamListBase> =
     stale: false;
   }>;
 
-export type InitialState = Readonly<
-  Partial<Omit<NavigationState, 'stale' | 'routes'>> & {
-    routes: (Omit<Route<string>, 'key'> & {
-      state?: InitialState | undefined;
-    })[];
-  }
->;
-
 export type PartialRoute<R extends Route<string>> = Omit<R, 'key'> & {
   key?: string | undefined;
   state?: NavigationState | PartialState<NavigationState> | undefined;
 };
 
 export type PartialState<State extends NavigationState> = Partial<
-  Omit<State, 'stale' | 'routes'>
+  Omit<State, 'stale' | 'index' | 'routes'>
 > &
   Readonly<{
     stale?: true | undefined;
+    index: number;
     routes: PartialRoute<State['routes'][number]>[];
   }>;
+
+export type ResetState<State extends NavigationState> =
+  | State
+  | (Partial<Omit<State, 'stale' | 'routes'>> &
+      Readonly<{
+        stale?: true | undefined;
+        routes: PartialRoute<State['routes'][number]>[];
+      }>);
 
 export type Route<
   RouteName extends string,

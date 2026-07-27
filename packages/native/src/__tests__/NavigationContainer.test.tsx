@@ -59,6 +59,7 @@ test('renders fallback before state is restored asynchronously', async () => {
   await act(() => {
     resolve(
       JSON.stringify({
+        index: 0,
         routes: [{ name: 'Profile', params: { user: 'jane' } }],
       })
     );
@@ -247,6 +248,7 @@ test('renders navigation tree immediately when state is restored synchronously',
         persist() {},
         restore: () =>
           JSON.stringify({
+            index: 0,
             routes: [{ name: 'Profile', params: { user: 'jane' } }],
           }),
       }}

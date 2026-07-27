@@ -1,6 +1,5 @@
 import {
   CommonActions,
-  type InitialState,
   type NavigationAction,
   type NavigationState,
   type ParamListBase,
@@ -23,11 +22,15 @@ import {
 import { NavigationContainerRefContext } from './NavigationContainerRefContext';
 import { NavigationIndependentTreeContext } from './NavigationIndependentTreeContext';
 import { NavigationRootContext } from './NavigationRootContext';
-import { NavigationStateContext } from './NavigationStateContext';
+import {
+  NavigationStateContext,
+  type NavigationStateSnapshot,
+} from './NavigationStateContext';
 import { ThemeProvider } from './theming/ThemeProvider';
 import type {
   EventListenerCallback,
   GenericNavigation,
+  InitialState,
   NavigationContainerEventMap,
   NavigationContainerProps,
   NavigationContainerRef,
@@ -42,7 +45,7 @@ import { useNavigationIndependentTree } from './useNavigationIndependentTree';
 import { OptionsGetterContext, useOptionsGetters } from './useOptionsGetters';
 import { useSyncState } from './useSyncState';
 
-type State = NavigationState | PartialState<NavigationState> | undefined;
+type State = NavigationStateSnapshot | undefined;
 
 type Props<ParamList extends {}> = NavigationContainerProps & {
   ref?: React.Ref<NavigationContainerRef<ParamList>> | undefined;
@@ -55,7 +58,7 @@ type Props<ParamList extends {}> = NavigationContainerProps & {
  */
 const getPartialState = (
   state: InitialState | undefined
-): PartialState<NavigationState> | undefined => {
+): (InitialState & { stale: true }) | undefined => {
   if (state === undefined) {
     return;
   }
@@ -63,18 +66,23 @@ const getPartialState = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { key, routeNames, ...partialState } = state;
 
+  const routes = state.routes.map((route) => {
+    if (route.state === undefined) {
+      return route as Route<string> & {
+        state?: PartialState<NavigationState>;
+      };
+    }
+
+    return {
+      ...route,
+      state: getPartialState(route.state),
+    };
+  });
+
   return {
     ...partialState,
     stale: true,
-    routes: state.routes.map((route) => {
-      if (route.state === undefined) {
-        return route as Route<string> & {
-          state?: PartialState<NavigationState>;
-        };
-      }
-
-      return { ...route, state: getPartialState(route.state) };
-    }),
+    routes,
   };
 };
 
@@ -503,9 +511,9 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
   }, [state, isReady, emitter]);
 
   React.useEffect(() => {
-    if (process.env.NODE_ENV !== 'production') {
-      const hydratedState = getRootState();
+    const hydratedState = getRootState();
 
+    if (process.env.NODE_ENV !== 'production') {
       if (hydratedState !== undefined) {
         const duplicateRouteNamesResult =
           checkDuplicateRouteNames(hydratedState);
@@ -522,11 +530,12 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
 
     lastEmittedStateRef.current = state;
 
-    emitter.emit({ type: 'state', data: { state } });
+    emitter.emit({
+      type: 'state',
+      data: { state: state === undefined ? undefined : hydratedState },
+    });
 
     if (!isFirstMountRef.current && onStateChangeRef.current) {
-      const hydratedState = getRootState();
-
       onStateChangeRef.current(hydratedState);
     }
 
