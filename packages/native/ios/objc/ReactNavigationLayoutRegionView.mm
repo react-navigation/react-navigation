@@ -1,10 +1,14 @@
-#if __has_include("ReactNavigation/ReactNavigation-Swift.h")
+#if SWIFT_PACKAGE
+#import <ReactNavigationSwiftBridge/ReactNavigationSwiftBridge.h>
+#define ReactNavigationLayoutRegionViewImpl ReactNavigationLayoutRegionViewBridge
+#define ReactNavigationLayoutRegionViewImplDelegate ReactNavigationLayoutRegionViewBridgeDelegate
+#elif __has_include("ReactNavigation/ReactNavigation-Swift.h")
 #import "ReactNavigation/ReactNavigation-Swift.h"
 #else
 #import "ReactNavigation-Swift.h"
 #endif
 
-#include "../cpp/ReactNavigationInsetsPadding.h"
+#include "../../cpp/ReactNavigationInsetsPadding.h"
 
 #import <React/RCTComponentEvent.h>
 #import <React/RCTConstants.h>

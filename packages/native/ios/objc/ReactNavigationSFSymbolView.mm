@@ -1,4 +1,8 @@
-#if __has_include("ReactNavigation/ReactNavigation-Swift.h")
+#if SWIFT_PACKAGE
+#import <ReactNavigationSwiftBridge/ReactNavigationSwiftBridge.h>
+#define ReactNavigationSFSymbolViewImpl ReactNavigationSFSymbolViewBridge
+#define ReactNavigationSFSymbolViewImplProps ReactNavigationSFSymbolViewBridgeProps
+#elif __has_include("ReactNavigation/ReactNavigation-Swift.h")
 #import "ReactNavigation/ReactNavigation-Swift.h"
 #else
 #import "ReactNavigation-Swift.h"
