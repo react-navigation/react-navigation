@@ -20,6 +20,7 @@ import { DEFAULT_DIRECTION, IS_NATIVE } from './constants';
 import { getStateBreadcrumb } from './getStateBreadcrumb';
 import { LinkingContext } from './LinkingContext';
 import { LocaleDirContext } from './LocaleDirContext';
+import { parse as parseState, stringify as stringifyState } from './serializer';
 import { LightTheme } from './theming/LightTheme';
 import type {
   DocumentTitleOptions,
@@ -224,9 +225,11 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
         }
 
         try {
-          return persistor.parse
-            ? persistor.parse(serializedState)
-            : JSON.parse(serializedState);
+          return parseState(
+            serializedState,
+            linking?.config,
+            persistor.parse?.bind(persistor)
+          );
         } catch (e) {
           console.error(PARSE_STATE_ERROR, e);
 
@@ -260,9 +263,11 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
     let serializedState: string | undefined;
 
     try {
-      serializedState = persistor.stringify
-        ? persistor.stringify(state)
-        : JSON.stringify(state);
+      serializedState = stringifyState(
+        state,
+        linking?.config,
+        persistor.stringify?.bind(persistor)
+      );
     } catch (e) {
       console.error(STRINGIFY_STATE_ERROR, e);
 
