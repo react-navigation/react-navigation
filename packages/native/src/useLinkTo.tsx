@@ -1,6 +1,7 @@
 import { NavigationRootContext } from '@react-navigation/core';
 import * as React from 'react';
 
+import type { Href } from './types';
 import { useBuildAction } from './useLinkBuilder';
 
 /**
@@ -20,7 +21,7 @@ export function useLinkTo() {
   const buildAction = useBuildAction();
 
   const linkTo = React.useCallback(
-    (href: string) => {
+    (href: Href) => {
       const action = buildAction(href);
 
       navigation.dispatch(action);
