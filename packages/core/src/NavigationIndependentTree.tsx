@@ -13,6 +13,7 @@ import {
 } from './NavigationProvider';
 import { NavigationRootContext } from './NavigationRootContext';
 import { PreventRemoveContext } from './PreventRemoveContext';
+import { ServerStateContext } from './ServerStateContext';
 import { StaticTreeContext } from './StaticTreeContext';
 import {
   FocusedRouteKeyContext,
@@ -59,7 +60,11 @@ export function NavigationIndependentTree({
                                     <NavigationFocusedRouteStateContext.Provider
                                       value={undefined}
                                     >
-                                      {children}
+                                      <ServerStateContext.Provider
+                                        value={undefined}
+                                      >
+                                        {children}
+                                      </ServerStateContext.Provider>
                                     </NavigationFocusedRouteStateContext.Provider>
                                   </IsScreenContext.Provider>
                                 </IsFocusedGetterContext.Provider>
