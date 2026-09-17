@@ -40,9 +40,6 @@
     "prepack": "bob build",
     "clean": "del lib"
   },
-  "dependencies": {
-    "nanoid": "^6.0.2"
-  },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
     "del-cli": "^8.0.1",

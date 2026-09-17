@@ -1,4 +1,4 @@
-import { beforeEach, expect, jest, test } from '@jest/globals';
+import { beforeEach, expect, test } from '@jest/globals';
 
 import {
   CommonActions,
@@ -9,18 +9,16 @@ import {
   StackRouter,
 } from '..';
 
-jest.mock('nanoid/non-secure', () => {
-  const m = { nanoid: () => String(++m.__key), __key: 0 };
+let count = 0;
 
-  return m;
-});
+const uid = () => String(++count);
 
 beforeEach(() => {
-  require('nanoid/non-secure').__key = 0;
+  count = 0;
 });
 
 test('gets initial state from route names and params with initialRouteName', () => {
-  const router = StackRouter({ initialRouteName: 'baz' });
+  const router = StackRouter({ initialRouteName: 'baz' }, { uid });
 
   expect(
     router.getInitialState({
@@ -43,7 +41,7 @@ test('gets initial state from route names and params with initialRouteName', () 
 });
 
 test('gets initial state from route names and params without initialRouteName', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getInitialState({
@@ -66,7 +64,7 @@ test('gets initial state from route names and params without initialRouteName', 
 });
 
 test('gets rehydrated state from partial state', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['bar', 'baz', 'qux'],
@@ -179,7 +177,7 @@ test('gets rehydrated state from partial state', () => {
 });
 
 test("falls back to first route when rehydrating if initial route isn't present", () => {
-  const router = StackRouter({ initialRouteName: 'foo' });
+  const router = StackRouter({ initialRouteName: 'foo' }, { uid });
 
   expect(
     router.getRehydratedState(
@@ -204,7 +202,7 @@ test("falls back to first route when rehydrating if initial route isn't present"
 });
 
 test("doesn't rehydrate state if it's not stale", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const state = {
     index: 0,
@@ -226,7 +224,7 @@ test("doesn't rehydrate state if it's not stale", () => {
 });
 
 test('adds and removes retained route keys with retain', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -303,7 +301,7 @@ test('adds and removes retained route keys with retain', () => {
 });
 
 test('falls back to focused route and validates source with retain', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -364,7 +362,7 @@ test('falls back to focused route and validates source with retain', () => {
 });
 
 test('handles retain for preloaded routes', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -446,7 +444,7 @@ test('handles retain for preloaded routes', () => {
 });
 
 test('handles param actions for preloaded routes', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -524,7 +522,7 @@ test('handles param actions for preloaded routes', () => {
 });
 
 test('gets state on route names change', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getStateForRouteNamesChange(
@@ -599,7 +597,7 @@ test('gets state on route names change', () => {
 });
 
 test('cleans up preloaded routes and retained route keys on route names change', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getStateForRouteNamesChange(
@@ -637,7 +635,7 @@ test('cleans up preloaded routes and retained route keys on route names change',
 });
 
 test('gets state on route names change with initialRouteName', () => {
-  const router = StackRouter({ initialRouteName: 'qux' });
+  const router = StackRouter({ initialRouteName: 'qux' }, { uid });
 
   expect(
     router.getStateForRouteNamesChange(
@@ -674,7 +672,7 @@ test('gets state on route names change with initialRouteName', () => {
 });
 
 test('moves retained routes to inactive routes on route focus', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getStateForRouteFocus(
@@ -708,7 +706,7 @@ test('moves retained routes to inactive routes on route focus', () => {
 });
 
 test('focuses retained route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getStateForRouteFocus(
@@ -743,7 +741,7 @@ test('focuses retained route', () => {
 });
 
 test('focuses preloaded route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getStateForRouteFocus(
@@ -778,7 +776,7 @@ test('focuses preloaded route', () => {
 });
 
 test('ignores unknown route on route focus', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const state = {
     stale: false as const,
     type: 'stack' as const,
@@ -796,7 +794,7 @@ test('ignores unknown route on route focus', () => {
 });
 
 test('handles navigate action', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -871,7 +869,7 @@ test('handles navigate action', () => {
 });
 
 test('updates params on navigate if already on the screen', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -910,7 +908,7 @@ test('updates params on navigate if already on the screen', () => {
 });
 
 test('merges params on navigate when specified', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -949,7 +947,7 @@ test('merges params on navigate when specified', () => {
 });
 
 test("doesn't navigate to nonexistent screen", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -977,7 +975,7 @@ test("doesn't navigate to nonexistent screen", () => {
 });
 
 test('handles getId for navigate', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -1108,7 +1106,7 @@ test('handles getId for navigate', () => {
 });
 
 test('getId is scoped to route name for navigate', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -1152,7 +1150,7 @@ test('getId is scoped to route name for navigate', () => {
 });
 
 test('reuses the matching source route on navigate', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar'],
@@ -1202,7 +1200,7 @@ test('reuses the matching source route on navigate', () => {
 });
 
 test('reuses the matching source route on navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar'],
@@ -1252,7 +1250,7 @@ test('reuses the matching source route on navigate if pop: true', () => {
 });
 
 test('navigates to the first matching screen above the source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -1310,7 +1308,7 @@ test('navigates to the first matching screen above the source', () => {
 });
 
 test('navigates to the first matching screen above the source if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -1372,7 +1370,7 @@ test('navigates to the first matching screen above the source if pop: true', () 
 });
 
 test('navigates to the first screen with a matching ID above the source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -1430,7 +1428,7 @@ test('navigates to the first screen with a matching ID above the source', () => 
 });
 
 test('navigates to the first screen with a matching ID above the source if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -1492,7 +1490,7 @@ test('navigates to the first screen with a matching ID above the source if pop: 
 });
 
 test('adds a new screen with navigate when screens above the source have different IDs', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar'],
@@ -1531,7 +1529,7 @@ test('adds a new screen with navigate when screens above the source have differe
 });
 
 test('navigates to a preloaded screen and removes active screens above the source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1577,7 +1575,7 @@ test('navigates to a preloaded screen and removes active screens above the sourc
 });
 
 test('navigates to a retained screen and removes active screens above the source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1623,7 +1621,7 @@ test('navigates to a retained screen and removes active screens above the source
 });
 
 test('navigates from the focused screen when no source is specified', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1662,7 +1660,7 @@ test('navigates from the focused screen when no source is specified', () => {
 });
 
 test("doesn't handle navigate if source key isn't present", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1695,7 +1693,7 @@ test("doesn't handle navigate if source key isn't present", () => {
 });
 
 test("doesn't handle navigate from a preloaded source", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1728,7 +1726,7 @@ test("doesn't handle navigate from a preloaded source", () => {
 });
 
 test("doesn't handle navigate from an inactive retained source", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1761,7 +1759,7 @@ test("doesn't handle navigate from an inactive retained source", () => {
 });
 
 test('preserves consecutive pushes from the same source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar'],
@@ -1803,7 +1801,7 @@ test('preserves consecutive pushes from the same source', () => {
 });
 
 test('adds a new screen with navigate when a matching screen exists below the source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1846,7 +1844,7 @@ test('adds a new screen with navigate when a matching screen exists below the so
 });
 
 test('goes back to a matching screen below the source with navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1885,7 +1883,7 @@ test('goes back to a matching screen below the source with navigate if pop: true
 });
 
 test('restores params from source history with navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1932,7 +1930,7 @@ test('restores params from source history with navigate if pop: true', () => {
 });
 
 test('navigates to a matching screen above the source when source history also matches', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz'],
@@ -1976,7 +1974,7 @@ test('navigates to a matching screen above the source when source history also m
 });
 
 test('goes back to matching screen for navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2096,7 +2094,7 @@ test('goes back to matching screen for navigate if pop: true', () => {
 });
 
 test('navigates to a preloaded route with navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2144,7 +2142,7 @@ test('navigates to a preloaded route with navigate if pop: true', () => {
 });
 
 test('navigates to a retained route with navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2192,7 +2190,7 @@ test('navigates to a retained route with navigate if pop: true', () => {
 });
 
 test('moves retained routes to inactive routes when navigate with pop removes them', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2236,7 +2234,7 @@ test('moves retained routes to inactive routes when navigate with pop removes th
 });
 
 test('goes back to matching ID for navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2324,7 +2322,7 @@ test('goes back to matching ID for navigate if pop: true', () => {
 });
 
 test('goes back to matching ID in route history for navigate if pop: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2434,7 +2432,7 @@ test('goes back to matching ID in route history for navigate if pop: true', () =
 });
 
 test('focuses the previous screen when dismissing the focused screen', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2466,7 +2464,7 @@ test('focuses the previous screen when dismissing the focused screen', () => {
 });
 
 test('dismisses a screen with params history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2511,7 +2509,7 @@ test('dismisses a screen with params history', () => {
 });
 
 test('keeps the screens above the dismissed screen', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2548,7 +2546,7 @@ test('keeps the screens above the dismissed screen', () => {
 });
 
 test('dismisses multiple screens with params history with a count', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2589,7 +2587,7 @@ test('dismisses multiple screens with params history with a count', () => {
 });
 
 test('keeps the screens above the source when dismissing with a count', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2626,7 +2624,7 @@ test('keeps the screens above the source when dismissing with a count', () => {
 });
 
 test('keeps one screen when the dismiss count exceeds the number of screens', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2658,7 +2656,7 @@ test('keeps one screen when the dismiss count exceeds the number of screens', ()
 });
 
 test('keeps the screens above the source when the dismiss count exceeds the screens below', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2694,7 +2692,7 @@ test('keeps the screens above the source when the dismiss count exceeds the scre
 });
 
 test("doesn't dismiss if the count is less than 1", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar'],
@@ -2721,7 +2719,7 @@ test("doesn't dismiss if the count is less than 1", () => {
 });
 
 test('dismisses the source when screens share a name', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2757,7 +2755,7 @@ test('dismisses the source when screens share a name', () => {
 });
 
 test('dismisses the first screen when another screen remains', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2792,7 +2790,7 @@ test('dismisses the first screen when another screen remains', () => {
 });
 
 test("doesn't dismiss the only active screen", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2819,7 +2817,7 @@ test("doesn't dismiss the only active screen", () => {
 });
 
 test("doesn't dismiss a source outside the stack", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2850,7 +2848,7 @@ test("doesn't dismiss a source outside the stack", () => {
 });
 
 test("doesn't dismiss retained and preloaded screens", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2890,7 +2888,7 @@ test("doesn't dismiss retained and preloaded screens", () => {
 });
 
 test('moves retained routes to inactive routes on dismiss', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -2926,7 +2924,7 @@ test('moves retained routes to inactive routes on dismiss', () => {
 });
 
 test('keeps retained routes before existing preloaded routes on dismiss', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -2968,7 +2966,7 @@ test('keeps retained routes before existing preloaded routes on dismiss', () => 
 });
 
 test('handles pop action', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
@@ -3083,7 +3081,7 @@ test('handles pop action', () => {
 test.each([StackActions.pop(), CommonActions.goBack()])(
   'goes back from the source with $type',
   (action) => {
-    const router = StackRouter({});
+    const router = StackRouter({}, { uid });
 
     const options: RouterConfigOptions = {
       routeNames: ['baz', 'bar', 'qux'],
@@ -3116,7 +3114,7 @@ test.each([StackActions.pop(), CommonActions.goBack()])(
 );
 
 test('removes routes above the source without counting them towards the pop count', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -3160,7 +3158,7 @@ test('removes routes above the source without counting them towards the pop coun
 test.each([StackActions.pop(), CommonActions.goBack()])(
   "doesn't handle $type from the first screen without history when screens exist above it",
   (action) => {
-    const router = StackRouter({});
+    const router = StackRouter({}, { uid });
 
     const options: RouterConfigOptions = {
       routeNames: ['baz', 'bar', 'qux'],
@@ -3191,7 +3189,7 @@ test.each([StackActions.pop(), CommonActions.goBack()])(
 );
 
 test('pops params history of the source before the routes below it', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -3241,7 +3239,7 @@ test('pops params history of the source before the routes below it', () => {
 });
 
 test('restores params below the source and removes routes above it', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -3298,7 +3296,7 @@ test('restores params below the source and removes routes above it', () => {
 test.each([StackActions.pop(), CommonActions.goBack()])(
   'restores source params and removes screens above it while preserving retained and preloaded screens with $type',
   (action) => {
-    const router = StackRouter({});
+    const router = StackRouter({}, { uid });
 
     const options: RouterConfigOptions = {
       routeNames: ['baz', 'bar', 'qux', 'quy'],
@@ -3352,7 +3350,7 @@ test.each([StackActions.pop(), CommonActions.goBack()])(
 test.each([StackActions.pop(), CommonActions.goBack()])(
   "doesn't handle $type if source key isn't present",
   (action) => {
-    const router = StackRouter({});
+    const router = StackRouter({}, { uid });
 
     const options: RouterConfigOptions = {
       routeNames: ['baz', 'bar'],
@@ -3380,7 +3378,7 @@ test.each([StackActions.pop(), CommonActions.goBack()])(
 );
 
 test('moves retained routes to inactive routes on pop', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3421,7 +3419,7 @@ test('moves retained routes to inactive routes on pop', () => {
 });
 
 test('handles pop to top action', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3536,7 +3534,7 @@ test('handles pop to top action', () => {
 });
 
 test('moves retained routes to inactive routes on popToTop', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3577,7 +3575,7 @@ test('moves retained routes to inactive routes on popToTop', () => {
 });
 
 test('keeps retained routes before existing preloaded routes on pop', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3620,7 +3618,7 @@ test('keeps retained routes before existing preloaded routes on pop', () => {
 });
 
 test('preserves order of multiple retained routes before existing preloaded routes on popToTop', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3663,7 +3661,7 @@ test('preserves order of multiple retained routes before existing preloaded rout
 });
 
 test('handles pop action with route history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3715,7 +3713,7 @@ test('handles pop action with route history', () => {
 });
 
 test('handles pop action with multiple history entries', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3768,7 +3766,7 @@ test('handles pop action with multiple history entries', () => {
 });
 
 test('handles pop action with history and route popping', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3813,7 +3811,7 @@ test('handles pop action with history and route popping', () => {
 });
 
 test('handles pop action to restore params from history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3864,7 +3862,7 @@ test('handles pop action to restore params from history', () => {
 });
 
 test('handles pop action with undefined params in history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -3913,7 +3911,7 @@ test('handles pop action with undefined params in history', () => {
 });
 
 test('handles pop action with route.history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4007,7 +4005,7 @@ test('handles pop action with route.history', () => {
 });
 
 test('handles pop(n) with route.history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4098,7 +4096,7 @@ test('handles pop(n) with route.history', () => {
 });
 
 test('handles pop action with route.history on a single route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4173,7 +4171,7 @@ test('handles pop action with route.history on a single route', () => {
 });
 
 test('handles goBack with route.history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4267,7 +4265,7 @@ test('handles goBack with route.history', () => {
 });
 
 test('moves retained routes to inactive routes on goBack', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4308,7 +4306,7 @@ test('moves retained routes to inactive routes on goBack', () => {
 });
 
 test("doesn't go back from the first route", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4333,7 +4331,7 @@ test("doesn't go back from the first route", () => {
 });
 
 test('handles goBack action with route.history on a single route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4408,7 +4406,7 @@ test('handles goBack action with route.history on a single route', () => {
 });
 
 test('replaces focused screen with replace', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
     routeParamList: {},
@@ -4449,7 +4447,7 @@ test('replaces focused screen with replace', () => {
 });
 
 test("doesn't handle replace from a preloaded source", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -4482,7 +4480,7 @@ test("doesn't handle replace from a preloaded source", () => {
 });
 
 test('replaces the source screen and preserves screens above it', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -4521,7 +4519,7 @@ test('replaces the source screen and preserves screens above it', () => {
 });
 
 test('moves retained routes to inactive routes on replace', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
     routeParamList: {},
@@ -4563,7 +4561,7 @@ test('moves retained routes to inactive routes on replace', () => {
 });
 
 test("doesn't handle replace if source key isn't present", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -4596,7 +4594,7 @@ test("doesn't handle replace if source key isn't present", () => {
 });
 
 test("doesn't handle replace if screen to replace with isn't present", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
     routeParamList: {},
@@ -4628,7 +4626,7 @@ test("doesn't handle replace if screen to replace with isn't present", () => {
 });
 
 test('handles push action', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -4709,7 +4707,7 @@ test('handles push action', () => {
 });
 
 test("doesn't push nonexistent screen", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4737,7 +4735,7 @@ test("doesn't push nonexistent screen", () => {
 });
 
 test('handles getId for push', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4838,7 +4836,7 @@ test('handles getId for push', () => {
 });
 
 test('getId is scoped to route name for push', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -4882,7 +4880,7 @@ test('getId is scoped to route name for push', () => {
 });
 
 test('adds path on navigate if provided', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5007,7 +5005,7 @@ test('adds path on navigate if provided', () => {
 });
 
 test("doesn't remove existing path on navigate if not provided", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5047,7 +5045,7 @@ test("doesn't remove existing path on navigate if not provided", () => {
 });
 
 test('handles popTo action', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5147,7 +5145,7 @@ test('handles popTo action', () => {
 });
 
 test('moves retained routes to inactive routes on popTo', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5219,7 +5217,7 @@ test('moves retained routes to inactive routes on popTo', () => {
 });
 
 test("doesn't popTo to nonexistent screen", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5247,7 +5245,7 @@ test("doesn't popTo to nonexistent screen", () => {
 });
 
 test("doesn't merge params on popTo to an existing screen", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -5319,7 +5317,7 @@ test("doesn't merge params on popTo to an existing screen", () => {
 });
 
 test('merges params on popTo to an existing screen if merge: true', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -5430,7 +5428,7 @@ test('merges params on popTo to an existing screen if merge: true', () => {
 });
 
 test("doesn't handle popTo if source key isn't present", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -5463,7 +5461,7 @@ test("doesn't handle popTo if source key isn't present", () => {
 });
 
 test('handles popTo from the source', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   const options: RouterConfigOptions = {
     routeNames: ['foo', 'bar', 'baz', 'qux'],
@@ -5502,7 +5500,7 @@ test('handles popTo from the source', () => {
 });
 
 test('handles popTo with getId matching route history', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5637,7 +5635,7 @@ test('handles popTo with getId matching route history', () => {
 });
 
 test('adds preloaded route with preload', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -5684,7 +5682,7 @@ test('adds preloaded route with preload', () => {
 });
 
 test("doesn't preload nonexistent screen", () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5709,7 +5707,7 @@ test("doesn't preload nonexistent screen", () => {
 });
 
 test('adds preloaded route with preload when an active route has the same ID', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -5766,7 +5764,7 @@ test('adds preloaded route with preload when an active route has the same ID', (
 });
 
 test('adds preloaded route with preload when active routes have the same ID', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -5833,7 +5831,7 @@ test('adds preloaded route with preload when active routes have the same ID', ()
 });
 
 test('adds preloaded route with preload when the ID changes', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -5886,7 +5884,7 @@ test('adds preloaded route with preload when the ID changes', () => {
 });
 
 test('adds a preloaded route without an ID when an existing route has an ID', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -5938,7 +5936,7 @@ test('adds a preloaded route without an ID when an existing route has an ID', ()
 });
 
 test('updates the last matching preloaded route by name when getId is not provided', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
 
   expect(
     router.getStateForAction(
@@ -5994,7 +5992,7 @@ test('updates the last matching preloaded route by name when getId is not provid
 });
 
 test('updates the last matching preloaded route with preload when the ID matches', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6056,7 +6054,7 @@ test('updates the last matching preloaded route with preload when the ID matches
 });
 
 test('prefers a matching preloaded route over matching active routes with preload', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6118,7 +6116,7 @@ test('prefers a matching preloaded route over matching active routes with preloa
 });
 
 test('uses preloaded route when pushing a route with the same name', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {},
@@ -6229,7 +6227,7 @@ test('uses preloaded route when pushing a route with the same name', () => {
 });
 
 test('uses preloaded route when pushing a route with the same ID', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6290,7 +6288,7 @@ test('uses preloaded route when pushing a route with the same ID', () => {
 });
 
 test('does not use preloaded route when pushing a route with different ID', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6360,7 +6358,7 @@ test('does not use preloaded route when pushing a route with different ID', () =
 });
 
 test('uses preloaded route when replacing current route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6410,7 +6408,7 @@ test('uses preloaded route when replacing current route', () => {
 });
 
 test('uses preloaded route with the same ID when replacing current route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6462,7 +6460,7 @@ test('uses preloaded route with the same ID when replacing current route', () =>
 });
 
 test('does not use preloaded route with different ID when replacing current route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6519,7 +6517,7 @@ test('does not use preloaded route with different ID when replacing current rout
 });
 
 test('uses preloaded route with the same name when popTo replaces current route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6569,7 +6567,7 @@ test('uses preloaded route with the same name when popTo replaces current route'
 });
 
 test('uses preloaded route with the same ID when popTo replaces current route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
@@ -6621,7 +6619,7 @@ test('uses preloaded route with the same ID when popTo replaces current route', 
 });
 
 test('does not use preloaded route with different ID when popTo replaces current route', () => {
-  const router = StackRouter({});
+  const router = StackRouter({}, { uid });
   const options: RouterConfigOptions = {
     routeNames: ['baz', 'bar', 'qux'],
     routeParamList: {
