@@ -68,9 +68,6 @@ importers:
       eslint-plugin-simple-import-sort:
         specifier: ^14.0.0
         version: 14.0.0(eslint@10.14.0(jiti@2.6.1)(supports-color@8.1.1))
-      fonteditor-core:
-        specifier: ^2.6.3
-        version: 2.6.3
       harfbuzzjs:
         specifier: ^1.6.4
         version: 1.6.4

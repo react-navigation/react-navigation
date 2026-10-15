@@ -53,7 +53,6 @@
     "eslint-config-satya164": "^5.3.0",
     "eslint-import-resolver-typescript": "^4.4.5",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "fonteditor-core": "^2.6.3",
     "harfbuzzjs": "^1.6.4",
     "jest": "~30.5.2",
     "jest-environment-node": "30.5.2",
