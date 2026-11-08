@@ -137,6 +137,9 @@
         },
         "ReactNavigationLiquidGlassContainerView": {
           "className": "ReactNavigationLiquidGlassContainerView"
+        },
+        "ReactNavigationOverlayInsetsProvider": {
+          "className": "ReactNavigationOverlayInsetsProvider"
         }
       },
       "modules": {
