@@ -2,6 +2,8 @@
 
 #include "../cpp/ReactNavigationInsetsPadding.h"
 
+#include "../cpp/ReactNavigationInsetsPadding.h"
+
 #import <React/RCTComponentEvent.h>
 #import <React/RCTConstants.h>
 #import <React/RCTConversions.h>
