@@ -20,11 +20,9 @@ struct WindowInsetsState {
   bool swapLeftAndRight{false};
 
   WindowInsetsState() = default;
-  WindowInsetsState(const WindowInsetsState &, folly::dynamic) {}
+  WindowInsetsState(const WindowInsetsState &previousState, folly::dynamic data);
 
-  folly::dynamic getDynamic() const {
-    return {};
-  }
+  folly::dynamic getDynamic() const;
 };
 
 class ReactNavigationWindowInsetsViewShadowNode final : public ConcreteViewShadowNode<

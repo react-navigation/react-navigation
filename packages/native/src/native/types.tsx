@@ -729,6 +729,7 @@ export type LiquidGlassContainerViewProps = {
  * - `systemGestures` - the areas where system gestures have priority over the gestures of the app
  * - `mandatorySystemGestures` - the areas where system gestures always have priority
  * - `tappableElement` - the areas where taps are handled by system UI instead of the app
+ * - `custom` - the insets from the `OverlayInsetsProvider` components above the view, such as for headers and tab bars from navigators
  */
 export type WindowInsetsType =
   | 'systemBars'
@@ -739,7 +740,8 @@ export type WindowInsetsType =
   | 'ime'
   | 'systemGestures'
   | 'mandatorySystemGestures'
-  | 'tappableElement';
+  | 'tappableElement'
+  | 'custom';
 
 export type WindowInsetsChangeEvent = {
   /**
@@ -777,6 +779,10 @@ export type WindowInsetsViewProps = {
   edges?: Partial<Record<Edge, 'additive' | 'maximum'>> | undefined;
   /**
    * Callback called with an event containing the window insets on measurement and changes.
+   *
+   * The insets are measured each frame during animations on Android 11 and later,
+   * but fewer events are delivered when the JS thread is busy.
+   * Inside a `react-native-screens` form sheet, only the final insets of an animation are delivered.
    */
   onInsetsChange?:
     | ((event: NativeSyntheticEvent<WindowInsetsChangeEvent>) => void)
@@ -797,9 +803,13 @@ export type WindowInsetsViewProps = {
 
 export type OverlayInsetsProviderProps = {
   /**
-   * Safe area insets for the content.
+   * Safe area insets for the content, such as for a header or a tab bar that covers it.
+   * They aren't added to the system insets. The larger of the two is used for each edge.
+   *
+   * On iOS, they are applied to the safe area of the content.
+   * On Android, they are used only by `WindowInsetsView` with `custom` in its `types`.
    */
-  insets?: Partial<Record<LayoutRegionEdge, number>> | undefined;
+  insets?: Partial<Record<Edge, number>> | undefined;
   /**
    * Content to render inside the view.
    */

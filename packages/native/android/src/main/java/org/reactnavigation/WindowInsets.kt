@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.HorizontalScrollView
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
+import com.facebook.react.uimanager.PixelUtil
 import kotlin.math.max
 
 internal data class WindowInsetsPixels(
@@ -44,6 +45,7 @@ internal fun measureInsets(
   windowInsets: WindowInsetsCompat,
   imeInsets: WindowInsetsCompat,
   typeMask: Int,
+  includesCustom: Boolean,
   ignoreVisibility: Boolean
 ): MeasuredInsets {
   var host = view
@@ -91,6 +93,20 @@ internal fun measureInsets(
     }
 
     host = parent
+
+    if (includesCustom && host is OverlayInsetsProvider) {
+      val inherited = measureInsets(host, windowInsets, imeInsets, typeMask, includesCustom, ignoreVisibility).overlap
+      val isRTL = host.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+      addInsets(inherited.max(WindowInsetsPixels(
+        top = PixelUtil.toPixelFromDIP(host.insetTop),
+        bottom = PixelUtil.toPixelFromDIP(host.insetBottom),
+        left = PixelUtil.toPixelFromDIP(if (isRTL) host.insetEnd else host.insetStart),
+        right = PixelUtil.toPixelFromDIP(if (isRTL) host.insetStart else host.insetEnd)
+      )))
+
+      return MeasuredInsets(overlap, full)
+    }
   }
 
   val imeType = WindowInsetsCompat.Type.ime()

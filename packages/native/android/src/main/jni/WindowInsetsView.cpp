@@ -7,6 +7,18 @@ namespace facebook::react {
 
 const char ReactNavigationWindowInsetsViewComponentName[] = "ReactNavigationWindowInsetsView";
 
+WindowInsetsState::WindowInsetsState(const WindowInsetsState &previousState, folly::dynamic data)
+    : top(data["top"].getDouble()),
+      bottom(data["bottom"].getDouble()),
+      start(data["start"].getDouble()),
+      end(data["end"].getDouble()),
+      isRTL(data["isRTL"].getBool()),
+      swapLeftAndRight(data["swapLeftAndRight"].getBool()) {}
+
+folly::dynamic WindowInsetsState::getDynamic() const {
+  return folly::dynamic::object("top", top)("bottom", bottom)("start", start)("end", end)("isRTL", isRTL)("swapLeftAndRight", swapLeftAndRight);
+}
+
 void ReactNavigationWindowInsetsViewShadowNode::adjustLayoutWithState() {
   ensureUnsealed();
 

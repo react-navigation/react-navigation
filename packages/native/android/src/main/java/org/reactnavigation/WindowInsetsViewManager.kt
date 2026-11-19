@@ -25,10 +25,17 @@ class WindowInsetsViewManager : ReactViewManager() {
   @ReactProp(name = "types")
   fun setTypes(view: WindowInsetsView, types: ReadableArray?) {
     var mask = 0
+    var includesCustom = false
 
     if (types != null) {
       for (index in 0 until types.size()) {
         mask = mask or when (val type = types.getString(index)) {
+          "custom" -> {
+            includesCustom = true
+
+            0
+          }
+
           "systemBars" -> WindowInsetsCompat.Type.systemBars()
           "statusBars" -> WindowInsetsCompat.Type.statusBars()
           "navigationBars" -> WindowInsetsCompat.Type.navigationBars()
@@ -44,6 +51,7 @@ class WindowInsetsViewManager : ReactViewManager() {
     }
 
     view.typeMask = mask
+    view.includesCustom = includesCustom
   }
 
   @ReactProp(name = "ignoreVisibility")
