@@ -1,8 +1,4 @@
-#if __has_include("ReactNavigation/ReactNavigation-Swift.h")
-#import "ReactNavigation/ReactNavigation-Swift.h"
-#else
-#import "ReactNavigation-Swift.h"
-#endif
+#import "ReactNavigation.h"
 
 #import <React/RCTMountingTransactionObserving.h>
 #import <React/RCTViewComponentView.h>
@@ -12,6 +8,9 @@
 #import <react/renderer/components/ReactNavigationSpec/Props.h>
 
 using namespace facebook::react;
+
+@interface ReactNavigationLayoutRegionViewImpl : NSObject <ReactNavigationLayoutRegionViewProviding>
+@end
 
 @interface ReactNavigationOverlayInsetsProvider : RCTViewComponentView <RCTMountingTransactionObserving>
 @end

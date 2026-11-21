@@ -60,8 +60,9 @@ NS_SWIFT_UI_ACTOR
           cornerAdaptation:(NSString *)cornerAdaptation
                     onEdge:(NSString *)onEdge
                     extent:(CGFloat)extent NS_SWIFT_NAME(setProps(region:cornerAdaptation:onEdge:extent:));
-- (void)didMoveToWindow;
-- (void)updateMeasurement;
++ (UIEdgeInsets)inheritedSafeAreaInsetsOf:(UIView *)view in:(UIView *)host NS_SWIFT_NAME(inheritedSafeAreaInsets(of:in:));
+- (void)invalidateMeasurement;
+- (void)updateMeasurementOf:(UIView *)target NS_SWIFT_NAME(updateMeasurement(of:));
 @end
 
 NS_ASSUME_NONNULL_END

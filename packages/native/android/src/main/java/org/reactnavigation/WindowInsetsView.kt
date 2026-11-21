@@ -2,6 +2,7 @@ package org.reactnavigation
 
 import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
@@ -16,6 +17,7 @@ import com.facebook.react.uimanager.StateWrapper
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
 import com.facebook.react.uimanager.events.Event
+import com.facebook.react.views.scroll.ReactScrollViewHelper.HasScrollState
 import com.facebook.react.views.view.ReactViewGroup
 import com.facebook.soloader.SoLoader
 
@@ -29,6 +31,8 @@ internal data class WindowInsetsMeasurement(
 )
 
 class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTreeObserver.OnPreDrawListener {
+  var adjustScrollInsets = false
+  private var contentTag = 0
   var typeMask = 0
   var includesCustom = false
   var ignoreVisibility = false
@@ -102,6 +106,8 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
   }
 
   override fun onPreDraw(): Boolean {
+    val previousTag = contentTag
+
     // FIXME: Android 11 can cancel an animation after it's prepared, without reporting its end
     // So we skip only one pre-draw to wait for the animated insets
     val waitForAnimation = isAnimationPending && animatedInsets == null
@@ -114,7 +120,33 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
       updateInsets()
     }
 
+    if (contentTag != 0 && contentTag != previousTag) {
+      val wrapper = stateWrapper ?: return true
+      // FIXME: Surface teardown destroys the native state under the wrapper's monitor.
+      // Hold it across React Native's validity check and the subsequent JNI read.
+      val mountedTag = synchronized(wrapper) { wrapper.stateData?.getInt("contentTag") }
+      if (mountedTag != contentTag) {
+        rootView.postInvalidateOnAnimation()
+        return false
+      }
+    }
+
     return true
+  }
+
+  private fun findScrollView(parent: ViewGroup): ViewGroup? {
+    for (i in 0 until parent.childCount) {
+      val child = parent.getChildAt(i)
+      if (child is ViewGroup && child is HasScrollState) {
+        return child
+      }
+
+      if (child is ViewGroup && !(child is WindowInsetsView && child.adjustScrollInsets)) {
+        findScrollView(child)?.let { return it }
+      }
+    }
+
+    return null
   }
 
   private fun updateInsets() {
@@ -126,6 +158,26 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
     val imeInsets = animatedInsets ?: rootInsets
 
     val windowInsets = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) imeInsets else rootInsets
+
+    if (adjustScrollInsets) {
+      val viewport = findScrollView(this)
+      val tag = viewport?.getChildAt(0)?.id
+      if (viewport == null || tag == null) {
+        if (contentTag != 0) {
+          commitInsets(WindowInsetsMeasurement(0f, 0f, 0f, 0f, false, false))
+        }
+
+        return
+      }
+
+      val insets = measureInsets(viewport, windowInsets, imeInsets, typeMask, includesCustom, ignoreVisibility)
+      val measurement = insets.overlap.toMeasurement(viewport.layoutDirection)
+
+      commitInsets(measurement, tag)
+
+      return
+    }
+
     val insets = measureInsets(this, windowInsets, imeInsets, typeMask, includesCustom, ignoreVisibility)
     var measurement = insets.overlap.toMeasurement()
 
@@ -203,8 +255,8 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
     return ((measuredA - slope * appliedA) / (1f - slope)).coerceIn(0f, full)
   }
 
-  private fun WindowInsetsPixels.toMeasurement(): WindowInsetsMeasurement {
-    val isRTL = layoutDirection == View.LAYOUT_DIRECTION_RTL
+  private fun WindowInsetsPixels.toMeasurement(direction: Int = layoutDirection): WindowInsetsMeasurement {
+    val isRTL = direction == View.LAYOUT_DIRECTION_RTL
     val i18nUtil = I18nUtil.instance
     val left = PixelUtil.toDIPFromPixel(left)
     val right = PixelUtil.toDIPFromPixel(right)
@@ -219,7 +271,7 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
     )
   }
 
-  private fun commitInsets(measurement: WindowInsetsMeasurement) {
+  private fun commitInsets(measurement: WindowInsetsMeasurement, tag: Int = 0) {
     val insets = measurement.copy(
       top = if ("top" in edges) measurement.top else 0f,
       bottom = if ("bottom" in edges) measurement.bottom else 0f,
@@ -227,14 +279,15 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
       end = if ("end" in edges) measurement.end else 0f
     )
 
-    if (insets == committedInsets) {
+    if (insets == committedInsets && tag == contentTag) {
       return
     }
 
     val stateWrapper = stateWrapper ?: return
 
-    updateState(
+    val committed = updateState(
       stateWrapper,
+      tag,
       insets.top,
       insets.bottom,
       insets.start,
@@ -243,18 +296,22 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
       insets.swapLeftAndRight
     )
 
-    committedInsets = insets
+    if (committed) {
+      contentTag = tag
+      committedInsets = insets
+    }
   }
 
   private external fun updateState(
     stateWrapper: StateWrapper,
+    contentTag: Int,
     top: Float,
     bottom: Float,
     start: Float,
     end: Float,
     isRTL: Boolean,
     swapLeftAndRight: Boolean
-  )
+  ): Boolean
 
   companion object {
     init {
