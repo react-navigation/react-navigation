@@ -9,7 +9,13 @@ import {
 } from '@react-navigation/native';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { useEffect } from 'react';
-import { Keyboard, type KeyboardEventName, Text, View } from 'react-native';
+import {
+  Animated,
+  Keyboard,
+  type KeyboardEventName,
+  Text,
+  View,
+} from 'react-native';
 
 import { type BottomTabScreenProps, createBottomTabNavigator } from '../index';
 
@@ -399,4 +405,81 @@ test('pops nested stack to top on blur even when tab transition animation is int
       ]),
     })
   );
+});
+
+test('does not restart the shift animation when a visited tab navigates to a nested screen', async () => {
+  const createStackNavigator = createNavigatorFactory(
+    (props: Parameters<typeof useNavigationBuilder>[1]) => {
+      const { state, descriptors, render } = useNavigationBuilder(
+        StackRouter,
+        props
+      );
+
+      return render(
+        state.routes.map((route) => {
+          const descriptor = descriptors[route.key];
+
+          if (descriptor == null) {
+            throw new Error(
+              `Couldn't find a descriptor for route '${route.key}'.`
+            );
+          }
+
+          return descriptor.render();
+        })
+      );
+    }
+  );
+
+  type NestedParamList = { Root: undefined; Detail: undefined };
+
+  type TabParamList = {
+    A: undefined;
+    B: NavigatorScreenParams<NestedParamList> | undefined;
+  };
+
+  const Stack = createStackNavigator<NestedParamList>();
+
+  const NestedStack = () => (
+    <Stack.Navigator>
+      <Stack.Screen name="Root">{() => null}</Stack.Screen>
+      <Stack.Screen name="Detail">{() => null}</Stack.Screen>
+    </Stack.Navigator>
+  );
+
+  const Tab = createBottomTabNavigator<TabParamList>();
+  const navigation = createNavigationContainerRef<TabParamList>();
+
+  await render(
+    <NavigationContainer ref={navigation}>
+      <Tab.Navigator
+        implementation="custom"
+        screenOptions={{ animation: 'shift' }}
+      >
+        <Tab.Screen name="A">{() => null}</Tab.Screen>
+        <Tab.Screen name="B" component={NestedStack} />
+      </Tab.Navigator>
+    </NavigationContainer>
+  );
+
+  // Visit B once, so its nested stack exists before the nested navigation
+  await act(() => navigation.navigate('B'));
+  await act(() => jest.runAllTimers());
+  await act(() => navigation.navigate('A'));
+  await act(() => jest.runAllTimers());
+
+  const timing = jest.spyOn(Animated, 'timing');
+
+  await act(() => navigation.navigate('B', { screen: 'Detail' }));
+
+  // A slides out and B slides in once; neither jumps (duration 0) or restarts
+  expect(
+    timing.mock.calls.map(([, config]) => ({
+      toValue: config.toValue,
+      duration: config.duration,
+    }))
+  ).toEqual([
+    { toValue: -1, duration: 150 },
+    { toValue: 0, duration: 150 },
+  ]);
 });

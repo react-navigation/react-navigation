@@ -116,9 +116,19 @@ export function BottomTabViewCustom({
   const tabAnims = useAnimatedHashMap(state);
 
   const previousRouteKeyRef = React.useRef(focusedRouteKey);
+  const previousIndexRef = React.useRef(state.index);
 
   React.useEffect(() => {
     const previousRouteKey = previousRouteKeyRef.current;
+
+    if (
+      previousRouteKey === focusedRouteKey &&
+      previousIndexRef.current === state.index
+    ) {
+      // The focused tab didn't change, e.g. a nested navigator updated its state
+      // Starting the animations again would cut short a transition in progress
+      return;
+    }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -217,6 +227,7 @@ export function BottomTabViewCustom({
     animateToIndex();
 
     previousRouteKeyRef.current = focusedRouteKey;
+    previousIndexRef.current = state.index;
 
     return () => {
       clearTimeout(timer);
