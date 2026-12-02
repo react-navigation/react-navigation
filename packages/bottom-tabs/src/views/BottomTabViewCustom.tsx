@@ -117,7 +117,19 @@ export function BottomTabViewCustom({
 
   const previousRouteKeyRef = React.useRef(focusedRouteKey);
 
+  // Read latest routes and descriptors in the effect without re-running it
+  // Otherwise changes such as nested navigation during a transition restart the animations
+  const latestRef = React.useRef({ state, descriptors });
+
   React.useEffect(() => {
+    latestRef.current = { state, descriptors };
+  });
+
+  // Animation targets depend on the order of the routes, so re-run when it changes
+  const routeKeys = JSON.stringify(state.routes.map((route) => route.key));
+
+  React.useEffect(() => {
+    const { state, descriptors } = latestRef.current;
     const previousRouteKey = previousRouteKeyRef.current;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -221,14 +233,7 @@ export function BottomTabViewCustom({
     return () => {
       clearTimeout(timer);
     };
-  }, [
-    descriptors,
-    focusedRouteKey,
-    navigation,
-    state.index,
-    state.routes,
-    tabAnims,
-  ]);
+  }, [focusedRouteKey, navigation, routeKeys, tabAnims]);
 
   const tabBarPosition = useTabBarPosition(focusedOptions ?? {});
 
