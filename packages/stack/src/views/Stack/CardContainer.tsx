@@ -15,6 +15,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 
 import type { Layout, Scene } from '../../types';
 import { ModalPresentationContext } from '../../utils/ModalPresentationContext';
+import { PreventFocusRestoreContext } from '../../utils/PreventFocusRestoreContext';
 import { useKeyboardManager } from '../../utils/useKeyboardManager';
 import type {
   HeaderHeight,
@@ -103,13 +104,24 @@ function CardContainerInner({
   const enabled = options.keyboardHandlingEnabled !== false;
   const contentRef = React.useRef<React.ComponentRef<typeof View>>(null);
 
-  const { onPageChangeStart, onPageChangeCancel, onPageChangeConfirm } =
-    useKeyboardManager({
-      active,
-      enabled,
-      focused,
-      contentRef,
-    });
+  const {
+    onPageChangeStart,
+    onPageChangeCancel,
+    onPageChangeConfirm,
+    preventFocusRestore,
+  } = useKeyboardManager({
+    active,
+    enabled,
+    focused,
+    contentRef,
+  });
+
+  const preventParentFocusRestore = React.use(PreventFocusRestoreContext);
+
+  const preventFocusRestoreWithParent = React.useCallback(() => {
+    preventFocusRestore();
+    preventParentFocusRestore?.();
+  }, [preventFocusRestore, preventParentFocusRestore]);
 
   const handleOpen = () => {
     const { route } = scene.descriptor;
@@ -273,36 +285,40 @@ function CardContainerInner({
       ]}
     >
       <View ref={contentRef} style={styles.container}>
-        <ModalPresentationContext.Provider value={modal}>
-          {headerMode !== 'float'
-            ? renderHeader({
-                mode: 'screen',
-                scenes: [previousScene, scene],
-                getPreviousScene,
-                getFocusedRoute,
-                contentHeight: headerHeight,
-                onContentHeightChange: onHeaderHeightChange,
-                style: styles.header,
-              })
-            : null}
-          <View style={styles.scene}>
-            <HeaderBackContext.Provider value={headerBack}>
-              <HeaderShownContext.Provider
-                value={isParentHeaderShown || headerShown !== false}
-              >
-                <HeaderHeightContext.Provider
-                  value={
-                    headerShown !== false
-                      ? (headerHeight?.value ?? 0)
-                      : (parentHeaderHeight ?? 0)
-                  }
+        <PreventFocusRestoreContext.Provider
+          value={preventFocusRestoreWithParent}
+        >
+          <ModalPresentationContext.Provider value={modal}>
+            {headerMode !== 'float'
+              ? renderHeader({
+                  mode: 'screen',
+                  scenes: [previousScene, scene],
+                  getPreviousScene,
+                  getFocusedRoute,
+                  contentHeight: headerHeight,
+                  onContentHeightChange: onHeaderHeightChange,
+                  style: styles.header,
+                })
+              : null}
+            <View style={styles.scene}>
+              <HeaderBackContext.Provider value={headerBack}>
+                <HeaderShownContext.Provider
+                  value={isParentHeaderShown || headerShown !== false}
                 >
-                  {children}
-                </HeaderHeightContext.Provider>
-              </HeaderShownContext.Provider>
-            </HeaderBackContext.Provider>
-          </View>
-        </ModalPresentationContext.Provider>
+                  <HeaderHeightContext.Provider
+                    value={
+                      headerShown !== false
+                        ? (headerHeight?.value ?? 0)
+                        : (parentHeaderHeight ?? 0)
+                    }
+                  >
+                    {children}
+                  </HeaderHeightContext.Provider>
+                </HeaderShownContext.Provider>
+              </HeaderBackContext.Provider>
+            </View>
+          </ModalPresentationContext.Provider>
+        </PreventFocusRestoreContext.Provider>
       </View>
     </Card>
   );

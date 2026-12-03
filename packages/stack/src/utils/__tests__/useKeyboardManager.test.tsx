@@ -339,6 +339,52 @@ test('focuses previously focused input when the screen is on top again', async (
   expect(focusMock).toHaveBeenCalledTimes(1);
 });
 
+test('does not focus previously focused input after preventFocusRestore is called', async () => {
+  const focusMock = jest.fn();
+  const input = { focus: focusMock } as unknown as HostInstance;
+  const contentRef = {
+    current: {
+      contains: (node: HostInstance) => node === input,
+    } as HostInstance,
+  } satisfies RefObject<HostInstance | null>;
+
+  const focusedInputSpy = jest
+    .spyOn(TextInput.State, 'currentlyFocusedInput')
+    .mockReturnValue(input);
+
+  const { result, rerender } = await renderHook(
+    (props: Props) => useKeyboardManager(props),
+    {
+      initialProps: {
+        active: true,
+        enabled: true,
+        focused: true,
+        contentRef,
+      },
+    }
+  );
+
+  await rerender({
+    active: false,
+    enabled: true,
+    focused: false,
+    contentRef,
+  });
+
+  focusedInputSpy.mockReturnValue(undefined);
+
+  await act(() => result.current.preventFocusRestore());
+
+  await rerender({
+    active: true,
+    enabled: true,
+    focused: true,
+    contentRef,
+  });
+
+  expect(focusMock).not.toHaveBeenCalled();
+});
+
 test('does not focus previously focused input when another input is focused', async () => {
   const focusMock = jest.fn();
   const input = { focus: focusMock } as unknown as HostInstance;

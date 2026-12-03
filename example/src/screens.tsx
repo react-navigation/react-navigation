@@ -32,6 +32,7 @@ import { StackAnimations } from './Screens/StackAnimations';
 import { StackBasic } from './Screens/StackBasic';
 import { StackCardModal } from './Screens/StackCardModal';
 import { StackFloatScreenHeader } from './Screens/StackFloatScreenHeader';
+import { StackFocusRestore } from './Screens/StackFocusRestore';
 import { StackHeaderCustomization } from './Screens/StackHeaderCustomization';
 import { StackModal } from './Screens/StackModal';
 import { StackPreloadFlow } from './Screens/StackPreloadFlow';
@@ -58,6 +59,7 @@ export const SCREENS = {
   StackBasic,
   StackCardModal,
   StackFloatScreenHeader,
+  StackFocusRestore,
   StackHeaderCustomization,
   StackModal,
   StackPreloadFlow,

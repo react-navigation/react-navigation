@@ -35,6 +35,7 @@ export { CardAnimationContext } from './utils/CardAnimationContext';
 export { GestureHandlerContext } from './utils/GestureHandlerContext';
 export { useCardAnimation } from './utils/useCardAnimation';
 export { useGestureHandler } from './utils/useGestureHandler';
+export { usePreventFocusRestore } from './utils/usePreventFocusRestore';
 
 /**
  * Types

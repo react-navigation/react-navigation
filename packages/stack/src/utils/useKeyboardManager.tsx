@@ -225,9 +225,14 @@ export function useKeyboardManager({
     return () => clearKeyboardTimeout();
   }, [clearKeyboardTimeout]);
 
+  const preventFocusRestore = React.useCallback(() => {
+    unfocusedScreenTextInputRef.current = undefined;
+  }, []);
+
   return {
     onPageChangeStart,
     onPageChangeConfirm,
     onPageChangeCancel,
+    preventFocusRestore,
   };
 }
