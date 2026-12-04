@@ -16,6 +16,7 @@ export function Overlay({
         StyleSheet.absoluteFill,
         styles.overlay,
         { opacity: open ? 1 : 0, pointerEvents: open ? 'auto' : 'none' },
+        open ? null : styles.hidden,
         style,
       ]}
       aria-hidden={!open}
@@ -37,7 +38,14 @@ const styles = StyleSheet.create({
     // WebkitTapHighlightColor must be used outside of StyleSheet.create because react-native-web will omit the property.
     // @ts-expect-error: WebkitTapHighlightColor is web only
     WebkitTapHighlightColor: 'transparent',
-    transition: 'opacity 0.3s',
+    // Transition visibility as well to keep the overlay visible while it fades out
+    transition: 'opacity 0.3s, visibility 0.3s',
+  },
+  // Chrome may still use the transparent overlay to decide whether touches
+  // on scrollable content below it can be canceled, so hide it when closed
+  hidden: {
+    // @ts-expect-error: visibility is web only
+    visibility: 'hidden',
   },
   pressable: {
     flex: 1,
