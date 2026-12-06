@@ -371,3 +371,77 @@ test('skips params with a custom stringify for a nested screen in params', () =>
     )
   ).toEqual({ serializable: true });
 });
+
+test('reports params shared with a screen without a custom stringify', () => {
+  const params = { date: new Date(0) };
+
+  expect(
+    checkSerializable(
+      {
+        routes: [
+          { name: 'foo', params },
+          { name: 'bar', params },
+        ],
+      },
+      {
+        screens: {
+          foo: { stringify: { date: (value: Date) => value.toISOString() } },
+          bar: 'bar',
+        },
+      }
+    )
+  ).toEqual({
+    serializable: false,
+    location: ['routes', 1, 'params', 'date'],
+    reason: 'Date',
+  });
+});
+
+test('reports params that cannot be copied for a screen with a custom stringify', () => {
+  const config = {
+    screens: {
+      foo: { stringify: { date: (value: Date) => value.toISOString() } },
+    },
+  };
+
+  class Params {
+    date = new Date(0);
+  }
+
+  expect(
+    checkSerializable(
+      { routes: [{ name: 'foo', params: new Params() }] },
+      config
+    )
+  ).toEqual({
+    serializable: false,
+    location: ['routes', 0, 'params'],
+    reason: 'Object with a custom prototype',
+  });
+
+  const params = { date: new Date(0) };
+
+  Object.defineProperty(params, 'hidden', { value: 42, enumerable: false });
+
+  expect(
+    checkSerializable({ routes: [{ name: 'foo', params }] }, config)
+  ).toEqual({
+    serializable: false,
+    location: ['routes', 0, 'params', 'hidden'],
+    reason: 'Non-enumerable property',
+  });
+});
+
+test("doesn't modify the state when skipping params with a custom stringify", () => {
+  const params = { date: new Date(0) };
+  const state = { routes: [{ name: 'foo', params }] };
+
+  checkSerializable(state, {
+    screens: {
+      foo: { stringify: { date: (value: Date) => value.toISOString() } },
+    },
+  });
+
+  expect(state.routes[0]?.params).toBe(params);
+  expect(params.date).toEqual(new Date(0));
+});

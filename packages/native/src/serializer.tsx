@@ -6,202 +6,108 @@ import type {
 
 import { checkSerializable } from './checkSerializable';
 import { getStateBreadcrumb } from './getStateBreadcrumb';
-import {
-  getScreenConfig,
-  hasStringify,
-  isInitialState,
-  isRecord,
-  visitState,
-} from './visitState';
+import { isRecord, mapStateParams } from './mapStateParams';
 
-type LinkingConfig<ParamList extends {}> = {
-  screens?: PathConfigMap<ParamList> | undefined;
+type LinkingConfig = {
+  screens?: PathConfigMap<{}> | undefined;
 };
 
-function stringifyParams(
+const isInitialState = (value: unknown): value is InitialState =>
+  isRecord(value) &&
+  Array.isArray(value.routes) &&
+  value.routes.every(
+    (route) =>
+      isRecord(route) &&
+      typeof route.name === 'string' &&
+      (route.state == null || isInitialState(route.state))
+  );
+
+const stringifyParams = (
   params: Record<string, unknown>,
   config: Record<string, unknown>
-): Record<string, unknown> {
-  const result = { ...params };
-  let hasStringifiedState = false;
-  let hasStringifiedParams = false;
-
-  if (isRecord(config.stringify)) {
-    for (const key of Object.keys(config.stringify)) {
-      const stringifier = config.stringify[key];
-
-      if (typeof stringifier !== 'function' || !Object.hasOwn(params, key)) {
-        continue;
-      }
-
-      const value: unknown = stringifier(params[key]);
-
-      if (typeof value !== 'string') {
-        throw new Error(
-          `The linking stringifier for '${key}' must return a string.`
-        );
-      }
-
-      result[key] = value;
-
-      if (key === 'state') {
-        hasStringifiedState = true;
-      } else if (key === 'params') {
-        hasStringifiedParams = true;
-      }
-    }
+) => {
+  if (!isRecord(config.stringify)) {
+    return;
   }
 
-  if (!isRecord(config.screens)) {
-    return result;
-  }
+  for (const key of Object.keys(config.stringify)) {
+    const stringify = config.stringify[key];
 
-  if (isInitialState(params.state)) {
-    if (!hasStringifiedState) {
-      result.state = stringifyState(params.state, config.screens);
-    }
-  } else if (
-    typeof params.screen === 'string' &&
-    isRecord(params.params) &&
-    !hasStringifiedParams
-  ) {
-    const nestedConfig = getScreenConfig(config.screens, params.screen);
-
-    if (nestedConfig != null) {
-      result.params = stringifyParams(params.params, nestedConfig);
-    }
-  }
-
-  return result;
-}
-
-function stringifyState(
-  state: Record<string, unknown>,
-  screens: Record<string, unknown>
-): Record<string, unknown> {
-  if (!Array.isArray(state.routes)) {
-    return state;
-  }
-
-  const configsByRouteKey = new Map<string, Record<string, unknown>>();
-
-  const routes = state.routes.map((route) => {
-    if (!isRecord(route) || typeof route.name !== 'string') {
-      return route;
+    if (typeof stringify !== 'function' || !Object.hasOwn(params, key)) {
+      continue;
     }
 
-    const config = getScreenConfig(screens, route.name);
+    const value: unknown = stringify(params[key]);
 
-    if (config == null) {
-      return route;
-    }
-
-    if (typeof route.key === 'string') {
-      configsByRouteKey.set(route.key, config);
-    }
-
-    const result = { ...route };
-
-    if (isRecord(route.params)) {
-      result.params = stringifyParams(route.params, config);
-    }
-
-    if (Array.isArray(route.history)) {
-      result.history = route.history.map((entry) =>
-        isRecord(entry) && entry.type === 'params' && isRecord(entry.params)
-          ? { ...entry, params: stringifyParams(entry.params, config) }
-          : entry
+    if (typeof value !== 'string') {
+      throw new Error(
+        `The linking stringifier for '${key}' must return a string.`
       );
     }
 
-    if (
-      isRecord(route.state) &&
-      isRecord(config.screens) &&
-      Array.isArray(route.state.routes)
-    ) {
-      result.state = stringifyState(route.state, config.screens);
-    }
-
-    return result;
-  });
-
-  const history = Array.isArray(state.history)
-    ? state.history.map((entry) => {
-        if (
-          !isRecord(entry) ||
-          entry.type !== 'route' ||
-          typeof entry.key !== 'string' ||
-          !isRecord(entry.params)
-        ) {
-          return entry;
-        }
-
-        const config = configsByRouteKey.get(entry.key);
-
-        return config == null
-          ? entry
-          : { ...entry, params: stringifyParams(entry.params, config) };
-      })
-    : state.history;
-
-  return {
-    ...state,
-    routes,
-    history,
-  };
-}
+    params[key] = value;
+  }
+};
 
 const parseParam = (parser: unknown, value: unknown): unknown => {
+  if (
+    (typeof parser === 'function' || isRecord(parser)) &&
+    '~standard' in parser &&
+    isRecord(parser['~standard']) &&
+    typeof parser['~standard'].validate === 'function'
+  ) {
+    const result: unknown = parser['~standard'].validate(value);
+
+    if (isRecord(result) && result.issues == null && 'value' in result) {
+      return result.value;
+    }
+
+    throw new Error('The persisted param did not pass the linking parser.');
+  }
+
   if (typeof parser === 'function') {
     return parser(value);
   }
 
-  if (!isRecord(parser) || !isRecord(parser['~standard'])) {
-    throw new Error('Invalid parser in the linking config.');
-  }
-
-  const schema = parser['~standard'];
-
-  if (schema.version !== 1 || typeof schema.validate !== 'function') {
-    throw new Error('Invalid parser in the linking config.');
-  }
-
-  const result: unknown = schema.validate(value);
-
-  if (isRecord(result) && Array.isArray(result.issues)) {
-    throw new Error('The persisted param did not pass the linking parser.');
-  }
-
-  if (isRecord(result) && 'value' in result) {
-    return result.value;
-  }
-
-  throw new Error('Invalid validation result from the linking parser.');
+  throw new Error('Invalid parser in the linking config.');
 };
 
-const applyParsers = (
+const parseParams = (
   params: Record<string, unknown>,
   config: Record<string, unknown>
 ) => {
-  if (isRecord(config.parse)) {
-    for (const key of Object.keys(config.parse)) {
-      if (Object.hasOwn(params, key)) {
-        params[key] = parseParam(config.parse[key], params[key]);
-      }
+  const { parse, stringify } = config;
+
+  if (!isRecord(parse) || !isRecord(stringify)) {
+    return;
+  }
+
+  // Only params with a custom `stringify` are persisted as strings,
+  // other params keep their JSON value which the parser may not expect
+  for (const key of Object.keys(parse)) {
+    const parser = parse[key];
+
+    if (
+      parser != null &&
+      typeof stringify[key] === 'function' &&
+      typeof params[key] === 'string'
+    ) {
+      params[key] = parseParam(parser, params[key]);
     }
   }
 };
 
 export const serializer = {
-  stringify<ParamList extends {}>(
+  stringify(
     state: Readonly<NavigationState> | undefined,
-    config?: LinkingConfig<ParamList>
+    config?: LinkingConfig
   ): string | undefined {
     if (state === undefined) {
       return undefined;
     }
 
-    const result = checkSerializable(state, config);
+    const value = mapStateParams(state, config?.screens, stringifyParams);
+    const result = checkSerializable(value);
 
     if (!result.serializable) {
       const location = getStateBreadcrumb(state, result.location);
@@ -211,30 +117,19 @@ export const serializer = {
       );
     }
 
-    const screens = config?.screens;
-
-    return JSON.stringify(
-      isRecord(screens) && hasStringify(screens)
-        ? stringifyState(state, screens)
-        : state
-    );
+    return JSON.stringify(value);
   },
 
-  parse<ParamList extends {}>(
-    value: string | undefined,
-    config?: LinkingConfig<ParamList>
-  ): InitialState | undefined {
-    if (value === undefined) {
-      return undefined;
-    }
-
-    const state: unknown = JSON.parse(value);
+  parse(value: string, config?: LinkingConfig): InitialState {
+    const state = mapStateParams(
+      JSON.parse(value),
+      config?.screens,
+      parseParams
+    );
 
     if (!isInitialState(state)) {
       throw new Error('The persisted navigation state is invalid.');
     }
-
-    visitState(state, config?.screens, applyParsers);
 
     return state;
   },

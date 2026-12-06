@@ -177,6 +177,184 @@ test('persists state from a custom stringifier', async () => {
   expect(screen.getByText('Profile')).toBeOnTheScreen();
 });
 
+test('persists and restores params with a custom stringify and parse in the linking config', async () => {
+  const createStackNavigator = createNavigatorFactory((props: any) => {
+    const { state, descriptors, render } = useNavigationBuilder(
+      StackRouter,
+      props
+    );
+
+    const route = state.routes[state.index];
+
+    return render(route ? descriptors[route.key]?.render() : null);
+  });
+
+  const Stack = createStackNavigator();
+
+  const TestScreen = ({ route }: any): any => (
+    <Text>
+      {route.name}
+      {route.params?.date instanceof Date
+        ? ` ${route.params.date.toISOString()}`
+        : null}
+    </Text>
+  );
+
+  const linking = {
+    prefixes: [],
+    config: {
+      screens: {
+        Home: '',
+        Profile: {
+          path: 'profile/:date',
+          stringify: { date: (value: Date) => value.toISOString() },
+          parse: { date: (value: string) => new Date(value) },
+        },
+      },
+    },
+  };
+
+  const persist = jest.fn<(state: string | undefined) => void>();
+
+  const navigation = createNavigationContainerRef<ParamListBase>();
+
+  const { unmount } = await render(
+    <NavigationContainer
+      ref={navigation}
+      linking={linking}
+      persistor={{ persist, restore: () => undefined }}
+    >
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={TestScreen} />
+        <Stack.Screen name="Profile" component={TestScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+
+  await screen.findByText('Home');
+
+  await act(() => navigation.navigate('Profile', { date: new Date(0) }));
+
+  await waitFor(() => {
+    expect(persist).toHaveBeenCalled();
+  });
+
+  const persisted = persist.mock.lastCall?.[0];
+
+  expect(persisted).toContain('"params":{"date":"1970-01-01T00:00:00.000Z"}');
+
+  await unmount();
+
+  await render(
+    <NavigationContainer
+      linking={linking}
+      persistor={{ persist() {}, restore: () => persisted }}
+    >
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={TestScreen} />
+        <Stack.Screen name="Profile" component={TestScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+
+  expect(
+    await screen.findByText('Profile 1970-01-01T00:00:00.000Z')
+  ).toBeOnTheScreen();
+});
+
+test("doesn't persist state with non-serializable values", async () => {
+  const createStackNavigator = createNavigatorFactory((props: any) => {
+    const { state, descriptors, render } = useNavigationBuilder(
+      StackRouter,
+      props
+    );
+
+    const route = state.routes[state.index];
+
+    return render(route ? descriptors[route.key]?.render() : null);
+  });
+
+  const Stack = createStackNavigator();
+
+  const TestScreen = ({ route }: any): any => <Text>{route.name}</Text>;
+
+  const persist = jest.fn<(state: string | undefined) => void>();
+
+  const navigation = createNavigationContainerRef<ParamListBase>();
+
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  await render(
+    <NavigationContainer
+      ref={navigation}
+      persistor={{ persist, restore: () => undefined }}
+    >
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={TestScreen} />
+        <Stack.Screen name="Profile" component={TestScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+
+  await act(() => navigation.navigate('Profile', { onDone: () => null }));
+
+  expect(screen.getByText('Profile')).toBeOnTheScreen();
+  expect(persist).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledWith(
+    'Failed to stringify the navigation state. The state will not be persisted.',
+    expect.objectContaining({
+      message: expect.stringContaining('Profile > params.onDone (Function)'),
+    })
+  );
+
+  error.mockRestore();
+  warn.mockRestore();
+});
+
+test('discards persisted state with an invalid shape', async () => {
+  const createStackNavigator = createNavigatorFactory((props: any) => {
+    const { state, descriptors, render } = useNavigationBuilder(
+      StackRouter,
+      props
+    );
+
+    const route = state.routes[state.index];
+
+    return render(route ? descriptors[route.key]?.render() : null);
+  });
+
+  const Stack = createStackNavigator();
+
+  const TestScreen = ({ route }: any): any => <Text>{route.name}</Text>;
+
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+  await render(
+    <NavigationContainer
+      persistor={{
+        persist() {},
+        restore: () => '{"routes":[{"name":"Profile","state":{"routes":4}}]}',
+      }}
+    >
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={TestScreen} />
+        <Stack.Screen name="Profile" component={TestScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+
+  expect(screen.getByText('Home')).toBeOnTheScreen();
+  expect(error).toHaveBeenCalledWith(
+    'Failed to parse the restored navigation state. The state will be initialized based on the navigation tree.',
+    expect.objectContaining({
+      message: 'The persisted navigation state is invalid.',
+    })
+  );
+
+  error.mockRestore();
+});
+
 test('warns for non-serializable values in navigation state', async () => {
   const createStackNavigator = createNavigatorFactory((props: any) => {
     const { state, descriptors, render } = useNavigationBuilder(

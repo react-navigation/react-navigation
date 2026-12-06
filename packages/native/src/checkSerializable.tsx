@@ -1,6 +1,6 @@
 import type { PathConfigMap } from '@react-navigation/core';
 
-import { hasStringify, isRecord, visitState } from './visitState';
+import { isPlainObject, isRecord, mapStateParams } from './mapStateParams';
 
 type Success = { serializable: true };
 
@@ -14,26 +14,12 @@ type Result = Success | Failure;
 
 const SERIALIZABLE: Success = { serializable: true };
 
-const isPlainObject = (o: object): o is Record<string, unknown> => {
-  const prototype = Object.getPrototypeOf(o);
-
-  return (
-    prototype === null ||
-    prototype === Object.prototype ||
-    Object.getPrototypeOf(prototype) === null
-  );
-};
-
 const isSerializablePrimitive = (o: unknown) =>
   typeof o === 'boolean' ||
   typeof o === 'string' ||
   (typeof o === 'number' && Number.isFinite(o) && !Object.is(o, -0));
 
-const checkValue = (
-  o: unknown,
-  ancestors: object[],
-  paramsToSkip: Map<object, Set<string>> | undefined
-): Failure | undefined => {
+const checkValue = (o: unknown, ancestors: object[]): Failure | undefined => {
   switch (typeof o) {
     case 'boolean':
     case 'string':
@@ -187,7 +173,7 @@ const checkValue = (
         continue;
       }
 
-      const childResult = checkValue(value, ancestors, paramsToSkip);
+      const childResult = checkValue(value, ancestors);
 
       if (childResult) {
         childResult.location.push(i);
@@ -220,20 +206,14 @@ const checkValue = (
       };
     }
 
-    const skippedKeys = paramsToSkip?.get(o);
-
     for (const key of keys) {
-      if (skippedKeys?.has(key)) {
-        continue;
-      }
-
       const value = o[key];
 
       if (value == null || isSerializablePrimitive(value)) {
         continue;
       }
 
-      const childResult = checkValue(value, ancestors, paramsToSkip);
+      const childResult = checkValue(value, ancestors);
 
       if (childResult) {
         childResult.location.push(key);
@@ -251,57 +231,21 @@ export function checkSerializable(
   o: unknown,
   config?: { screens?: PathConfigMap<{}> | undefined }
 ): Result {
-  let paramsToSkip: Map<object, Set<string>> | undefined;
-
-  const screens = config?.screens;
-
-  if (isRecord(screens) && hasStringify(screens)) {
-    // Param values with a custom `stringify` in the linking config
-    // are excluded from the check as serialization is user-defined
-    const skip = new Map<object, Set<string>>();
-    const seenParams = new Set<object>();
-
-    visitState(o, screens, (params, screenConfig) => {
-      const stringify = screenConfig.stringify;
-
-      const keys = new Set(
-        isRecord(stringify)
-          ? Object.keys(stringify).filter(
-              (key) => typeof stringify[key] === 'function'
-            )
-          : []
-      );
-
-      if (seenParams.has(params)) {
-        // Params shared between routes only skip keys covered by every config
-        const skippedKeys = skip.get(params);
-
-        if (skippedKeys) {
-          for (const key of skippedKeys) {
-            if (!keys.has(key)) {
-              skippedKeys.delete(key);
-            }
-          }
-
-          if (skippedKeys.size === 0) {
-            skip.delete(params);
-          }
-        }
-      } else {
-        seenParams.add(params);
-
-        if (keys.size > 0) {
-          skip.set(params, keys);
-        }
-      }
-    });
-
-    if (skip.size > 0) {
-      paramsToSkip = skip;
+  // Param values with a custom `stringify` in the linking config
+  // are excluded from the check as serialization is user-defined
+  const value = mapStateParams(o, config?.screens, (params, { stringify }) => {
+    if (!isRecord(stringify)) {
+      return;
     }
-  }
 
-  const result = checkValue(o, [], paramsToSkip);
+    for (const key of Object.keys(stringify)) {
+      if (typeof stringify[key] === 'function' && Object.hasOwn(params, key)) {
+        params[key] = null;
+      }
+    }
+  });
+
+  const result = checkValue(value, []);
 
   if (!result) {
     return SERIALIZABLE;
