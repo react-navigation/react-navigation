@@ -19,6 +19,7 @@ export {
 /**
  * Views
  */
+export { BottomAccessory } from './views/BottomAccessory';
 export { BottomTabBar } from './views/BottomTabBar';
 export { BottomTabView } from './views/BottomTabView';
 
@@ -27,6 +28,7 @@ export { BottomTabView } from './views/BottomTabView';
  */
 export { TabBarLayoutCallbackContext } from './utils/TabBarLayoutCallbackContext';
 export { TabBarLayoutContext } from './utils/TabBarLayoutContext';
+export { useBottomAccessoryPlacement } from './utils/useBottomAccessoryPlacement';
 export { useTabAnimation } from './utils/useTabAnimation';
 export { useTabBarHeight } from './utils/useTabBarHeight';
 

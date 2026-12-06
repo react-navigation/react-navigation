@@ -495,26 +495,6 @@ type BottomTabNativeOptions = {
   tabBarActiveIndicatorHeight?: number | undefined;
 
   /**
-   * Function which returns a React element to display as an accessory view.
-   *
-   * Accepts a `placement` parameter which can be one of the following values:
-   * - `regular` - at bottom of the screen, above the tab bar if tab bar is at the bottom
-   * - `inline` - inline with the collapsed bottom tab bar (e.g. when minimized based on `tabBarMinimizeBehavior`)
-   *
-   * Note: the content is rendered twice for both placements, but only one is visible at a time based on the tab bar state.
-   * Any shared state should be stored outside of the component to keep both versions in sync.
-   *
-   * Available starting from iOS 26.
-   *
-   * Only supported with `native` implementation.
-   *
-   * @platform ios
-   */
-  bottomAccessory?:
-    | ((options: { placement: 'regular' | 'inline' }) => React.ReactNode)
-    | undefined;
-
-  /**
    * Specifies whether `contentInsetAdjustmentBehavior` of the `ScrollView`
    * in the screen is automatically adjusted.
    *

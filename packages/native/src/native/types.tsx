@@ -793,4 +793,37 @@ export type WindowInsetsViewProps = {
    * Ref to the underlying native view or DOM element.
    */
   ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+export type PortalViewProps = {
+  /**
+   * The name of the host where the children are displayed.
+   */
+  hostName: string;
+  /**
+   * Whether this portal can be selected. Defaults to `true`.
+   * The most recently visible portal targeting the host is selected.
+   * The host keeps showing the last portal's content until another portal is
+   * selected or the host leaves the window. Use `onActiveChange` to hide the host.
+   */
+  visible?: boolean | undefined;
+  /**
+   * Content to display inside the host.
+   */
+  children?: React.ReactNode;
+};
+
+export type PortalHostViewProps = {
+  /**
+   * A unique name that portal views use to find this host.
+   */
+  name: string;
+  /**
+   * Called when the host gains or loses a visible portal.
+   */
+  onActiveChange?:
+    | ((event: NativeSyntheticEvent<{ active: boolean }>) => void)
+    | undefined;
+  /**
+   * Style object for the view.
+   */
+  style?: StyleProp<ViewStyle> | undefined;
 };

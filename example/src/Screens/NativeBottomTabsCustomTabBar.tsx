@@ -27,7 +27,7 @@ import iconNewspaper from '../../assets/icons/newspaper.png';
 import { Albums } from '../Shared/Albums';
 import { Article } from '../Shared/Article';
 import { Contacts } from '../Shared/Contacts';
-import { MiniPlayer } from '../Shared/MiniPlayer';
+import { MiniPlayerAccessory } from '../Shared/MiniPlayer';
 
 function ArticleScreen() {
   const insets = useSafeAreaInsets();
@@ -93,6 +93,7 @@ function AlbumsScreen() {
         </View>
         <Albums scrollEnabled={false} />
       </ScrollView>
+      <MiniPlayerAccessory />
     </>
   );
 }
@@ -168,9 +169,6 @@ const NativeBottomTabsCustomNavigator = createBottomTabNavigator({
             borderTopColor: 'transparent',
           },
           tabBarPosition: 'bottom',
-          bottomAccessory: ({ placement }) => (
-            <MiniPlayer placement={placement} />
-          ),
         };
       },
       linking: 'albums',

@@ -129,6 +129,15 @@
         "ReactNavigationLayoutRegionView": {
           "className": "ReactNavigationLayoutRegionView"
         },
+        "ReactNavigationPortalHostView": {
+          "className": "ReactNavigationPortalHostView"
+        },
+        "ReactNavigationPortalRootView": {
+          "className": "ReactNavigationPortalRootView"
+        },
+        "ReactNavigationPortalView": {
+          "className": "ReactNavigationPortalView"
+        },
         "ReactNavigationReservedRegionsView": {
           "className": "ReactNavigationReservedRegionsView"
         },

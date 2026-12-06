@@ -1,7 +1,9 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import {
+  BottomAccessory,
   createBottomTabNavigator,
   createBottomTabScreen,
+  useBottomAccessoryPlacement,
 } from '@react-navigation/bottom-tabs';
 import { type Icon, PlatformPressable, Text } from '@react-navigation/elements';
 import { useNavigation, useRoute, useTheme } from '@react-navigation/native';
@@ -543,7 +545,8 @@ const SearchStack = createNativeStackNavigator({
   },
 });
 
-const NowPlayingBar = ({ placement }: { placement: 'inline' | 'regular' }) => {
+const NowPlayingBar = () => {
+  const placement = useBottomAccessoryPlacement();
   const { colors, fonts } = useTheme();
 
   return (
@@ -591,9 +594,14 @@ const NowPlayingBar = ({ placement }: { placement: 'inline' | 'regular' }) => {
 };
 
 const BottomTabsShowcaseNavigator = createBottomTabNavigator({
-  screenOptions: {
-    bottomAccessory: ({ placement }) => <NowPlayingBar placement={placement} />,
-  },
+  screenLayout: ({ children }) => (
+    <>
+      {children}
+      <BottomAccessory>
+        <NowPlayingBar />
+      </BottomAccessory>
+    </>
+  ),
   screens: {
     Albums: createBottomTabScreen({
       screen: AlbumsStack,

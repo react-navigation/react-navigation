@@ -28,7 +28,7 @@ import iconMusic from '../../assets/icons/music.png';
 import iconNewspaper from '../../assets/icons/newspaper.png';
 import { Albums } from '../Shared/Albums';
 import { Contacts } from '../Shared/Contacts';
-import { MiniPlayer } from '../Shared/MiniPlayer';
+import { MiniPlayerAccessory } from '../Shared/MiniPlayer';
 import { NewsFeed } from '../Shared/NewsFeed';
 import { NativeStack } from './NativeStack';
 
@@ -79,6 +79,7 @@ function AlbumsScreen() {
         </View>
         <Albums scrollEnabled={false} />
       </ScrollView>
+      <MiniPlayerAccessory />
     </>
   );
 }
@@ -175,9 +176,6 @@ const NativeBottomTabsNavigator = createBottomTabNavigator({
             borderTopColor: 'transparent',
           },
           tabBarMinimizeBehavior: 'onScrollDown',
-          bottomAccessory: ({ placement }) => (
-            <MiniPlayer placement={placement} />
-          ),
         };
       },
       linking: 'albums',

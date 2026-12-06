@@ -16,6 +16,8 @@ export {
   MaterialSymbol,
   type MaterialSymbolProps,
 } from './native/MaterialSymbol';
+export { PortalHostView as UNSTABLE_PortalHostView } from './native/PortalHostView';
+export { PortalView as UNSTABLE_PortalView } from './native/PortalView';
 export { ReservedRegionsView as UNSTABLE_ReservedRegionsView } from './native/ReservedRegionsView';
 export { SFSymbol, type SFSymbolProps } from './native/SFSymbol';
 export type {
@@ -23,6 +25,8 @@ export type {
   LayoutRegionViewProps,
   LiquidGlassContainerViewProps,
   LiquidGlassViewProps,
+  PortalHostViewProps,
+  PortalViewProps,
   ReservedRegion,
   ReservedRegionsChangeEvent,
   ReservedRegionsViewProps,

@@ -13,6 +13,7 @@ import {
   type Route,
   StackActions,
   type TabNavigationState,
+  UNSTABLE_PortalHostView,
   useLocale,
   useTheme,
 } from '@react-navigation/native';
@@ -29,7 +30,6 @@ import {
 import {
   type PlatformIconShared,
   Tabs,
-  type TabsBottomAccessoryEnvironment,
   type TabSelectedEvent,
   type TabSelectionRejectedEvent,
   type TabsScreenIconAndroid,
@@ -45,6 +45,7 @@ import type {
   BottomTabNavigationHelpers,
   BottomTabNavigationOptions,
 } from '../types';
+import { BottomAccessoryContext } from '../utils/BottomAccessoryContext';
 import { BottomTabAnimationContext } from '../utils/BottomTabAnimationContext';
 import { TabBarLayoutContext } from '../utils/TabBarLayoutContext';
 import { useTabBarPosition } from '../utils/useTabBarPosition';
@@ -96,6 +97,11 @@ const ICON_SIZE = Platform.select({
 const SUPPORTS_PROMINENT_TAB =
   Platform.OS === 'ios' && parseInt(Platform.Version, 10) >= 27;
 
+const SUPPORTS_BOTTOM_ACCESSORY =
+  Platform.OS === 'ios' &&
+  !Platform.isTV &&
+  parseInt(Platform.Version, 10) >= 26;
+
 const EMPTY_TAB_BAR_LAYOUT = { width: 0, height: 0 };
 
 function reducer(state: NativeState, action: NativeAction): NativeState {
@@ -139,6 +145,10 @@ export function BottomTabViewNative({
   }
 
   const focusedRouteKey = focusedRoute.key;
+
+  const bottomAccessoryId = React.useId();
+  const [bottomAccessoryActive, setBottomAccessoryActive] =
+    React.useState(false);
 
   const [loaded, setLoaded] = React.useState([focusedRouteKey]);
 
@@ -465,8 +475,6 @@ export function BottomTabViewNative({
       )?.key
     : undefined;
 
-  const bottomAccessory = currentOptions.bottomAccessory;
-
   return (
     <SafeAreaProviderCompat
       style={{
@@ -493,10 +501,18 @@ export function BottomTabViewNative({
         nativeContainerStyle={{ backgroundColor: colors.background }}
         ios={{
           prominentScreenKey,
-          bottomAccessory: bottomAccessory
-            ? (environment: TabsBottomAccessoryEnvironment) =>
-                bottomAccessory({ placement: environment })
+          bottomAccessory: SUPPORTS_BOTTOM_ACCESSORY
+            ? (placement) => (
+                <UNSTABLE_PortalHostView
+                  name={`${bottomAccessoryId}:${placement}`}
+                  onActiveChange={({ nativeEvent }) =>
+                    setBottomAccessoryActive(nativeEvent.active)
+                  }
+                  style={StyleSheet.absoluteFill}
+                />
+              )
             : undefined,
+          bottomAccessoryHidden: !bottomAccessoryActive,
           tabBarHiddenAnimationEnabled:
             currentOptions.tabBarVisibilityAnimationEnabled,
           tabBarControllerMode,
@@ -540,6 +556,9 @@ export function BottomTabViewNative({
               lazy={lazy}
               visible={isFocused || isPreloaded || loaded.includes(route.key)}
               hasCustomTabBar={hasCustomTabBar}
+              bottomAccessoryId={
+                SUPPORTS_BOTTOM_ACCESSORY ? bottomAccessoryId : undefined
+              }
               fontFamily={fontFamily}
               fontWeight={fontWeight}
               fontSize={fontSize}
@@ -574,6 +593,7 @@ type TabSceneProps = {
   lazy: boolean;
   visible: boolean;
   hasCustomTabBar: boolean;
+  bottomAccessoryId: string | undefined;
   fontFamily: TextStyle['fontFamily'];
   fontWeight: TextStyle['fontWeight'];
   fontSize: TextStyle['fontSize'];
@@ -597,6 +617,7 @@ const TabScene = React.memo(function TabScene({
   lazy,
   visible,
   hasCustomTabBar,
+  bottomAccessoryId,
   fontFamily,
   fontWeight,
   fontSize,
@@ -827,19 +848,21 @@ const TabScene = React.memo(function TabScene({
           }
           style={StyleSheet.absoluteFill}
         >
-          <ScreenContent
-            isFocused={isFocused}
-            route={route}
-            navigation={descriptor.navigation}
-            options={options}
-            style={sceneStyle}
-          >
-            <AnimatedScreenContent isFocused={isFocused}>
-              <TabBarLayoutContext.Provider value={EMPTY_TAB_BAR_LAYOUT}>
-                {render()}
-              </TabBarLayoutContext.Provider>
-            </AnimatedScreenContent>
-          </ScreenContent>
+          <BottomAccessoryContext.Provider value={bottomAccessoryId}>
+            <ScreenContent
+              isFocused={isFocused}
+              route={route}
+              navigation={descriptor.navigation}
+              options={options}
+              style={sceneStyle}
+            >
+              <AnimatedScreenContent isFocused={isFocused}>
+                <TabBarLayoutContext.Provider value={EMPTY_TAB_BAR_LAYOUT}>
+                  {render()}
+                </TabBarLayoutContext.Provider>
+              </AnimatedScreenContent>
+            </ScreenContent>
+          </BottomAccessoryContext.Provider>
         </ActivityView>
       </Deferred>
     </Tabs.Screen>
