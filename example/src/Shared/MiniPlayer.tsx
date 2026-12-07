@@ -1,8 +1,5 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import {
-  BottomAccessory,
-  useBottomAccessoryPlacement,
-} from '@react-navigation/bottom-tabs';
+import { BottomAccessory } from '@react-navigation/bottom-tabs';
 import { PlatformPressable, Text } from '@react-navigation/elements';
 import * as React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
@@ -25,15 +22,17 @@ export function MiniPlayerAccessory() {
     <MiniPlayerContext.Provider
       value={{ playing, togglePlayback: () => setPlaying((value) => !value) }}
     >
-      <BottomAccessory>
+      <BottomAccessory placement="regular">
         <MiniPlayer />
+      </BottomAccessory>
+      <BottomAccessory placement="inline">
+        <MiniPlayer compact />
       </BottomAccessory>
     </MiniPlayerContext.Provider>
   );
 }
 
-function MiniPlayer() {
-  const placement = useBottomAccessoryPlacement();
+function MiniPlayer({ compact }: { compact?: boolean }) {
   const player = React.use(MiniPlayerContext);
 
   if (player == null) {
@@ -47,13 +46,13 @@ function MiniPlayer() {
       <View style={styles.miniPlayerCoverContainer}>
         <Image source={album10} style={styles.miniPlayerCover} />
       </View>
-      {placement === 'regular' && (
+      {!compact && (
         <Text numberOfLines={1} style={styles.miniPlayerAlbumTitle}>
           Sgt Pepper's Lonely Hearts Club Band
         </Text>
       )}
       <View style={styles.miniPlayerButtons}>
-        {placement === 'inline' && <Ionicons name="play-back" size={32} />}
+        {compact && <Ionicons name="play-back" size={32} />}
         <PlatformPressable
           accessibilityRole="button"
           accessibilityLabel={player.playing ? 'Pause album' : 'Play album'}

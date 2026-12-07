@@ -3,10 +3,20 @@ import * as React from 'react';
 import type { TabsBottomAccessoryEnvironment } from 'react-native-screens';
 
 import { BottomAccessoryContext } from '../utils/BottomAccessoryContext';
-import { BottomAccessoryPlacementContext } from '../utils/BottomAccessoryPlacementContext';
 
 type Props = {
   children: React.ReactNode;
+  /**
+   * The placement to display the children in:
+   * - `regular` - at the bottom of the screen, above the tab bar if it is at the bottom
+   * - `inline` - inline with the collapsed bottom tab bar (e.g. when minimized based on `tabBarMinimizeBehavior`)
+   *
+   * Defaults to both placements, which renders the children twice.
+   * Avoid combining it with an accessory for a specific placement in the same screen.
+   *
+   * The accessory is only shown when both placements have content.
+   */
+  placement?: TabsBottomAccessoryEnvironment | undefined;
   /**
    * Overrides the default visibility, which follows the screen's focus state
    * so each tab can show its own accessory.
@@ -24,10 +34,10 @@ const PLACEMENTS: TabsBottomAccessoryEnvironment[] = ['regular', 'inline'];
 
 /**
  * Displays children as an accessory view for the tab bar.
- * When multiple accessories are visible, the most recently visible accessory is shown.
+ * When multiple accessories are visible for a placement, the most recently visible accessory is shown.
  *
- * Children are rendered twice, once for each placement, and only one placement is visible at a time.
- * Any shared state should be stored outside of the accessory content to keep both versions in sync.
+ * Any shared state should be stored outside of the accessory content
+ * to keep the content of both placements in sync.
  *
  * Available starting from iOS 26.
  *
@@ -35,7 +45,7 @@ const PLACEMENTS: TabsBottomAccessoryEnvironment[] = ['regular', 'inline'];
  *
  * @platform ios
  */
-export function BottomAccessory({ children, visible }: Props) {
+export function BottomAccessory({ children, placement, visible }: Props) {
   const id = React.use(BottomAccessoryContext);
   const isFocused = useIsFocused();
 
@@ -43,15 +53,13 @@ export function BottomAccessory({ children, visible }: Props) {
     return null;
   }
 
-  return PLACEMENTS.map((placement) => (
+  return (placement ? [placement] : PLACEMENTS).map((item) => (
     <UNSTABLE_PortalView
-      key={placement}
-      hostName={`${id}:${placement}`}
+      key={item}
+      hostName={`${id}:${item}`}
       visible={visible ?? isFocused}
     >
-      <BottomAccessoryPlacementContext.Provider value={placement}>
-        {children}
-      </BottomAccessoryPlacementContext.Provider>
+      {children}
     </UNSTABLE_PortalView>
   ));
 }

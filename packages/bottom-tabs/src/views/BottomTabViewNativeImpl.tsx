@@ -30,6 +30,7 @@ import {
 import {
   type PlatformIconShared,
   Tabs,
+  type TabsBottomAccessoryEnvironment,
   type TabSelectedEvent,
   type TabSelectionRejectedEvent,
   type TabsScreenIconAndroid,
@@ -147,8 +148,9 @@ export function BottomTabViewNative({
   const focusedRouteKey = focusedRoute.key;
 
   const bottomAccessoryId = React.useId();
-  const [bottomAccessoryActive, setBottomAccessoryActive] =
-    React.useState(false);
+  const [bottomAccessoryActive, setBottomAccessoryActive] = React.useState<
+    Record<TabsBottomAccessoryEnvironment, boolean>
+  >({ regular: false, inline: false });
 
   const [loaded, setLoaded] = React.useState([focusedRouteKey]);
 
@@ -506,13 +508,18 @@ export function BottomTabViewNative({
                 <UNSTABLE_PortalHostView
                   name={`${bottomAccessoryId}:${placement}`}
                   onActiveChange={({ nativeEvent }) =>
-                    setBottomAccessoryActive(nativeEvent.active)
+                    setBottomAccessoryActive((active) => ({
+                      ...active,
+                      [placement]: nativeEvent.active,
+                    }))
                   }
                   style={StyleSheet.absoluteFill}
                 />
               )
             : undefined,
-          bottomAccessoryHidden: !bottomAccessoryActive,
+          bottomAccessoryHidden: !(
+            bottomAccessoryActive.regular && bottomAccessoryActive.inline
+          ),
           tabBarHiddenAnimationEnabled:
             currentOptions.tabBarVisibilityAnimationEnabled,
           tabBarControllerMode,

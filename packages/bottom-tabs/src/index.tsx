@@ -28,7 +28,6 @@ export { BottomTabView } from './views/BottomTabView';
  */
 export { TabBarLayoutCallbackContext } from './utils/TabBarLayoutCallbackContext';
 export { TabBarLayoutContext } from './utils/TabBarLayoutContext';
-export { useBottomAccessoryPlacement } from './utils/useBottomAccessoryPlacement';
 export { useTabAnimation } from './utils/useTabAnimation';
 export { useTabBarHeight } from './utils/useTabBarHeight';
 

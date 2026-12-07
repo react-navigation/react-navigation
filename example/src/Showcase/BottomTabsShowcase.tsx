@@ -3,7 +3,6 @@ import {
   BottomAccessory,
   createBottomTabNavigator,
   createBottomTabScreen,
-  useBottomAccessoryPlacement,
 } from '@react-navigation/bottom-tabs';
 import { type Icon, PlatformPressable, Text } from '@react-navigation/elements';
 import { useNavigation, useRoute, useTheme } from '@react-navigation/native';
@@ -545,8 +544,7 @@ const SearchStack = createNativeStackNavigator({
   },
 });
 
-const NowPlayingBar = () => {
-  const placement = useBottomAccessoryPlacement();
+const NowPlayingBar = ({ compact }: { compact?: boolean }) => {
   const { colors, fonts } = useTheme();
 
   return (
@@ -555,7 +553,7 @@ const NowPlayingBar = () => {
         <Image source={NOW_PLAYING.cover} style={styles.nowPlayingCover} />
       </View>
 
-      {placement === 'regular' ? (
+      {!compact ? (
         <>
           <View style={styles.nowPlayingText}>
             <Text
@@ -597,8 +595,11 @@ const BottomTabsShowcaseNavigator = createBottomTabNavigator({
   screenLayout: ({ children }) => (
     <>
       {children}
-      <BottomAccessory>
+      <BottomAccessory placement="regular">
         <NowPlayingBar />
+      </BottomAccessory>
+      <BottomAccessory placement="inline">
+        <NowPlayingBar compact />
       </BottomAccessory>
     </>
   ),
