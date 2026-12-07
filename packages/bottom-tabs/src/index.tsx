@@ -35,6 +35,7 @@ export { useTabBarHeight } from './utils/useTabBarHeight';
  * Types
  */
 export type {
+  BottomAccessoryProps,
   BottomTabBarButtonProps,
   BottomTabBarProps,
   BottomTabHeaderProps,

@@ -793,6 +793,8 @@ export type WindowInsetsViewProps = {
    * Ref to the underlying native view or DOM element.
    */
   ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+};
+
 export type PortalViewProps = {
   /**
    * The name of the host where the children are displayed.
