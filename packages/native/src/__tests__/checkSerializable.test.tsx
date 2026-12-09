@@ -10,6 +10,10 @@ class CustomValue {
 
 class CustomArray extends Array<unknown> {}
 
+const dateConfig = {
+  stringify: { date: (value: Date) => value.toISOString() },
+};
+
 test.each([
   ['null', null],
   ['boolean', true],
@@ -228,7 +232,7 @@ test('skips params with a custom stringify in the linking config', () => {
   expect(
     checkSerializable(state, {
       screens: {
-        foo: { stringify: { date: (value: Date) => value.toISOString() } },
+        foo: dateConfig,
       },
     })
   ).toEqual({ serializable: true });
@@ -252,7 +256,7 @@ test('skips nested values inside params with a custom stringify', () => {
 test('reports params without a custom stringify in the linking config', () => {
   const config = {
     screens: {
-      foo: { stringify: { date: (value: Date) => value.toISOString() } },
+      foo: dateConfig,
     },
   };
 
@@ -317,9 +321,7 @@ test('skips params with a custom stringify in a nested navigator state', () => {
         screens: {
           foo: {
             screens: {
-              bar: {
-                stringify: { date: (value: Date) => value.toISOString() },
-              },
+              bar: dateConfig,
             },
           },
         },
@@ -333,7 +335,7 @@ test('skips params with a custom stringify for a nested screen in params', () =>
     screens: {
       foo: {
         screens: {
-          bar: { stringify: { date: (value: Date) => value.toISOString() } },
+          bar: dateConfig,
         },
       },
     },
@@ -385,7 +387,7 @@ test('reports params shared with a screen without a custom stringify', () => {
       },
       {
         screens: {
-          foo: { stringify: { date: (value: Date) => value.toISOString() } },
+          foo: dateConfig,
           bar: 'bar',
         },
       }
@@ -400,7 +402,7 @@ test('reports params shared with a screen without a custom stringify', () => {
 test('reports params that cannot be copied for a screen with a custom stringify', () => {
   const config = {
     screens: {
-      foo: { stringify: { date: (value: Date) => value.toISOString() } },
+      foo: dateConfig,
     },
   };
 
@@ -430,6 +432,24 @@ test('reports params that cannot be copied for a screen with a custom stringify'
     location: ['routes', 0, 'params', 'hidden'],
     reason: 'Non-enumerable property',
   });
+
+  const paramsWithSymbol = { date: new Date(0) };
+
+  Object.defineProperty(paramsWithSymbol, Symbol('hidden'), {
+    value: 42,
+    enumerable: false,
+  });
+
+  expect(
+    checkSerializable(
+      { routes: [{ name: 'foo', params: paramsWithSymbol }] },
+      config
+    )
+  ).toEqual({
+    serializable: false,
+    location: ['routes', 0, 'params', 'Symbol(hidden)'],
+    reason: 'Symbol key',
+  });
 });
 
 test("doesn't modify the state when skipping params with a custom stringify", () => {
@@ -438,7 +458,7 @@ test("doesn't modify the state when skipping params with a custom stringify", ()
 
   checkSerializable(state, {
     screens: {
-      foo: { stringify: { date: (value: Date) => value.toISOString() } },
+      foo: dateConfig,
     },
   });
 

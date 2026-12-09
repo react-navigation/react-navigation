@@ -33,7 +33,7 @@ const mapParams = (
     config == null ||
     !isRecord(params) ||
     !isPlainObject(params) ||
-    Object.keys(params).length !== Object.getOwnPropertyNames(params).length
+    Reflect.ownKeys(params).length !== Object.keys(params).length
   ) {
     return params;
   }
@@ -71,7 +71,10 @@ const mapHistoryEntry = (
   config: Config | undefined,
   transform: Transform
 ) =>
-  isRecord(entry) && entry.type === type && entry.params != null
+  config != null &&
+  isRecord(entry) &&
+  entry.type === type &&
+  entry.params != null
     ? { ...entry, params: mapParams(entry.params, config, transform) }
     : entry;
 

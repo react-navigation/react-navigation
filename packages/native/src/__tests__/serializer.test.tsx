@@ -101,6 +101,21 @@ test("doesn't call the stringifier for params that aren't set", () => {
   expect(stringifyDate).not.toHaveBeenCalled();
 });
 
+test("doesn't call the stringifier for params that are undefined", () => {
+  const stringifyDate = jest.fn((value: Date) => value.toISOString());
+
+  const state = createState([
+    { key: 'foo-1', name: 'foo', params: { date: undefined, id: 1 } },
+  ]);
+
+  const value = stringify(state, {
+    screens: { foo: { stringify: { date: stringifyDate } } },
+  });
+
+  expect(stringifyDate).not.toHaveBeenCalled();
+  expect(JSON.parse(value).routes[0].params).toEqual({ id: 1 });
+});
+
 test("doesn't modify the original state", () => {
   const params = { date };
   const state = createState([{ key: 'foo-1', name: 'foo', params }]);

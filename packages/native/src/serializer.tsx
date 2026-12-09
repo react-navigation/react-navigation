@@ -33,7 +33,7 @@ const stringifyParams = (
   for (const key of Object.keys(config.stringify)) {
     const stringify = config.stringify[key];
 
-    if (typeof stringify !== 'function' || !Object.hasOwn(params, key)) {
+    if (typeof stringify !== 'function' || params[key] === undefined) {
       continue;
     }
 
@@ -49,14 +49,18 @@ const stringifyParams = (
   }
 };
 
-const parseParam = (parser: unknown, value: unknown): unknown => {
+const parseParam = (parser: unknown, value: string): unknown => {
+  const schema =
+    (typeof parser === 'function' || isRecord(parser)) && '~standard' in parser
+      ? parser['~standard']
+      : undefined;
+
   if (
-    (typeof parser === 'function' || isRecord(parser)) &&
-    '~standard' in parser &&
-    isRecord(parser['~standard']) &&
-    typeof parser['~standard'].validate === 'function'
+    isRecord(schema) &&
+    schema.version === 1 &&
+    typeof schema.validate === 'function'
   ) {
-    const result: unknown = parser['~standard'].validate(value);
+    const result: unknown = schema.validate(value);
 
     if (isRecord(result) && result.issues == null && 'value' in result) {
       return result.value;
