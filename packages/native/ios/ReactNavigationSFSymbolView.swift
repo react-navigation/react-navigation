@@ -21,7 +21,8 @@ import UIKit
   public var effectScope: String = ""
   public var effectDirection: String = ""
   public var effectVariant: String = ""
-  public var effectAngle: CGFloat = -1
+  public var effectAngle: CGFloat = 0
+  public var effectAngleSet: Bool = false
   public var effectReversing: Bool = false
   public var effectCumulative: Bool = false
   public var effectInactiveLayers: String = ""
@@ -177,6 +178,7 @@ import UIKit
       props.effectDirection != oldProps.effectDirection ||
       props.effectVariant != oldProps.effectVariant ||
       props.effectAngle != oldProps.effectAngle ||
+      props.effectAngleSet != oldProps.effectAngleSet ||
       props.effectReversing != oldProps.effectReversing ||
       props.effectCumulative != oldProps.effectCumulative ||
       props.effectInactiveLayers != oldProps.effectInactiveLayers ||
@@ -249,7 +251,7 @@ import UIKit
   private static func contentTransitionOptions(from props: ReactNavigationSFSymbolViewImplProps) -> SymbolEffectOptions {
     var options: SymbolEffectOptions = .default
 
-    if props.contentTransitionSpeed != 1 {
+    if props.contentTransitionSpeed > 0 && props.contentTransitionSpeed != 1 {
       options = options.speed(props.contentTransitionSpeed)
     }
 
@@ -403,7 +405,7 @@ import UIKit
           effect = effect.byLayer
         }
 
-        if props.effectAngle >= 0 {
+        if props.effectAngleSet {
           effect = effect.custom(angle: Double(props.effectAngle))
         } else if props.effectDirection == "up" {
           effect = effect.up
@@ -522,7 +524,7 @@ import UIKit
       break
     }
 
-    if props.effectSpeed != 1 {
+    if props.effectSpeed > 0 && props.effectSpeed != 1 {
       options = options.speed(props.effectSpeed)
     }
 

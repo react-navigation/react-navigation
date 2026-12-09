@@ -87,13 +87,18 @@ export function SFSymbol({
       effectRepeat={
         typeof repeat === 'string' ? repeat : repeat ? 'periodic' : ''
       }
-      effectRepeatCount={typeof repeat === 'object' ? (repeat.count ?? 0) : 0}
+      effectRepeatCount={
+        typeof repeat === 'object' && repeat.count != null
+          ? Math.max(repeat.count, 1)
+          : 0
+      }
       effectRepeatDelay={typeof repeat === 'object' ? (repeat.delay ?? 0) : 0}
       effectSpeed={effectConfig?.speed ?? 1}
       effectScope={effectConfig?.scope ?? ''}
       effectDirection={effectConfig?.direction ?? ''}
       effectVariant={effectConfig?.variant ?? ''}
-      effectAngle={effectConfig?.angle ?? -1}
+      effectAngle={effectConfig?.angle ?? 0}
+      effectAngleSet={effectConfig?.angle != null}
       effectReversing={effectConfig?.reversing ?? false}
       effectCumulative={effectConfig?.cumulative ?? false}
       effectInactiveLayers={effectConfig?.inactiveLayers ?? ''}

@@ -27,6 +27,7 @@ export interface NativeProps extends ViewProps {
   effectDirection: string;
   effectVariant: string;
   effectAngle: CodegenTypes.Float;
+  effectAngleSet: boolean;
   effectReversing: boolean;
   effectCumulative: boolean;
   effectInactiveLayers: string;

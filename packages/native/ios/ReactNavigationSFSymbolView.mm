@@ -71,6 +71,7 @@ static ReactNavigationSFSymbolViewImplProps *convertProps(const Props::Shared &p
     swiftProps.effectDirection = RCTNSStringFromString(viewProps.effectDirection);
     swiftProps.effectVariant = RCTNSStringFromString(viewProps.effectVariant);
     swiftProps.effectAngle = viewProps.effectAngle;
+    swiftProps.effectAngleSet = viewProps.effectAngleSet;
     swiftProps.effectReversing = viewProps.effectReversing;
     swiftProps.effectCumulative = viewProps.effectCumulative;
     swiftProps.effectInactiveLayers = RCTNSStringFromString(viewProps.effectInactiveLayers);
