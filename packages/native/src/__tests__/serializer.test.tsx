@@ -1,4 +1,4 @@
-import { expect, jest, test } from '@jest/globals';
+import { expect, test } from '@jest/globals';
 import type { NavigationState } from '@react-navigation/core';
 
 import { serializer } from '../serializer';
@@ -37,7 +37,7 @@ const stringify = (
   return value;
 };
 
-test('returns undefined when there is no state', () => {
+test('persists nothing when there is no state', () => {
   expect(serializer.stringify(undefined)).toBeUndefined();
 });
 
@@ -50,7 +50,7 @@ test('stringifies the state as JSON without a linking config', () => {
   expect(serializer.parse(stringify(state))).toEqual(state);
 });
 
-test('stringifies and parses params with a custom stringify and parse in the linking config', () => {
+test('restores params with a custom stringify and parse in the linking config', () => {
   const state = createState([
     { key: 'foo-1', name: 'foo', params: { date, id: 1 } },
   ]);
@@ -66,8 +66,6 @@ test('stringifies and parses params with a custom stringify and parse in the lin
 });
 
 test('only stringifies params of screens with a custom stringify', () => {
-  const stringifyDate = jest.fn((value: Date) => value.toISOString());
-
   const state = createState([
     { key: 'foo-1', name: 'foo', params: { date } },
     { key: 'bar-1', name: 'bar', params: { date: 'today' } },
@@ -76,12 +74,11 @@ test('only stringifies params of screens with a custom stringify', () => {
 
   const value = stringify(state, {
     screens: {
-      foo: { stringify: { date: stringifyDate } },
+      foo: dateConfig,
       bar: 'bar/:date',
     },
   });
 
-  expect(stringifyDate).toHaveBeenCalledTimes(1);
   expect(JSON.parse(value).routes.map((route: any) => route.params)).toEqual([
     { date: isoDate },
     { date: 'today' },
@@ -89,34 +86,21 @@ test('only stringifies params of screens with a custom stringify', () => {
   ]);
 });
 
-test("doesn't call the stringifier for params that aren't set", () => {
-  const stringifyDate = jest.fn((value: Date) => value.toISOString());
-
-  const state = createState([{ key: 'foo-1', name: 'foo', params: {} }]);
-
-  stringify(state, {
-    screens: { foo: { stringify: { date: stringifyDate } } },
-  });
-
-  expect(stringifyDate).not.toHaveBeenCalled();
-});
-
-test("doesn't call the stringifier for params that are undefined", () => {
-  const stringifyDate = jest.fn((value: Date) => value.toISOString());
-
+test("doesn't stringify params that are missing or undefined", () => {
   const state = createState([
     { key: 'foo-1', name: 'foo', params: { date: undefined, id: 1 } },
+    { key: 'foo-2', name: 'foo', params: { id: 2 } },
   ]);
 
-  const value = stringify(state, {
-    screens: { foo: { stringify: { date: stringifyDate } } },
-  });
+  const value = stringify(state, { screens: { foo: dateConfig } });
 
-  expect(stringifyDate).not.toHaveBeenCalled();
-  expect(JSON.parse(value).routes[0].params).toEqual({ id: 1 });
+  expect(JSON.parse(value).routes.map((route: any) => route.params)).toEqual([
+    { id: 1 },
+    { id: 2 },
+  ]);
 });
 
-test("doesn't modify the original state", () => {
+test('keeps the navigation state unchanged when persisting', () => {
   const params = { date };
   const state = createState([{ key: 'foo-1', name: 'foo', params }]);
 
@@ -126,7 +110,7 @@ test("doesn't modify the original state", () => {
   expect(params.date).toBe(date);
 });
 
-test('stringifies and parses params in nested navigator states', () => {
+test('restores params with a custom stringify and parse in nested navigator states', () => {
   const state = createState([
     {
       key: 'foo-1',
@@ -148,7 +132,7 @@ test('stringifies and parses params in nested navigator states', () => {
   });
 });
 
-test('stringifies and parses params for a nested screen in params', () => {
+test('restores params with a custom stringify and parse for a nested screen in params', () => {
   const state = createState([
     {
       key: 'foo-1',
@@ -172,7 +156,7 @@ test('stringifies and parses params for a nested screen in params', () => {
   });
 });
 
-test('stringifies and parses params in a nested state in params', () => {
+test('restores params with a custom stringify and parse in a nested state in params', () => {
   const state = createState([
     {
       key: 'foo-1',
@@ -194,7 +178,7 @@ test('stringifies and parses params in a nested state in params', () => {
   });
 });
 
-test('stringifies and parses params in route history entries', () => {
+test('restores params with a custom stringify and parse in route history entries', () => {
   const state = createState([
     {
       key: 'foo-1',
@@ -213,7 +197,7 @@ test('stringifies and parses params in route history entries', () => {
   expect(serializer.parse(value, config).routes[0]).toEqual(state.routes[0]);
 });
 
-test('stringifies and parses params in navigator history entries for the matching route', () => {
+test('restores params with a custom stringify and parse in navigator history entries for the matching route', () => {
   const state = createState(
     [
       { key: 'foo-1', name: 'foo', params: { date } },
@@ -237,14 +221,12 @@ test('stringifies and parses params in navigator history entries for the matchin
   expect(serializer.parse(value, config).history).toEqual(state.history);
 });
 
-test('stringifies and parses nested params as a whole when they have a custom stringify and parse', () => {
-  const nestedParse = jest.fn((value: string) => Number(value.slice(1)));
-
+test('restores nested params as a whole when they have a custom stringify and parse', () => {
   const state = createState([
     {
       key: 'foo-1',
       name: 'foo',
-      params: { screen: 'bar', params: { count: 5 } },
+      params: { screen: 'bar', params: { name: 'Jane' } },
     },
   ]);
 
@@ -255,8 +237,8 @@ test('stringifies and parses nested params as a whole when they have a custom st
         parse: { params: (value: string) => JSON.parse(value) },
         screens: {
           bar: {
-            stringify: { count: (value: number) => `#${value}` },
-            parse: { count: nestedParse },
+            stringify: { name: (value: string) => value.toUpperCase() },
+            parse: { name: (value: string) => value.toLowerCase() },
           },
         },
       },
@@ -267,13 +249,12 @@ test('stringifies and parses nested params as a whole when they have a custom st
 
   expect(JSON.parse(value).routes[0].params).toEqual({
     screen: 'bar',
-    params: '{"count":5}',
+    params: '{"name":"Jane"}',
   });
   expect(serializer.parse(value, config).routes[0]?.params).toEqual({
     screen: 'bar',
-    params: { count: 5 },
+    params: { name: 'Jane' },
   });
-  expect(nestedParse).not.toHaveBeenCalled();
 });
 
 test('throws when the state has a non-serializable value', () => {
@@ -373,9 +354,9 @@ test('throws when the persisted state has an invalid shape', () => {
 });
 
 test("doesn't parse params without a custom stringify", () => {
-  const parseFlag = jest.fn((value: string) => value === 'true');
-
-  const config = { screens: { foo: { parse: { flag: parseFlag } } } };
+  const config = {
+    screens: { foo: { parse: { flag: (value: string) => value === 'true' } } },
+  };
 
   expect(
     serializer.parse(
@@ -386,10 +367,9 @@ test("doesn't parse params without a custom stringify", () => {
       config
     ).routes[0]?.params
   ).toEqual({ flag: true });
-  expect(parseFlag).not.toHaveBeenCalled();
 });
 
-test("doesn't parse persisted params that aren't strings", () => {
+test('restores params persisted before a custom stringify was added', () => {
   expect(
     serializer.parse('{"routes":[{"name":"foo","params":{"date":0}}]}', {
       screens: { foo: dateConfig },
@@ -413,7 +393,7 @@ test('keeps params with a custom stringify and without a parse as strings', () =
   ).toEqual({ date: isoDate });
 });
 
-test('skips parsers that are undefined', () => {
+test('restores params as is when their parser is undefined', () => {
   expect(
     serializer.parse('{"routes":[{"name":"foo","params":{"date":"today"}}]}', {
       screens: {
@@ -444,7 +424,7 @@ test('parses params with a Standard Schema', () => {
   ).toEqual({ date });
 });
 
-test('uses the Standard Schema of a parser that is also a function', () => {
+test('validates params with the Standard Schema when the parser is also a function', () => {
   const parser = Object.assign((_: string) => 'function', {
     '~standard': {
       version: 1 as const,

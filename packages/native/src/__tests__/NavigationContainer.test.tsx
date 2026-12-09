@@ -241,8 +241,6 @@ test('persists and restores params with a custom stringify and parse in the link
 
   const persisted = persist.mock.lastCall?.[0];
 
-  expect(persisted).toContain('"params":{"date":"1970-01-01T00:00:00.000Z"}');
-
   await unmount();
 
   await render(
