@@ -669,6 +669,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 0,
     borderRightWidth: 0,
     elevation: 0,
+    zIndex: 1,
   },
   bottomContent: {
     flex: 1,
