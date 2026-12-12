@@ -585,13 +585,13 @@ export type ReservedRegionsViewProps = {
   ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
 };
 
-type LayoutRegionEdge = 'top' | 'bottom' | 'start' | 'end';
+type Edge = 'top' | 'bottom' | 'start' | 'end';
 
 export type LayoutRegionInsetsChangeEvent = {
   /**
    * The insets of the region for the view.
    */
-  insets: Record<LayoutRegionEdge, number>;
+  insets: Record<Edge, number>;
 };
 
 export type LayoutRegionViewProps = (
@@ -625,7 +625,7 @@ export type LayoutRegionViewProps = (
       /**
        * The edge where the bar is placed.
        */
-      onEdge: LayoutRegionEdge;
+      onEdge: Edge;
       /**
        * The size of the bar's content perpendicular to the edge.
        * e.g. the height of the content of a header on the top edge.
@@ -643,7 +643,7 @@ export type LayoutRegionViewProps = (
    * If `edges` is not specified, or a particular edge is not included in `edges`,
    * the insets for that edge are not applied as the padding.
    */
-  edges?: Partial<Record<LayoutRegionEdge, 'additive' | 'maximum'>> | undefined;
+  edges?: Partial<Record<Edge, 'additive' | 'maximum'>> | undefined;
   /**
    * Callback called with an event containing the insets of the region on measurement and changes.
    */
@@ -710,6 +710,83 @@ export type LiquidGlassContainerViewProps = {
   style?: StyleProp<ViewStyle> | undefined;
   /**
    * Glass views to render inside the container.
+   */
+  children?: React.ReactNode;
+  /**
+   * Ref to the underlying native view or DOM element.
+   */
+  ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+};
+
+/**
+ * The type of insets to measure on Android:
+ * - `systemBars` - the status bar, the navigation bar, the caption bar and system overlays
+ * - `statusBars` - the status bar
+ * - `navigationBars` - the navigation bar
+ * - `captionBar` - the caption bar of the window, such as in freeform windows
+ * - `displayCutout` - the area cut out of the display, such as for the camera
+ * - `ime` - the on-screen keyboard
+ * - `systemGestures` - the areas where system gestures have priority over the gestures of the app
+ * - `mandatorySystemGestures` - the areas where system gestures always have priority
+ * - `tappableElement` - the areas where taps are handled by system UI instead of the app
+ */
+export type WindowInsetsType =
+  | 'systemBars'
+  | 'statusBars'
+  | 'navigationBars'
+  | 'captionBar'
+  | 'displayCutout'
+  | 'ime'
+  | 'systemGestures'
+  | 'mandatorySystemGestures'
+  | 'tappableElement';
+
+export type WindowInsetsChangeEvent = {
+  /**
+   * The window insets for the view.
+   */
+  insets: Record<Edge, number>;
+};
+
+export type WindowInsetsViewProps = {
+  /**
+   * The types of insets to measure.
+   *
+   * When multiple types are specified, the largest inset of the types is used on each edge.
+   */
+  types: readonly WindowInsetsType[];
+  /**
+   * Whether to measure the insets that the system bars have when visible, even while they're hidden.
+   * It can be used to prevent layout shifts when the system bars appear or disappear.
+   *
+   * This option has no effect on `ime` insets.
+   *
+   * @default false
+   */
+  ignoreVisibility?: boolean | undefined;
+  /**
+   * The edges to apply the window insets to as padding, and how they're combined with the padding from `style`:
+   * - `additive` - the inset is added to the padding from `style`
+   * - `maximum` - the larger of the inset and the padding from `style` is used
+   *
+   * Non-numeric values for padding (such as percentages) are treated as 0 when there's an inset.
+   *
+   * If `edges` is not specified, or a particular edge is not included in `edges`,
+   * the insets for that edge are not applied as the padding.
+   */
+  edges?: Partial<Record<Edge, 'additive' | 'maximum'>> | undefined;
+  /**
+   * Callback called with an event containing the window insets on measurement and changes.
+   */
+  onInsetsChange?:
+    | ((event: NativeSyntheticEvent<WindowInsetsChangeEvent>) => void)
+    | undefined;
+  /**
+   * Style object for the view.
+   */
+  style?: (React.CSSProperties & ViewStyle) | undefined;
+  /**
+   * Content to lay out inside the view.
    */
   children?: React.ReactNode;
   /**
