@@ -12,6 +12,9 @@ on:
     - cron: '0 4 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   JAVA_DISTRIBUTION: 'zulu'
   JAVA_VERSION: '17'
@@ -25,9 +28,6 @@ concurrency:
 jobs:
   create-app:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -62,6 +62,39 @@ jobs:
           name: my-app
           path: my-app
 
+  verify-app:
+    needs: create-app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: my-app
+          path: my-app
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Verify types
+        run: pnpm exec tsc
+
+      - name: Verify dependency versions
+        run: pnpm exec expo install --check
+
   verify-android:
     needs: create-app
     strategy:
@@ -69,9 +102,6 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
-    permissions:
-      contents: read
     defaults:
       run:
         shell: bash
@@ -100,9 +130,6 @@ jobs:
           distribution: ${{ env.JAVA_DISTRIBUTION }}
           java-version: ${{ env.JAVA_VERSION }}
 
-      # FIXME: CMake 3.22.1 in the Android SDK ships Ninja 1.10.2 which doesn't support long paths on Windows.
-      # Paths in the pnpm store exceed the limit, so the build fails with "build.ninja still dirty after 100 tries".
-      # https://docs.expo.dev/troubleshooting/windows-long-paths/
       - name: Use CMake with long path support
         if: runner.os == 'Windows'
         run: |
@@ -127,9 +154,6 @@ jobs:
   verify-ios:
     needs: create-app
     runs-on: macos-latest
-    timeout-minutes: 90
-    permissions:
-      contents: read
     defaults:
       run:
         working-directory: my-app
@@ -176,9 +200,6 @@ jobs:
   verify-web:
     needs: create-app
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
     defaults:
       run:
         working-directory: my-app
@@ -202,9 +223,6 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install
-
-      - name: Verify types
-        run: pnpm exec tsc
 
       - name: Build web app
         run: pnpm exec expo export --platform web
