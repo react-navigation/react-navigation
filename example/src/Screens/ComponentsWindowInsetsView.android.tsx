@@ -253,7 +253,7 @@ export function ComponentsWindowInsetsView(_: StaticScreenProps<{}>) {
           backgroundColor: colors.card,
         }}
       >
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView keyboardShouldPersistTaps="handled" style={styles.fill}>
           <UNSTABLE_WindowInsetsView
             types={SAFE_AREA_TYPES}
             edges={{ top: 'additive', start: 'additive', end: 'additive' }}
@@ -428,6 +428,7 @@ export function ComponentsWindowInsetsView(_: StaticScreenProps<{}>) {
             placeholderTextColor={placeholderTextColor}
             style={[
               styles.input,
+              styles.composer,
               {
                 backgroundColor: colors.card,
                 color: colors.text,
@@ -466,6 +467,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   backButton: {
+    alignSelf: 'flex-start',
     marginStart: -8,
     marginBottom: 8,
   },
@@ -477,6 +479,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
+    minHeight: 72,
     paddingVertical: 8,
     paddingStart: 8,
     paddingEnd: 24,
@@ -488,6 +491,7 @@ const styles = StyleSheet.create({
   itemImage: {
     width: 56,
     height: 56,
+    borderRadius: 8,
   },
   itemName: {
     fontSize: 16,
@@ -542,6 +546,7 @@ const styles = StyleSheet.create({
     top: 0,
     start: 0,
     end: 0,
+    alignItems: 'flex-start',
     paddingTop: TOP_BAR_PADDING,
   },
   iconButton: {
@@ -554,5 +559,8 @@ const styles = StyleSheet.create({
   composerArea: {
     ...StyleSheet.absoluteFill,
     justifyContent: 'flex-end',
+  },
+  composer: {
+    boxShadow: '0px 1px 3px rgba(0, 0, 0, 0.12)',
   },
 });
