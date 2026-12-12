@@ -62,7 +62,11 @@ const TOP_BAR_PADDING = 8;
 
 const EASING_STANDARD = cubicBezier(0.2, 0, 0, 1);
 
-const SAFE_AREA_TYPES: WindowInsetsType[] = ['systemBars', 'displayCutout'];
+const SAFE_AREA_TYPES: WindowInsetsType[] = [
+  'systemBars',
+  'displayCutout',
+  'custom',
+];
 
 const KEYBOARD_TYPES: WindowInsetsType[] = [...SAFE_AREA_TYPES, 'ime'];
 

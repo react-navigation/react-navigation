@@ -266,6 +266,28 @@ export function BottomTabViewCustom({
     [tabBarLayoutWidth, tabBarLayoutHeight]
   );
 
+  const insets = React.useMemo(() => {
+    if (!focusedOptions?.tabBarTransparent) {
+      return undefined;
+    }
+
+    switch (tabBarPosition) {
+      case 'left':
+        return { start: tabBarLayoutWidth };
+      case 'right':
+        return { end: tabBarLayoutWidth };
+      case 'top':
+        return { top: tabBarLayoutHeight };
+      case 'bottom':
+        return { bottom: tabBarLayoutHeight };
+    }
+  }, [
+    focusedOptions?.tabBarTransparent,
+    tabBarPosition,
+    tabBarLayoutWidth,
+    tabBarLayoutHeight,
+  ]);
+
   const tabBarElement = (
     <TabBarLayoutCallbackContext.Provider key="tabbar" value={onTabBarLayout}>
       {tabBar({
@@ -333,6 +355,7 @@ export function BottomTabViewCustom({
               isActive={isActive}
               isAnimatingRoute={isAnimatingRoute}
               tabAnimation={tabAnimation}
+              insets={insets}
               tabBarLayout={tabBarLayout}
             />
           );
@@ -354,6 +377,7 @@ type TabSceneProps = {
   isActive: boolean;
   isAnimatingRoute: boolean;
   tabAnimation: Animated.Value;
+  insets: React.ComponentProps<typeof ScreenContent>['insets'];
   tabBarLayout: { width: number; height: number };
 };
 
@@ -367,6 +391,7 @@ const TabScene = React.memo(function TabScene({
   isAnimatingRoute,
   tabAnimation,
   tabBarLayout,
+  insets,
 }: TabSceneProps) {
   const { navigation, options, render } = descriptor;
 
@@ -392,6 +417,7 @@ const TabScene = React.memo(function TabScene({
         route={route}
         navigation={navigation}
         options={options}
+        insets={insets}
       >
         <TabBarLayoutContext.Provider value={tabBarLayout}>
           {render()}

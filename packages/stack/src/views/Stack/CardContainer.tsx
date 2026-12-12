@@ -5,7 +5,9 @@ import {
   HeaderShownContext,
 } from '@react-navigation/elements';
 import {
+  NavigationProvider,
   type Route,
+  UNSTABLE_OverlayInsetsProvider as OverlayInsetsProvider,
   useLinkBuilder,
   useLocale,
   useTheme,
@@ -181,6 +183,7 @@ function CardContainerInner({
     gestureVelocityImpact,
     headerMode,
     headerShown,
+    headerTransparent,
     transitionSpec,
   } = scene.descriptor.options;
 
@@ -273,34 +276,44 @@ function CardContainerInner({
     >
       <View ref={contentRef} style={styles.container}>
         <ModalPresentationContext.Provider value={modal}>
-          {headerMode !== 'float'
-            ? renderHeader({
-                mode: 'screen',
-                scenes: [previousScene, scene],
-                getPreviousScene,
-                getFocusedRoute,
-                contentHeight: headerHeight,
-                onContentHeightChange: onHeaderHeightChange,
-                style: styles.header,
-              })
-            : null}
-          <View style={styles.scene}>
-            <HeaderBackContext.Provider value={headerBack}>
-              <HeaderShownContext.Provider
-                value={isParentHeaderShown || headerShown !== false}
-              >
-                <HeaderHeightContext.Provider
-                  value={
-                    headerShown !== false
-                      ? (headerHeight?.value ?? 0)
-                      : (parentHeaderHeight ?? 0)
-                  }
+          <NavigationProvider
+            navigation={scene.descriptor.navigation}
+            route={scene.descriptor.route}
+          >
+            {headerMode !== 'float'
+              ? renderHeader({
+                  mode: 'screen',
+                  scenes: [previousScene, scene],
+                  getPreviousScene,
+                  getFocusedRoute,
+                  contentHeight: headerHeight,
+                  onContentHeightChange: onHeaderHeightChange,
+                  style: styles.header,
+                })
+              : null}
+            <OverlayInsetsProvider
+              insets={{
+                top: headerTransparent ? (headerHeight?.value ?? 0) : 0,
+              }}
+              style={styles.scene}
+            >
+              <HeaderBackContext.Provider value={headerBack}>
+                <HeaderShownContext.Provider
+                  value={isParentHeaderShown || headerShown !== false}
                 >
-                  {children}
-                </HeaderHeightContext.Provider>
-              </HeaderShownContext.Provider>
-            </HeaderBackContext.Provider>
-          </View>
+                  <HeaderHeightContext.Provider
+                    value={
+                      headerShown !== false
+                        ? (headerHeight?.value ?? 0)
+                        : (parentHeaderHeight ?? 0)
+                    }
+                  >
+                    {children}
+                  </HeaderHeightContext.Provider>
+                </HeaderShownContext.Provider>
+              </HeaderBackContext.Provider>
+            </OverlayInsetsProvider>
+          </NavigationProvider>
         </ModalPresentationContext.Provider>
       </View>
     </Card>
@@ -318,5 +331,6 @@ const styles = StyleSheet.create({
   },
   scene: {
     flex: 1,
+    zIndex: 0,
   },
 });

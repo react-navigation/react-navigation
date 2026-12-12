@@ -30,6 +30,7 @@ internal data class WindowInsetsMeasurement(
 
 class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTreeObserver.OnPreDrawListener {
   var typeMask = 0
+  var includesCustom = false
   var ignoreVisibility = false
   var edges = emptySet<String>()
   var hasInsetsChangeListener = false
@@ -125,7 +126,7 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
     val imeInsets = animatedInsets ?: rootInsets
 
     val windowInsets = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) imeInsets else rootInsets
-    val insets = measureInsets(this, windowInsets, imeInsets, typeMask, ignoreVisibility)
+    val insets = measureInsets(this, windowInsets, imeInsets, typeMask, includesCustom, ignoreVisibility)
     var measurement = insets.overlap.toMeasurement()
 
     val previousInsets = committedInsets
@@ -136,7 +137,7 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
       // We measure again since padding can change the size of the view and its overlap with the insets
       // We extrapolate from the changes to find the padding where the measured insets stay the same,
       // and refine it with the last measurement to reduce the effect of pixel rounding during animations
-      val nextInsets = measureInsets(this, windowInsets, imeInsets, typeMask, ignoreVisibility)
+      val nextInsets = measureInsets(this, windowInsets, imeInsets, typeMask, includesCustom, ignoreVisibility)
       val nextMeasurement = nextInsets.overlap.toMeasurement()
 
       if (nextMeasurement != measurement) {
@@ -145,7 +146,7 @@ class WindowInsetsView(context: ReactContext) : ReactViewGroup(context), ViewTre
 
         commitInsets(settledInsets)
 
-        val confirmedMeasurement = measureInsets(this, windowInsets, imeInsets, typeMask, ignoreVisibility).overlap.toMeasurement()
+        val confirmedMeasurement = measureInsets(this, windowInsets, imeInsets, typeMask, includesCustom, ignoreVisibility).overlap.toMeasurement()
 
         measurement = settleInsets(measurement, nextMeasurement, settledInsets, confirmedMeasurement, fullInsets)
 

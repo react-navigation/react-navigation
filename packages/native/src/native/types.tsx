@@ -729,6 +729,7 @@ export type LiquidGlassContainerViewProps = {
  * - `systemGestures` - the areas where system gestures have priority over the gestures of the app
  * - `mandatorySystemGestures` - the areas where system gestures always have priority
  * - `tappableElement` - the areas where taps are handled by system UI instead of the app
+ * - `custom` - the insets from the `OverlayInsetsProvider` components above the view, such as for headers and tab bars from navigators
  */
 export type WindowInsetsType =
   | 'systemBars'
@@ -739,7 +740,8 @@ export type WindowInsetsType =
   | 'ime'
   | 'systemGestures'
   | 'mandatorySystemGestures'
-  | 'tappableElement';
+  | 'tappableElement'
+  | 'custom';
 
 export type WindowInsetsChangeEvent = {
   /**
@@ -793,4 +795,24 @@ export type WindowInsetsViewProps = {
    * Ref to the underlying native view or DOM element.
    */
   ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+};
+
+export type OverlayInsetsProviderProps = {
+  /**
+   * Insets of custom overlays such as headers, tab bars, etc. for the content.
+   *
+   * If system insets are higher than the overlay insets, they take precedence.
+   *
+   * On iOS, they are applied to the safe area of the content.
+   * On Android, they are used by `WindowInsetsView`'s `custom` type.
+   */
+  insets?: Partial<Record<Edge, number>> | undefined;
+  /**
+   * Content to render inside the view.
+   */
+  children?: React.ReactNode;
+  /**
+   * Style object for the view.
+   */
+  style?: (React.CSSProperties & ViewStyle) | undefined;
 };

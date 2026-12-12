@@ -11,6 +11,7 @@ class ReactNavigationPackage : BaseReactPackage() {
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
     return listOf(
       MaterialSymbolViewManager(),
+      OverlayInsetsProviderManager(),
       WindowInsetsViewManager()
     )
   }
