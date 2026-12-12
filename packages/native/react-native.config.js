@@ -4,6 +4,7 @@ module.exports = {
       android: {
         componentDescriptors: [
           'ReactNavigationMaterialSymbolViewComponentDescriptor',
+          'ReactNavigationOverlayInsetsProviderComponentDescriptor',
           'ReactNavigationWindowInsetsViewComponentDescriptor',
         ],
         cmakeListsPath: 'src/main/jni/CMakeLists.txt',

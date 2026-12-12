@@ -62,7 +62,6 @@ function ContactsScreen(_: StaticScreenProps<{ count: number }>) {
 function AlbumsScreen() {
   const navigation = useNavigation<typeof NativeBottomTabsCustomNavigator>();
   const headerHeight = useHeaderHeight();
-  const insets = useSafeAreaInsets();
   const isFocused = useIsFocused();
 
   return (
@@ -71,11 +70,7 @@ function AlbumsScreen() {
       <ScrollView
         automaticallyAdjustContentInsets
         contentContainerStyle={{
-          paddingTop:
-            Platform.OS === 'ios'
-              ? // iOS also has automatic safe area insets at top
-                headerHeight - insets.top
-              : headerHeight,
+          paddingTop: Platform.OS === 'ios' ? 0 : headerHeight,
         }}
       >
         <View style={styles.buttons}>

@@ -5,6 +5,8 @@ import android.view.View
 import android.widget.HorizontalScrollView
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
+import com.facebook.react.uimanager.PixelUtil
+import java.lang.reflect.Method
 import kotlin.math.max
 
 internal data class WindowInsetsPixels(
@@ -37,6 +39,20 @@ internal data class MeasuredInsets(
   val full: WindowInsetsPixels
 )
 
+private class ScreensSafeAreaProvider(val type: Class<*>) {
+  val getInterfaceInsets: Method = type.getMethod("getInterfaceInsets")
+  val getTop: Method = getInterfaceInsets.returnType.getMethod("getTop")
+  val getBottom: Method = getInterfaceInsets.returnType.getMethod("getBottom")
+  val getLeft: Method = getInterfaceInsets.returnType.getMethod("getLeft")
+  val getRight: Method = getInterfaceInsets.returnType.getMethod("getRight")
+}
+
+private val screensSafeAreaProvider = try {
+  ScreensSafeAreaProvider(Class.forName("com.swmansion.rnscreens.core.common.safearea.SafeAreaProvider"))
+} catch (e: ClassNotFoundException) {
+  null
+}
+
 private val matrixValues = FloatArray(9)
 
 internal fun measureInsets(
@@ -44,6 +60,7 @@ internal fun measureInsets(
   windowInsets: WindowInsetsCompat,
   imeInsets: WindowInsetsCompat,
   typeMask: Int,
+  includesCustom: Boolean,
   ignoreVisibility: Boolean
 ): MeasuredInsets {
   var host = view
@@ -65,6 +82,34 @@ internal fun measureInsets(
   }
 
   while (true) {
+    val provider = host as? OverlayInsetsProvider
+
+    if (includesCustom && provider != null) {
+      val isRTL = provider.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+      addInsets(
+        WindowInsetsPixels(
+          top = PixelUtil.toPixelFromDIP(provider.insetTop),
+          bottom = PixelUtil.toPixelFromDIP(provider.insetBottom),
+          left = PixelUtil.toPixelFromDIP(if (isRTL) provider.insetEnd else provider.insetStart),
+          right = PixelUtil.toPixelFromDIP(if (isRTL) provider.insetStart else provider.insetEnd)
+        )
+      )
+    }
+
+    if (includesCustom && screensSafeAreaProvider?.type?.isInstance(host) == true) {
+      val insets = screensSafeAreaProvider.getInterfaceInsets.invoke(host)
+
+      addInsets(
+        WindowInsetsPixels(
+          top = screensSafeAreaProvider.getTop.invoke(insets) as Float,
+          bottom = screensSafeAreaProvider.getBottom.invoke(insets) as Float,
+          left = screensSafeAreaProvider.getLeft.invoke(insets) as Float,
+          right = screensSafeAreaProvider.getRight.invoke(insets) as Float
+        )
+      )
+    }
+
     val parent = host.parent as? View ?: break
 
     host.matrix.getValues(matrixValues)

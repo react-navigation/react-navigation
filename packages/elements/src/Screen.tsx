@@ -1,8 +1,10 @@
 import {
   type NavigationProp,
   NavigationProvider,
+  type OverlayInsetsProviderProps,
   type ParamListBase,
   type RouteProp,
+  UNSTABLE_OverlayInsetsProvider as OverlayInsetsProvider,
   useTheme,
 } from '@react-navigation/native';
 import * as React from 'react';
@@ -24,6 +26,7 @@ type Props = {
   headerShown?: boolean | undefined;
   headerStatusBarHeight?: number | undefined;
   headerTransparent?: boolean | undefined;
+  insets?: OverlayInsetsProviderProps['insets'];
   pageOverflowEnabled?: boolean | undefined;
   contentStyle?: ViewProps['style'] | undefined;
   style?: ContainerProps['style'] | undefined;
@@ -31,7 +34,7 @@ type Props = {
 };
 
 export function Screen(props: Props) {
-  const insets = useSafeAreaInsets();
+  const safeAreaInsets = useSafeAreaInsets();
   const { colors } = useTheme();
 
   const isParentHeaderShown = React.use(HeaderShownContext);
@@ -43,7 +46,8 @@ export function Screen(props: Props) {
     header,
     headerShown = true,
     headerTransparent,
-    headerStatusBarHeight = isParentHeaderShown ? 0 : insets.top,
+    insets,
+    headerStatusBarHeight = isParentHeaderShown ? 0 : safeAreaInsets.top,
     navigation,
     route,
     children,
@@ -107,6 +111,16 @@ export function Screen(props: Props) {
     });
   }, [route.name]);
 
+  const visibleHeaderHeight = headerShown ? headerHeight : 0;
+
+  let topInset = insets?.top ?? 0;
+
+  if (headerTransparent) {
+    topInset = Math.max(topInset, visibleHeaderHeight);
+  } else {
+    topInset = Math.max(0, topInset - visibleHeaderHeight);
+  }
+
   return (
     <Container
       ref={onRef}
@@ -121,8 +135,8 @@ export function Screen(props: Props) {
       // Container sets `collapsable` to `false` internally
       // This comment is left to make sure refactors don't remove it by mistake
     >
-      {headerShown ? (
-        <NavigationProvider navigation={navigation} route={route}>
+      <NavigationProvider navigation={navigation} route={route}>
+        {headerShown ? (
           <View
             style={[
               styles.header,
@@ -147,25 +161,24 @@ export function Screen(props: Props) {
               {header}
             </View>
           </View>
-        </NavigationProvider>
-      ) : null}
-      <View
-        style={[page ? styles.page : styles.content, contentStyle]}
-        // A view with only layout styles can get flattened.
-        // Then its children become siblings of the header,
-        // so a child with a higher `zIndex` would be drawn on top of the header.
-        collapsable={false}
-      >
-        <HeaderShownContext.Provider
-          value={isParentHeaderShown || headerShown !== false}
+        ) : null}
+        <OverlayInsetsProvider
+          insets={{ ...insets, top: topInset }}
+          style={page ? styles.page : styles.content}
         >
-          <HeaderHeightContext.Provider
-            value={headerShown ? headerHeight : (parentHeaderHeight ?? 0)}
-          >
-            {children}
-          </HeaderHeightContext.Provider>
-        </HeaderShownContext.Provider>
-      </View>
+          <View style={[page ? styles.page : styles.content, contentStyle]}>
+            <HeaderShownContext.Provider
+              value={isParentHeaderShown || headerShown !== false}
+            >
+              <HeaderHeightContext.Provider
+                value={headerShown ? headerHeight : (parentHeaderHeight ?? 0)}
+              >
+                {children}
+              </HeaderHeightContext.Provider>
+            </HeaderShownContext.Provider>
+          </View>
+        </OverlayInsetsProvider>
+      </NavigationProvider>
     </Container>
   );
 }
