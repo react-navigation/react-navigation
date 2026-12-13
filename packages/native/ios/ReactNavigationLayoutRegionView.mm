@@ -1,4 +1,4 @@
-#import "ReactNavigationViewProviding.h"
+#import "ReactNavigation.h"
 
 #include "../cpp/ReactNavigationInsetsPadding.h"
 

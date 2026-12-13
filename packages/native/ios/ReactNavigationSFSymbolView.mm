@@ -1,4 +1,4 @@
-#import "ReactNavigationViewProviding.h"
+#import "ReactNavigation.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTViewComponentView.h>
@@ -31,7 +31,7 @@ using namespace facebook::react;
     static const auto defaultProps = std::make_shared<const ReactNavigationSFSymbolViewProps>();
     _props = defaultProps;
 
-    _view = [ReactNavigationSFSymbolViewImpl new];
+    _view = [[ReactNavigationSFSymbolViewImpl alloc] init];
 
     self.contentView = _view;
   }

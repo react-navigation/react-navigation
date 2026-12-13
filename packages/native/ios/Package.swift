@@ -8,13 +8,15 @@ let package = Package(
   products: [
     .library(name: "ReactNavigation", targets: ["ReactNavigation", "ReactNavigationSwift"]),
   ],
+  // Swift Package Manager resolves these fixed relative paths from
+  // React Native's autolinking symlink at build/generated/autolinking/libs/ReactNavigation.
   dependencies: [
     .package(name: "ReactNative", path: "../../../../xcframeworks"),
     .package(name: "React-GeneratedCode", path: "../../../ios"),
   ],
   targets: [
-    // ObjC++ can't import Swift modules, so the Swift target depends on the ObjC target instead
-    // The Swift classes implement the API in ReactNavigationViewProviding.h
+    // Objective-C++ cannot import Swift modules, so the Swift target depends on the
+    // Objective-C++ target. The Swift classes implement the API in ReactNavigation.h.
     .target(
       name: "ReactNavigation",
       dependencies: [
@@ -27,9 +29,11 @@ let package = Package(
         .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
       ],
       path: ".",
-      exclude: ["swift", "Package.swift"],
-      publicHeadersPath: ".",
+      exclude: ["swift"],
+      publicHeadersPath: "include",
       cxxSettings: [
+        // Match these defines to the prebuilt React framework flavor.
+        // A C++ layout mismatch causes link errors in Release builds.
         .define("DEBUG", .when(configuration: .debug)),
         .define("NDEBUG", .when(configuration: .release)),
       ],
@@ -37,13 +41,13 @@ let package = Package(
         .linkedFramework("UIKit"),
         .linkedFramework("Foundation"),
         .linkedFramework("CoreGraphics"),
-        .linkedFramework("QuartzCore"),
       ]
     ),
     .target(
       name: "ReactNavigationSwift",
       dependencies: ["ReactNavigation"],
       path: "swift",
+      // FIXME: Swift 6 reports main actor isolation errors, including for the key path to `superview`.
       swiftSettings: [.swiftLanguageMode(.v5)]
     ),
   ],
