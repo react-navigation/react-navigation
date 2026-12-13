@@ -3,6 +3,7 @@
 .vscode
 .idea
 .expo
+.build
 .gradle
 .classpath
 .project

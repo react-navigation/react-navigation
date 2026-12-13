@@ -53,9 +53,6 @@
     "!**/.*"
   ],
   "sideEffects": false,
-  "swiftpmConfig": {
-    "name": "ReactNavigation"
-  },
   "publishConfig": {
     "access": "public"
   },
@@ -148,5 +145,8 @@
         }
       }
     }
+  },
+  "swiftpmConfig": {
+    "name": "ReactNavigation"
   }
 }

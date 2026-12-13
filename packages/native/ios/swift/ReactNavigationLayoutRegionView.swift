@@ -91,7 +91,7 @@ private class LayoutMeasurementView: UIView {
     // So we lay out the window first, otherwise we get the insets for the old position in the first frame
     window.layoutIfNeeded()
 
-    let host = sequence(first: view, next: \.superview).first { $0.next is UIViewController } ?? window
+    let host = sequence(first: view, next: { $0.superview }).first { $0.next is UIViewController } ?? window
 
     let (frame, isFlippedX, isFlippedY) = resolveFrame(of: view, in: host)
 

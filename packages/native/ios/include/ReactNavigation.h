@@ -36,6 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL contentTransitionMagic;
 @end
 
+NS_SWIFT_UI_ACTOR
 @protocol ReactNavigationSFSymbolViewProviding <NSObject>
 - (void)updateProps:(ReactNavigationSFSymbolViewImplProps *)props
            oldProps:(ReactNavigationSFSymbolViewImplProps *)oldProps NS_SWIFT_NAME(updateProps(_:oldProps:));
@@ -52,6 +53,7 @@ NS_ASSUME_NONNULL_BEGIN
                       isRTL:(BOOL)isRTL NS_SWIFT_NAME(updateInsets(top:bottom:start:end:isRTL:));
 @end
 
+NS_SWIFT_UI_ACTOR
 @protocol ReactNavigationLayoutRegionViewProviding <NSObject>
 - (instancetype)initWithView:(UIView<ReactNavigationLayoutRegionViewImplDelegate> *)view;
 - (void)setPropsWithRegion:(NSString *)region
