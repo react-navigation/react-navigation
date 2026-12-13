@@ -147,9 +147,7 @@ function DrawerViewBase({
     configureGestureHandler,
     keyboardDismissMode,
     swipeEdgeWidth,
-    swipeEnabled = Platform.OS !== 'web' &&
-      Platform.OS !== 'windows' &&
-      Platform.OS !== 'macos',
+    swipeEnabled,
     swipeMinDistance,
     overlayStyle,
     overlayAccessibilityLabel,

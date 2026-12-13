@@ -95,7 +95,7 @@ import UIKit
 
         var configuration = UIImage.SymbolConfiguration(pointSize: props.size, weight: symbolWeight, scale: symbolScale)
 
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, tvOS 26.0, *) {
           configuration = configuration.applying(
             UIImage.SymbolConfiguration(
               variableValueMode: Self.symbolVariableValueMode(from: props.variableValueMode)
@@ -195,7 +195,7 @@ import UIKit
       return
     }
 
-    guard animated, #available(iOS 17.0, *) else {
+    guard animated, #available(iOS 17.0, tvOS 17.0, *) else {
       imageView.image = image
       return
     }
@@ -228,7 +228,7 @@ import UIKit
         effect = effect.byLayer
       }
 
-      if props.contentTransitionMagic, #available(iOS 18.0, *) {
+      if props.contentTransitionMagic, #available(iOS 18.0, tvOS 18.0, *) {
         imageView.setSymbolImage(
           image,
           contentTransition: effect.magic(fallback: effect),
@@ -247,7 +247,7 @@ import UIKit
     }
   }
 
-  @available(iOS 17.0, *)
+  @available(iOS 17.0, tvOS 17.0, *)
   private static func contentTransitionOptions(from props: ReactNavigationSFSymbolViewImplProps) -> SymbolEffectOptions {
     var options: SymbolEffectOptions = .default
 
@@ -259,7 +259,7 @@ import UIKit
   }
 
   private func updateEffect(_ props: ReactNavigationSFSymbolViewImplProps) {
-    guard #available(iOS 17.0, *) else { return }
+    guard #available(iOS 17.0, tvOS 17.0, *) else { return }
 
     imageView.removeAllSymbolEffects()
 
@@ -375,7 +375,7 @@ import UIKit
       imageView.addSymbolEffect(effect, options: options)
 
     case "breathe":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         var effect = BreatheSymbolEffect.breathe
 
         if props.effectVariant == "plain" {
@@ -396,7 +396,7 @@ import UIKit
       }
 
     case "wiggle":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         var effect = WiggleSymbolEffect.wiggle
 
         if props.effectScope == "wholeSymbol" {
@@ -429,7 +429,7 @@ import UIKit
       }
 
     case "rotate":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         var effect = RotateSymbolEffect.rotate
 
         if props.effectScope == "wholeSymbol" {
@@ -450,7 +450,7 @@ import UIKit
       }
 
     case "drawOn":
-      if #available(iOS 26.0, *) {
+      if #available(iOS 26.0, tvOS 26.0, *) {
         var effect = DrawOnSymbolEffect.drawOn
 
         if props.effectScope == "wholeSymbol" {
@@ -465,7 +465,7 @@ import UIKit
       }
 
     case "drawOff":
-      if #available(iOS 26.0, *) {
+      if #available(iOS 26.0, tvOS 26.0, *) {
         var effect = DrawOffSymbolEffect.drawOff
 
         if props.effectDrawDirection == "reversed" {
@@ -491,13 +491,13 @@ import UIKit
     }
   }
 
-  @available(iOS 17.0, *)
+  @available(iOS 17.0, tvOS 17.0, *)
   private static func symbolEffectOptions(from props: ReactNavigationSFSymbolViewImplProps) -> SymbolEffectOptions {
     var options: SymbolEffectOptions = .default
 
     switch props.effectRepeat {
     case "continuous":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         options = options.repeat(.continuous)
       } else {
         options = options.repeating
@@ -507,7 +507,7 @@ import UIKit
       options = options.nonRepeating
 
     case "periodic":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         let count: Int? = props.effectRepeatCount > 0 ? props.effectRepeatCount : nil
         let delay: Double? = props.effectRepeatDelay > 0 ? Double(props.effectRepeatDelay) : nil
 
@@ -539,7 +539,7 @@ import UIKit
     if props.variableValue >= 0 {
       let variableValue = min(max(props.variableValue, 0), 1)
 
-      if #available(iOS 16.0, *) {
+      if #available(iOS 16.0, tvOS 16.0, *) {
         if let systemImage = UIImage(
           systemName: name,
           variableValue: Double(variableValue),
@@ -555,7 +555,7 @@ import UIKit
       ?? UIImage(named: name)?.applyingSymbolConfiguration(configuration)
   }
 
-  @available(iOS 26.0, *)
+  @available(iOS 26.0, tvOS 26.0, *)
   private static func symbolVariableValueMode(from value: String) -> UIImage.SymbolVariableValueMode {
     switch value {
     case "color": return .color
@@ -564,7 +564,7 @@ import UIKit
     }
   }
 
-  @available(iOS 26.0, *)
+  @available(iOS 26.0, tvOS 26.0, *)
   private static func symbolColorRenderingMode(from value: String) -> UIImage.SymbolColorRenderingMode {
     switch value {
     case "flat": return .flat

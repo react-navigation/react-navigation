@@ -130,6 +130,7 @@ const isCompact = ({
   if (
     Platform.OS === 'ios' &&
     !Platform.isPad &&
+    !Platform.isTV &&
     isLandscape &&
     horizontalLabels
   ) {

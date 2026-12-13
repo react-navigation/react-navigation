@@ -7,6 +7,6 @@ export const PlatformColor:
   | typeof import('react-native').PlatformColor
   | undefined = undefined;
 
-export const DynamicColorIOS:
+export const DynamicColor:
   | typeof import('react-native').DynamicColorIOS
   | undefined = undefined;

@@ -265,7 +265,7 @@ export function useHeaderConfigProps({
     (headerBackground != null ||
     headerTransparent ||
     // The title becomes invisible if background color is set with large title on iOS 26
-    (Platform.OS === 'ios' && headerLargeTitleEnabled)
+    (Platform.OS === 'ios' && !Platform.isTV && headerLargeTitleEnabled)
       ? 'transparent'
       : colors.card);
 
@@ -355,6 +355,7 @@ export function useHeaderConfigProps({
     // When using a SearchBar or large title, the header needs to be translucent for it to work on iOS
     ((hasHeaderSearchBar || headerLargeTitleEnabled) &&
       Platform.OS === 'ios' &&
+      !Platform.isTV &&
       headerTransparent !== false);
 
   const isBackButtonDisplayModeAvailable =

@@ -1,4 +1,4 @@
-import { IsFocusedContext, useTheme } from '@react-navigation/native';
+import { useTheme } from '@react-navigation/native';
 import * as React from 'react';
 import {
   Animated,
@@ -169,22 +169,12 @@ export function PlatformPressable({
     };
   }, [interactive, rest.href]);
 
-  let focusable: boolean | undefined;
-
-  if (disabled) {
-    focusable = false;
-  } else if (Platform.isTV) {
-    // On `react-native-tvos`, the focus engine doesn't respect `aria-hidden` on screens
-    // So we hide them from TV focus engine for unfocused screens
-    focusable = React.use(IsFocusedContext);
-  }
-
   return (
     <AnimatedPressable
       ref={handleRef}
       accessible
       disabled={disabled}
-      focusable={focusable}
+      focusable={disabled ? false : undefined}
       role={Platform.OS === 'web' && rest.href != null ? 'link' : 'button'}
       onPress={interactive ? handlePress : undefined}
       onPressIn={interactive ? handlePressIn : undefined}

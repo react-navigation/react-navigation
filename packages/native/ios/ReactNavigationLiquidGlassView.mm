@@ -66,7 +66,7 @@ using namespace facebook::react;
 {
     [super finalizeUpdates:updateMask];
 
-    if (@available(iOS 26.0, *)) {
+    if (@available(iOS 26.0, tvOS 26.0, *)) {
         const auto radii = _props->resolveBorderMetrics(_layoutMetrics).borderRadii;
 
         auto cornerRadius = [](const CornerRadii &radius) {
@@ -121,7 +121,7 @@ using namespace facebook::react;
 
 - (void)setupEffect
 {
-    if (@available(iOS 26.0, *)) {
+    if (@available(iOS 26.0, tvOS 26.0, *)) {
         if (![ReactNavigationLiquidGlassModule isSupported]) {
             return;
         }

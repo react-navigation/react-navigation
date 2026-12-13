@@ -228,20 +228,26 @@ const SceneView = React.memo(function SceneView({
     presentation === 'formSheet' ||
     presentation === 'pageSheet';
 
+  // Modal presentations are fullscreen on tvOS
+  const isModalLayout = Platform.OS === 'ios' && !Platform.isTV && isModal;
+
   // Modals are fullscreen in landscape only on iPhone
-  const isIPhone = Platform.OS === 'ios' && !(Platform.isPad || Platform.isTV);
+  const isIPhoneLandscape = useFrameSize(
+    (frame) =>
+      Platform.OS === 'ios' &&
+      !(Platform.isPad || Platform.isTV) &&
+      frame.width > frame.height
+  );
 
   const isParentHeaderShown = React.use(HeaderShownContext);
   const parentHeaderHeight = React.use(HeaderHeightContext);
   const parentHeaderBack = React.use(HeaderBackContext);
 
-  const isLandscape = useFrameSize((frame) => frame.width > frame.height);
-
   const topInset =
     isParentHeaderShown ||
     (Platform.OS === 'android' && unstable_headerInsets?.top === false) ||
-    (Platform.OS === 'ios' && isModal) ||
-    (isIPhone && isLandscape)
+    isModalLayout ||
+    isIPhoneLandscape
       ? 0
       : insets.top;
 
@@ -253,7 +259,7 @@ const SceneView = React.memo(function SceneView({
       android: ANDROID_DEFAULT_HEADER_HEIGHT + topInset,
       default: getDefaultHeaderHeight({
         landscape: frame.width > frame.height,
-        modalPresentation: isModal,
+        modalPresentation: isModalLayout,
         topInset,
       }),
     })

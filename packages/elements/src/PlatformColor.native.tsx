@@ -1,1 +1,1 @@
-export { DynamicColorIOS, PlatformColor } from 'react-native';
+export { DynamicColorIOS as DynamicColor, PlatformColor } from 'react-native';

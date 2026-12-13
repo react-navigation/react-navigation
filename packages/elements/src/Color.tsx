@@ -1,6 +1,6 @@
 import { type ColorValue, Platform } from 'react-native';
 
-import { DynamicColorIOS, PlatformColor } from './PlatformColor';
+import { DynamicColor, PlatformColor } from './PlatformColor';
 
 type ColorType = {
   alpha(amount: number): ColorType;
@@ -28,9 +28,9 @@ export function Color(value: ColorValue): ColorType | undefined {
   return undefined;
 }
 
-Color.foreground = (color: ColorValue): ColorValue => {
-  const value: unknown = color;
+Color.foreground = (color: ColorValue): ColorValue => foreground(color);
 
+function foreground(value: unknown): ColorValue {
   if (typeof value === 'object' && value != null) {
     // Special case for Android platform colors
     // Available colors: https://developer.android.com/reference/android/R.color
@@ -42,16 +42,16 @@ Color.foreground = (color: ColorValue): ColorValue => {
       typeof value.resource_paths[0] === 'string'
     ) {
       const name = value.resource_paths[0].replace('@android:color/', '');
-      const foreground = ANDROID_COLOR_MAP[name];
+      const color = ANDROID_COLOR_MAP[name];
 
-      if (foreground != null) {
-        return PlatformColor(`@android:color/${foreground}`);
+      if (color != null) {
+        return PlatformColor(`@android:color/${color}`);
       }
     }
 
-    // Special case for iOS platform colors
+    // Special case for iOS and macOS platform colors
     if (
-      Platform.OS === 'ios' &&
+      (Platform.OS === 'ios' || Platform.OS === 'macos') &&
       PlatformColor &&
       'semantic' in value &&
       Array.isArray(value.semantic) &&
@@ -59,39 +59,65 @@ Color.foreground = (color: ColorValue): ColorValue => {
     ) {
       const name = value.semantic[0];
 
-      const foreground = IOS_COLOR_MAP[name];
+      const color =
+        Platform.OS === 'macos'
+          ? MACOS_COLOR_MAP[name.replace(/Color$/, '')]
+          : IOS_COLOR_MAP[name];
 
-      if (foreground != null) {
-        return foreground === 'white' || foreground === 'black'
-          ? foreground
-          : PlatformColor(foreground);
+      if (color != null) {
+        return color === 'white' || color === 'black'
+          ? color
+          : PlatformColor(color);
       }
     }
 
-    // Special case for iOS dynamic colors
+    // Special case for Windows platform colors
     if (
-      Platform.OS === 'ios' &&
-      DynamicColorIOS &&
+      Platform.OS === 'windows' &&
+      PlatformColor &&
+      'windowsbrush' in value &&
+      Array.isArray(value.windowsbrush) &&
+      typeof value.windowsbrush[0] === 'string'
+    ) {
+      const color = WINDOWS_COLOR_MAP[value.windowsbrush[0]];
+
+      if (color != null) {
+        return PlatformColor(color);
+      }
+    }
+
+    // Special case for iOS and macOS dynamic colors
+    if (
+      (Platform.OS === 'ios' || Platform.OS === 'macos') &&
+      DynamicColor &&
       'dynamic' in value &&
       typeof value.dynamic === 'object' &&
       value.dynamic != null &&
       'light' in value.dynamic &&
-      typeof value.dynamic.light === 'string' &&
-      'dark' in value.dynamic &&
-      typeof value.dynamic.dark === 'string'
+      'dark' in value.dynamic
     ) {
-      const lightForeground = Color.foreground(value.dynamic.light);
-      const darkForeground = Color.foreground(value.dynamic.dark);
+      const { dynamic } = value;
 
-      if (lightForeground && darkForeground) {
-        return DynamicColorIOS({
-          light: lightForeground,
-          dark: darkForeground,
-        });
-      }
+      const light = foreground(dynamic.light);
+      const dark = foreground(dynamic.dark);
+
+      // macOS treats missing high contrast colors as transparent
+      // So we fall back to the regular foreground colors for them
+      return DynamicColor({
+        light,
+        dark,
+        highContrastLight:
+          'highContrastLight' in dynamic && dynamic.highContrastLight != null
+            ? foreground(dynamic.highContrastLight)
+            : light,
+        highContrastDark:
+          'highContrastDark' in dynamic && dynamic.highContrastDark != null
+            ? foreground(dynamic.highContrastDark)
+            : dark,
+      });
     }
-  } else if (typeof color === 'string') {
-    const parsed = parse(color);
+  } else if (typeof value === 'string') {
+    const parsed = parse(value);
 
     if (parsed && isLight(parsed)) {
       return darken(parsed, 0.71).string();
@@ -99,7 +125,7 @@ Color.foreground = (color: ColorValue): ColorValue => {
   }
 
   return '#fff';
-};
+}
 
 function build(parsed: ParsedColor): ColorType {
   function alpha(amount: number): ColorType;
@@ -765,4 +791,51 @@ const IOS_COLOR_MAP: Record<string, string> = {
   systemGray4: 'label',
   systemGray5: 'label',
   systemGray6: 'label',
+};
+
+const MACOS_COLOR_MAP: Record<string, string> = {
+  windowBackground: 'labelColor',
+  underPageBackground: 'labelColor',
+  textBackground: 'textColor',
+  alternatingEvenContentBackground: 'labelColor',
+  alternatingOddContentBackground: 'labelColor',
+
+  control: 'controlTextColor',
+  controlBackground: 'controlTextColor',
+  selectedControl: 'selectedControlTextColor',
+  controlAccent: 'alternateSelectedControlTextColor',
+  selectedContentBackground: 'alternateSelectedControlTextColor',
+
+  systemRed: 'white',
+  systemGreen: 'white',
+  systemBlue: 'white',
+  systemPurple: 'white',
+  systemBrown: 'white',
+
+  systemOrange: 'black',
+  systemYellow: 'black',
+  systemPink: 'black',
+
+  systemGray: 'labelColor',
+};
+
+const WINDOWS_COLOR_MAP: Record<string, string> = {
+  Background: 'Foreground',
+  Window: 'WindowText',
+  ButtonFace: 'ButtonText',
+  Highlight: 'HighlightText',
+  ActiveCaption: 'CaptionText',
+  InactiveCaption: 'InactiveCaptionText',
+  PageBackground: 'TextHigh',
+  PopupBackground: 'TextHigh',
+
+  SolidBackgroundFillColorBase: 'TextFillColorPrimary',
+  ControlFillColorDefault: 'TextFillColorPrimary',
+  ControlFillColorSecondary: 'TextFillColorPrimary',
+  ControlFillColorTertiary: 'TextFillColorPrimary',
+
+  AccentFillColorDefault: 'TextOnAccentFillColorPrimary',
+  AccentFillColorSecondary: 'TextOnAccentFillColorPrimary',
+  AccentFillColorTertiary: 'TextOnAccentFillColorPrimary',
+  AccentFillColorDisabled: 'TextOnAccentFillColorDisabled',
 };

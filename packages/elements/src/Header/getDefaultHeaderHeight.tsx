@@ -15,22 +15,24 @@ export function getDefaultHeaderHeight({
   topInset: number;
 }): number {
   if (Platform.OS === 'ios' && isLiquidGlassSupported) {
-    let topSpacing;
+    let topSpacing = topInset;
 
     if (Platform.isPad) {
       // iPad shows the status bar in landscape as well
       // And native navigation bars use a smaller margin above the buttons in sheets
-      topSpacing = modalPresentation ? 10 : topInset;
-    } else if (landscape) {
-      // The status bar is hidden in landscape
-      // But native navigation bars still leave space above the buttons
-      topSpacing = 24;
-    } else if (modalPresentation) {
-      // Sheets don't overlap the status bar
-      // So native navigation bars use the standard margin above the buttons
-      topSpacing = 16;
-    } else {
-      topSpacing = topInset;
+      if (modalPresentation) {
+        topSpacing = 10;
+      }
+    } else if (!Platform.isTV) {
+      if (landscape) {
+        // The status bar is hidden in landscape
+        // But native navigation bars still leave space above the buttons
+        topSpacing = 24;
+      } else if (modalPresentation) {
+        // Sheets don't overlap the status bar
+        // So native navigation bars use the standard margin above the buttons
+        topSpacing = 16;
+      }
     }
 
     if (topSpacing === 0) {
@@ -43,7 +45,8 @@ export function getDefaultHeaderHeight({
   let headerHeight;
 
   // On models with Dynamic Island the status bar height is smaller than the safe area top inset.
-  const hasDynamicIsland = Platform.OS === 'ios' && topInset > 50;
+  const hasDynamicIsland =
+    Platform.OS === 'ios' && !Platform.isTV && topInset > 50;
   const statusBarHeight = Math.max(
     topInset - (hasDynamicIsland ? 5 + 1 / PixelRatio.get() : 0),
     0

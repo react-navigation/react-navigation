@@ -148,10 +148,10 @@ using namespace facebook::react;
     [self sendInsetsChangeIfNeeded];
 }
 
-- (UIViewLayoutRegion *)barLayoutRegionOnEdge:(NSDirectionalRectEdge)edge extent:(CGFloat)extent API_AVAILABLE(ios(26.0))
+- (UIViewLayoutRegion *)barLayoutRegionOnEdge:(NSDirectionalRectEdge)edge extent:(CGFloat)extent API_AVAILABLE(ios(26.0), tvos(26.0))
 {
-#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
-    if (@available(iOS 27.1, *)) {
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100 || __TV_OS_VERSION_MAX_ALLOWED >= 270100
+    if (@available(iOS 27.1, tvOS 27.1, *)) {
         return [UIViewLayoutRegion layoutRegionForBarOnDirectionalEdge:edge extent:extent];
     }
 #endif

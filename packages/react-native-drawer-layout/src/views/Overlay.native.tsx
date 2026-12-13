@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
@@ -9,6 +9,7 @@ import type { OverlayProps } from '../types';
 const PROGRESS_EPSILON = 0.05;
 
 export function Overlay({
+  open,
   progress,
   onPress,
   style,
@@ -43,6 +44,7 @@ export function Overlay({
         style={styles.pressable}
         role="button"
         aria-label={accessibilityLabel}
+        focusable={Platform.isTV ? open : undefined}
         accessible
       />
     </Animated.View>

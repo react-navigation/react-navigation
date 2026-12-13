@@ -38,7 +38,7 @@ using namespace facebook::react;
     const auto &oldViewProps = *std::static_pointer_cast<ReactNavigationLiquidGlassContainerViewProps const>(_props);
     const auto &newViewProps = *std::static_pointer_cast<ReactNavigationLiquidGlassContainerViewProps const>(props);
 
-    if (@available(iOS 26.0, *)) {
+    if (@available(iOS 26.0, tvOS 26.0, *)) {
         if ([ReactNavigationLiquidGlassModule isSupported] && (_view.effect == nil || oldViewProps.spacing != newViewProps.spacing)) {
             UIGlassContainerEffect *effect = [UIGlassContainerEffect new];
 

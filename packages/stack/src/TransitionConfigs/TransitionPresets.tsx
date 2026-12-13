@@ -210,7 +210,7 @@ export const DefaultTransition = Platform.select({
  * Default modal transition for the current platform.
  */
 export const ModalTransition = Platform.select({
-  ios: ModalPresentationIOS,
+  ios: Platform.isTV ? ModalSlideFromBottomIOS : ModalPresentationIOS,
   default: BottomSheetAndroid,
 });
 

@@ -48,17 +48,17 @@ using namespace facebook::react;
 - (void)mountingTransactionDidMount:(const MountingTransaction &)transaction
                withSurfaceTelemetry:(const SurfaceTelemetry &)surfaceTelemetry
 {
-    if (@available(iOS 26.0, *)) {
+    if (@available(iOS 26.0, tvOS 26.0, *)) {
         [self setNeedsUpdateProperties];
     }
 }
 
-#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100 || __TV_OS_VERSION_MAX_ALLOWED >= 270100
 - (void)updateProperties
 {
     [super updateProperties];
 
-    if (@available(iOS 27.1, *)) {
+    if (@available(iOS 27.1, tvOS 27.1, *)) {
         const std::pair<UIViewReservedRegionKind *, const char *> kinds[] = {
             { [UIViewReservedRegionKind occlusionRegionKind], "occlusion" },
             { [UIViewReservedRegionKind divisionRegionKind], "division" },
