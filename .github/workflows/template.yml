@@ -1,0 +1,228 @@
+name: Verify Template
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/template.yml'
+      - 'packages/*/package.json'
+      - 'packages/*/android/**'
+      - 'packages/*/ios/**'
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_DISTRIBUTION: 'zulu'
+  JAVA_VERSION: '17'
+  XCODE_VERSION: '26.6'
+  PNPM_CONFIG_MINIMUM_RELEASE_AGE: 0
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  create-app:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Create app from template
+        run: npx create-expo-app@latest my-app --template https://github.com/react-navigation/template/tree/next --no-install
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pack packages
+        run: pnpm --recursive --filter './packages/*' pack --pack-destination "$PWD/my-app/tarballs"
+
+      - name: Use packed packages
+        working-directory: my-app
+        run: |
+          echo "overrides:" > pnpm-workspace.yaml
+
+          for file in tarballs/*.tgz; do
+            name=$(tar -xOzf "$file" package/package.json | node -p "JSON.parse(require('fs').readFileSync(0)).name")
+
+            echo "  '$name': 'file:./$file'" >> pnpm-workspace.yaml
+          done
+
+          cat pnpm-workspace.yaml
+
+      - name: Upload app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: my-app
+          path: my-app
+
+  verify-app:
+    needs: create-app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: my-app
+          path: my-app
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Verify types
+        run: pnpm exec tsc
+
+      - name: Verify dependency versions
+        run: pnpm exec expo install --check
+
+  verify-android:
+    needs: create-app
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: my-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: my-app
+          path: my-app
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+
+      - name: Setup JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Use CMake with long path support
+        if: runner.os == 'Windows'
+        run: |
+          powershell -Command 'New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force'
+
+          echo "cmake;3.31.6" > "$RUNNER_TEMP/sdk-packages.txt"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" --package_file="$(cygpath -w "$RUNNER_TEMP/sdk-packages.txt")"
+
+          mkdir -p ~/.gradle
+          echo "android.cmakeVersion=3.31.6" >> ~/.gradle/gradle.properties
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run prebuild
+        run: pnpm exec expo prebuild --platform android
+
+      - name: Build Android app
+        working-directory: my-app/android
+        run: ./gradlew assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=x86_64
+
+  verify-ios:
+    needs: create-app
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: my-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: my-app
+          path: my-app
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+
+      - name: Use appropriate Xcode version
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run prebuild
+        run: pnpm exec expo prebuild --platform ios
+
+      - name: Build iOS app
+        working-directory: my-app/ios
+        run: |
+          xcodebuild \
+            -workspace myapp.xcworkspace \
+            -scheme myapp \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+  verify-web:
+    needs: create-app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: my-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: my-app
+          path: my-app
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build web app
+        run: pnpm exec expo export --platform web
