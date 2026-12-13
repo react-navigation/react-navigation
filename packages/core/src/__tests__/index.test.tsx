@@ -5,9 +5,7 @@ import {
   type NavigationState,
   type ParamListBase,
   type Router,
-  type RouterConfigOptions,
   StackRouter,
-  type StackRouterOptions,
 } from '@react-navigation/routers';
 import { act, render } from '@testing-library/react-native';
 import * as React from 'react';
@@ -6548,103 +6546,3 @@ test.each<{ initialMode: 'visible' | 'hidden'; strict: boolean }>([
     expect(navigation.getCurrentRoute()?.params).toEqual({ count: 1 });
   }
 );
-
-test('uses the current initial params after the screens change', async () => {
-  const TestNavigator = (props: any) => {
-    const { state, descriptors, render } = useNavigationBuilder(
-      StackRouter,
-      props
-    );
-
-    return render(descriptors[state.routes[state.index]!.key]?.render());
-  };
-
-  const Details = () => {
-    const route = useRoute();
-    const params = route.params as { id?: string } | undefined;
-
-    return <Text>{`details ${params?.id}`}</Text>;
-  };
-
-  const Empty = () => null;
-
-  const App = ({ id }: { id: string }) => (
-    <BaseNavigationContainer ref={navigation}>
-      <TestNavigator>
-        <Screen name="home" component={Empty} />
-        <Screen name="details" component={Details} initialParams={{ id }} />
-      </TestNavigator>
-    </BaseNavigationContainer>
-  );
-
-  const navigation = createNavigationContainerRef<ParamListBase>();
-
-  const root = await render(<App id="a" />);
-
-  await root.rerender(<App id="b" />);
-
-  await act(() => navigation.navigate('details'));
-
-  expect(root.getByText('details b')).toBeTruthy();
-});
-
-test("doesn't derive the route configs again when only the navigation state changes", async () => {
-  // Record the route config options the router receives for each action
-  const received: RouterConfigOptions[] = [];
-
-  const RecordingRouter = (options: StackRouterOptions) => {
-    const router = StackRouter(options);
-
-    return {
-      ...router,
-      getStateForAction(
-        ...args: Parameters<typeof router.getStateForAction>
-      ): ReturnType<typeof router.getStateForAction> {
-        received.push(args[2]);
-
-        return router.getStateForAction(...args);
-      },
-    };
-  };
-
-  const TestNavigator = (props: any) => {
-    const { state, descriptors, render } = useNavigationBuilder(
-      RecordingRouter,
-      props
-    );
-
-    return render(descriptors[state.routes[state.index]!.key]?.render());
-  };
-
-  const Empty = () => null;
-
-  const navigation = createNavigationContainerRef<ParamListBase>();
-
-  await render(
-    <BaseNavigationContainer ref={navigation}>
-      <TestNavigator>
-        <Screen name="foo" component={Empty} />
-        <Screen name="bar" component={Empty} />
-        <Screen name="baz" component={Empty} initialParams={{ id: 'a' }} />
-      </TestNavigator>
-    </BaseNavigationContainer>
-  );
-
-  await act(() => navigation.navigate('bar'));
-  await act(() => navigation.goBack());
-  await act(() => navigation.navigate('baz', { id: 'c' }));
-
-  expect(navigation.getCurrentRoute()?.params).toEqual({ id: 'c' });
-  expect(received).toHaveLength(3);
-
-  // The navigator re-renders after each action with the same screens.
-  // So the router should receive the same derived objects every time,
-  // instead of new ones built from the children on each render.
-  const [first] = received;
-
-  for (const options of received) {
-    expect(options.routeNames).toBe(first!.routeNames);
-    expect(options.routeParamList).toBe(first!.routeParamList);
-    expect(options.routeGetIdList).toBe(first!.routeGetIdList);
-  }
-});

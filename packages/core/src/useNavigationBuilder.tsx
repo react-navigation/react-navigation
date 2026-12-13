@@ -363,7 +363,6 @@ export function useNavigationBuilder<
     ...rest
   } = options;
 
-  // Only depends on `children`, so avoid deriving it again on every navigation
   const {
     routeConfigs,
     routeNames,
