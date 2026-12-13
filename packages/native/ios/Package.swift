@@ -4,29 +4,20 @@ import PackageDescription
 
 let package = Package(
   name: "ReactNavigation",
-  platforms: [.iOS(.v15)],
+  platforms: [.iOS(.v15), .tvOS(.v15)],
   products: [
-    .library(name: "ReactNavigation", targets: ["ReactNavigation"]),
+    .library(name: "ReactNavigation", targets: ["ReactNavigation", "ReactNavigationSwift"]),
   ],
   dependencies: [
     .package(name: "ReactNative", path: "../../../../xcframeworks"),
     .package(name: "React-GeneratedCode", path: "../../../ios"),
   ],
   targets: [
-    .target(
-      name: "ReactNavigationSwift",
-      path: "swift"
-    ),
-    .target(
-      name: "ReactNavigationSwiftBridge",
-      dependencies: ["ReactNavigationSwift"],
-      path: "spm",
-      publicHeadersPath: "include"
-    ),
+    // ObjC++ can't import Swift modules, so the Swift target depends on the ObjC target instead
+    // The Swift classes implement the API in ReactNavigationViewProviding.h
     .target(
       name: "ReactNavigation",
       dependencies: [
-        "ReactNavigationSwiftBridge",
         .product(name: "ReactHeaders", package: "ReactNative"),
         .product(name: "ReactNativeHeaders", package: "ReactNative"),
         .product(
@@ -35,8 +26,13 @@ let package = Package(
         ),
         .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
       ],
-      path: "objc",
-      publicHeadersPath: "include",
+      path: ".",
+      exclude: [
+        "Package.swift",
+        "ReactNavigationLayoutRegionView.swift",
+        "ReactNavigationSFSymbolView.swift",
+      ],
+      publicHeadersPath: ".",
       cxxSettings: [
         .define("DEBUG", .when(configuration: .debug)),
         .define("NDEBUG", .when(configuration: .release)),
@@ -47,6 +43,16 @@ let package = Package(
         .linkedFramework("CoreGraphics"),
         .linkedFramework("QuartzCore"),
       ]
+    ),
+    .target(
+      name: "ReactNavigationSwift",
+      dependencies: ["ReactNavigation"],
+      path: ".",
+      sources: [
+        "ReactNavigationLayoutRegionView.swift",
+        "ReactNavigationSFSymbolView.swift",
+      ],
+      swiftSettings: [.swiftLanguageMode(.v5)]
     ),
   ],
   cxxLanguageStandard: .cxx20

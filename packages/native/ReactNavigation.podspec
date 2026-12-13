@@ -14,7 +14,7 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/react-navigation/react-navigation.git", :tag => "#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}", "cpp/**/*.h"
-  s.exclude_files = ["ios/Package.swift", "ios/spm/**/*", "ios/objc/include/**/*"]
+  s.exclude_files = "ios/Package.swift"
   s.private_header_files = "cpp/**/*.h"
 
   install_modules_dependencies(s)

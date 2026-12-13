@@ -1,14 +1,6 @@
-#if SWIFT_PACKAGE
-#import <ReactNavigationSwiftBridge/ReactNavigationSwiftBridge.h>
-#define ReactNavigationLayoutRegionViewImpl ReactNavigationLayoutRegionViewBridge
-#define ReactNavigationLayoutRegionViewImplDelegate ReactNavigationLayoutRegionViewBridgeDelegate
-#elif __has_include("ReactNavigation/ReactNavigation-Swift.h")
-#import "ReactNavigation/ReactNavigation-Swift.h"
-#else
-#import "ReactNavigation-Swift.h"
-#endif
+#import "ReactNavigationViewProviding.h"
 
-#include "../../cpp/ReactNavigationInsetsPadding.h"
+#include "../cpp/ReactNavigationInsetsPadding.h"
 
 #import <React/RCTComponentEvent.h>
 #import <React/RCTConstants.h>
@@ -77,7 +69,7 @@ using namespace facebook::react;
 @end
 
 @implementation ReactNavigationLayoutRegionView {
-  ReactNavigationLayoutRegionViewImpl * _impl;
+  NSObject<ReactNavigationLayoutRegionViewProviding> * _impl;
   LayoutRegionShadowNode::ConcreteState::Shared _state;
   std::optional<LayoutRegionState> _measuredState;
   std::optional<LayoutRegionState> _committedState;
@@ -99,7 +91,7 @@ using namespace facebook::react;
 
     _props = defaultProps;
 
-    _impl = [[ReactNavigationLayoutRegionViewImpl alloc] initWithView:self];
+    _impl = [[NSClassFromString(@"ReactNavigationLayoutRegionViewImpl") alloc] initWithView:self];
   }
 
   return self;

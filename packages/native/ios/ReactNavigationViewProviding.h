@@ -2,23 +2,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol ReactNavigationLayoutRegionViewBridgeDelegate <NSObject>
-- (nullable UIViewLayoutRegion *)barLayoutRegionOnEdge:(NSDirectionalRectEdge)edge
-                                                extent:(CGFloat)extent API_AVAILABLE(ios(26.0), tvos(26.0));
-- (void)updateInsetsWithTop:(CGFloat)top bottom:(CGFloat)bottom start:(CGFloat)start end:(CGFloat)end isRTL:(BOOL)isRTL;
-@end
-
-@interface ReactNavigationLayoutRegionViewBridge : NSObject
-- (instancetype)initWithView:(UIView<ReactNavigationLayoutRegionViewBridgeDelegate> *)view;
-- (void)setPropsWithRegion:(NSString *)region
-          cornerAdaptation:(NSString *)cornerAdaptation
-                    onEdge:(NSString *)onEdge
-                    extent:(CGFloat)extent;
-- (void)didMoveToWindow;
-- (void)updateMeasurement;
-@end
-
-@interface ReactNavigationSFSymbolViewBridgeProps : NSObject
+@interface ReactNavigationSFSymbolViewImplProps : NSObject
 @property (nonatomic, nullable) NSString *name;
 @property (nonatomic) CGFloat size;
 @property (nonatomic, nullable) UIColor *color;
@@ -52,9 +36,30 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL contentTransitionMagic;
 @end
 
-@interface ReactNavigationSFSymbolViewBridge : UIView
-- (void)updateProps:(ReactNavigationSFSymbolViewBridgeProps *)props
-           oldProps:(ReactNavigationSFSymbolViewBridgeProps *)oldProps;
+@protocol ReactNavigationSFSymbolViewProviding <NSObject>
+- (void)updateWithProps:(ReactNavigationSFSymbolViewImplProps *)props
+               oldProps:(ReactNavigationSFSymbolViewImplProps *)oldProps NS_SWIFT_NAME(updateProps(_:oldProps:));
+@end
+
+@protocol ReactNavigationLayoutRegionViewImplDelegate <NSObject>
+- (nullable UIViewLayoutRegion *)barLayoutRegionOnEdge:(NSDirectionalRectEdge)edge
+                                                extent:(CGFloat)extent
+    API_AVAILABLE(ios(26.0), tvos(26.0)) NS_SWIFT_NAME(barLayoutRegion(onEdge:extent:));
+- (void)updateInsetsWithTop:(CGFloat)top
+                     bottom:(CGFloat)bottom
+                      start:(CGFloat)start
+                        end:(CGFloat)end
+                      isRTL:(BOOL)isRTL NS_SWIFT_NAME(updateInsets(top:bottom:start:end:isRTL:));
+@end
+
+@protocol ReactNavigationLayoutRegionViewProviding <NSObject>
+- (instancetype)initWithView:(UIView<ReactNavigationLayoutRegionViewImplDelegate> *)view;
+- (void)setPropsWithRegion:(NSString *)region
+          cornerAdaptation:(NSString *)cornerAdaptation
+                    onEdge:(NSString *)onEdge
+                    extent:(CGFloat)extent NS_SWIFT_NAME(setProps(region:cornerAdaptation:onEdge:extent:));
+- (void)didMoveToWindow;
+- (void)updateMeasurement;
 @end
 
 NS_ASSUME_NONNULL_END

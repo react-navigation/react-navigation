@@ -1,12 +1,4 @@
-#if SWIFT_PACKAGE
-#import <ReactNavigationSwiftBridge/ReactNavigationSwiftBridge.h>
-#define ReactNavigationSFSymbolViewImpl ReactNavigationSFSymbolViewBridge
-#define ReactNavigationSFSymbolViewImplProps ReactNavigationSFSymbolViewBridgeProps
-#elif __has_include("ReactNavigation/ReactNavigation-Swift.h")
-#import "ReactNavigation/ReactNavigation-Swift.h"
-#else
-#import "ReactNavigation-Swift.h"
-#endif
+#import "ReactNavigationViewProviding.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTViewComponentView.h>
@@ -18,8 +10,11 @@ using namespace facebook::react;
 @interface ReactNavigationSFSymbolView : RCTViewComponentView
 @end
 
+@implementation ReactNavigationSFSymbolViewImplProps
+@end
+
 @implementation ReactNavigationSFSymbolView {
-    ReactNavigationSFSymbolViewImpl * _view;
+    UIView<ReactNavigationSFSymbolViewProviding> * _view;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -33,7 +28,7 @@ using namespace facebook::react;
     static const auto defaultProps = std::make_shared<const ReactNavigationSFSymbolViewProps>();
     _props = defaultProps;
 
-    _view = [[ReactNavigationSFSymbolViewImpl alloc] init];
+    _view = [NSClassFromString(@"ReactNavigationSFSymbolViewImpl") new];
 
     self.contentView = _view;
   }
@@ -101,7 +96,7 @@ static ReactNavigationSFSymbolViewImplProps *convertProps(const Props::Shared &p
 
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
 {
-    [_view updateProps:convertProps(props) oldProps:convertProps(_props)];
+    [_view updateWithProps:convertProps(props) oldProps:convertProps(_props)];
     [super updateProps:props oldProps:oldProps];
 }
 

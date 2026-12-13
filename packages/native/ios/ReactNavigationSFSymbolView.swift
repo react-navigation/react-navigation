@@ -1,40 +1,9 @@
 import UIKit
+#if SWIFT_PACKAGE
+import ReactNavigation
+#endif
 
-@objcMembers public class ReactNavigationSFSymbolViewImplProps: NSObject {
-  public var name: String?
-  public var size: CGFloat = 24
-  public var color: UIColor?
-  public var weight: Int = 0
-  public var scale: String = "medium"
-  public var renderingMode: String = "monochrome"
-  public var colorPrimary: UIColor?
-  public var colorSecondary: UIColor?
-  public var colorTertiary: UIColor?
-  public var effect: String = ""
-  public var variableValue: CGFloat = -1
-  public var variableValueMode: String = "automatic"
-  public var colorRenderingMode: String = "automatic"
-  public var effectRepeat: String = ""
-  public var effectRepeatCount: Int = 0
-  public var effectRepeatDelay: CGFloat = 0
-  public var effectSpeed: CGFloat = 1
-  public var effectScope: String = ""
-  public var effectDirection: String = ""
-  public var effectVariant: String = ""
-  public var effectAngle: CGFloat = 0
-  public var effectAngleSet: Bool = false
-  public var effectReversing: Bool = false
-  public var effectCumulative: Bool = false
-  public var effectInactiveLayers: String = ""
-  public var effectDrawDirection: String = ""
-  public var contentTransition: String = ""
-  public var contentTransitionSpeed: CGFloat = 1
-  public var contentTransitionVariant: String = ""
-  public var contentTransitionScope: String = ""
-  public var contentTransitionMagic: Bool = false
-}
-
-@objc public class ReactNavigationSFSymbolViewImpl: UIView {
+@objc(ReactNavigationSFSymbolViewImpl) public class ReactNavigationSFSymbolViewImpl: UIView, ReactNavigationSFSymbolViewProviding {
   private var imageView: UIImageView
 
   override init(frame: CGRect) {
