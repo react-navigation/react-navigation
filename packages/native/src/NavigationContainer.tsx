@@ -15,7 +15,6 @@ import {
 import * as React from 'react';
 import warnOnce from 'warn-once';
 
-import { checkSerializable } from './checkSerializable';
 import { DEFAULT_DIRECTION, IS_NATIVE } from './constants';
 import { getStateBreadcrumb } from './getStateBreadcrumb';
 import { LinkingContext } from './LinkingContext';
@@ -263,7 +262,7 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
     try {
       serializedState = persistor.stringify
         ? persistor.stringify(state)
-        : serializer.stringify(state, linking?.config);
+        : state && serializer.stringify(state, linking?.config);
     } catch (e) {
       console.error(STRINGIFY_STATE_ERROR, e);
 
@@ -288,7 +287,7 @@ export function NavigationContainer<ParamList extends {} = RootParamList>({
     state: Readonly<NavigationState> | undefined
   ) => {
     if (process.env.NODE_ENV !== 'production' && state != null) {
-      const result = checkSerializable(state, linking?.config);
+      const result = serializer.check(state, linking?.config);
 
       if (!result.serializable) {
         const breadcrumb = getStateBreadcrumb(state, result.location);

@@ -218,6 +218,8 @@ test('persists and restores params with a custom stringify and parse in the link
 
   const navigation = createNavigationContainerRef<ParamListBase>();
 
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
   const { unmount } = await render(
     <NavigationContainer
       ref={navigation}
@@ -238,6 +240,12 @@ test('persists and restores params with a custom stringify and parse in the link
   await waitFor(() => {
     expect(persist).toHaveBeenCalled();
   });
+
+  expect(warn).not.toHaveBeenCalledWith(
+    expect.stringContaining('Non-serializable values')
+  );
+
+  warn.mockRestore();
 
   const persisted = persist.mock.lastCall?.[0];
 
