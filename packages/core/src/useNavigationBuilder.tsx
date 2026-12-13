@@ -379,6 +379,12 @@ export function useNavigationBuilder<
 
     const routeNames = routeConfigs.map((config) => config.props.name);
 
+    if (!routeNames.length) {
+      throw new Error(
+        "Couldn't find any screens for the navigator. Have you defined any screens as its children?"
+      );
+    }
+
     const screens: Record<
       string,
       ScreenConfigWithParent<State, ScreenOptions, EventMap>
@@ -439,12 +445,6 @@ export function useNavigationBuilder<
 
     return original;
   });
-
-  if (!routeNames.length) {
-    throw new Error(
-      "Couldn't find any screens for the navigator. Have you defined any screens as its children?"
-    );
-  }
 
   const isStateValid = React.useCallback(
     (state: NavigationState | PartialState<NavigationState>) =>
