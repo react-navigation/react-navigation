@@ -37,8 +37,8 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 @protocol ReactNavigationSFSymbolViewProviding <NSObject>
-- (void)updateWithProps:(ReactNavigationSFSymbolViewImplProps *)props
-               oldProps:(ReactNavigationSFSymbolViewImplProps *)oldProps NS_SWIFT_NAME(updateProps(_:oldProps:));
+- (void)updateProps:(ReactNavigationSFSymbolViewImplProps *)props
+           oldProps:(ReactNavigationSFSymbolViewImplProps *)oldProps NS_SWIFT_NAME(updateProps(_:oldProps:));
 @end
 
 @protocol ReactNavigationLayoutRegionViewImplDelegate <NSObject>

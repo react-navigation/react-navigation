@@ -7,6 +7,9 @@
 
 using namespace facebook::react;
 
+@interface ReactNavigationSFSymbolViewImpl : UIView <ReactNavigationSFSymbolViewProviding>
+@end
+
 @interface ReactNavigationSFSymbolView : RCTViewComponentView
 @end
 
@@ -14,7 +17,7 @@ using namespace facebook::react;
 @end
 
 @implementation ReactNavigationSFSymbolView {
-    UIView<ReactNavigationSFSymbolViewProviding> * _view;
+    ReactNavigationSFSymbolViewImpl * _view;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -28,7 +31,7 @@ using namespace facebook::react;
     static const auto defaultProps = std::make_shared<const ReactNavigationSFSymbolViewProps>();
     _props = defaultProps;
 
-    _view = [NSClassFromString(@"ReactNavigationSFSymbolViewImpl") new];
+    _view = [ReactNavigationSFSymbolViewImpl new];
 
     self.contentView = _view;
   }
@@ -96,7 +99,7 @@ static ReactNavigationSFSymbolViewImplProps *convertProps(const Props::Shared &p
 
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
 {
-    [_view updateWithProps:convertProps(props) oldProps:convertProps(_props)];
+    [_view updateProps:convertProps(props) oldProps:convertProps(_props)];
     [super updateProps:props oldProps:oldProps];
 }
 

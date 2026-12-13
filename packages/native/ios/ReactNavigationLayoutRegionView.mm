@@ -65,11 +65,14 @@ class LayoutRegionComponentDescriptor final : public ConcreteComponentDescriptor
 
 using namespace facebook::react;
 
+@interface ReactNavigationLayoutRegionViewImpl : NSObject <ReactNavigationLayoutRegionViewProviding>
+@end
+
 @interface ReactNavigationLayoutRegionView : RCTViewComponentView <ReactNavigationLayoutRegionViewImplDelegate, RCTMountingTransactionObserving>
 @end
 
 @implementation ReactNavigationLayoutRegionView {
-  NSObject<ReactNavigationLayoutRegionViewProviding> * _impl;
+  ReactNavigationLayoutRegionViewImpl * _impl;
   LayoutRegionShadowNode::ConcreteState::Shared _state;
   std::optional<LayoutRegionState> _measuredState;
   std::optional<LayoutRegionState> _committedState;
@@ -91,7 +94,7 @@ using namespace facebook::react;
 
     _props = defaultProps;
 
-    _impl = [[NSClassFromString(@"ReactNavigationLayoutRegionViewImpl") alloc] initWithView:self];
+    _impl = [[ReactNavigationLayoutRegionViewImpl alloc] initWithView:self];
   }
 
   return self;

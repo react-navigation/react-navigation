@@ -27,11 +27,7 @@ let package = Package(
         .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
       ],
       path: ".",
-      exclude: [
-        "Package.swift",
-        "ReactNavigationLayoutRegionView.swift",
-        "ReactNavigationSFSymbolView.swift",
-      ],
+      exclude: ["swift", "Package.swift"],
       publicHeadersPath: ".",
       cxxSettings: [
         .define("DEBUG", .when(configuration: .debug)),
@@ -47,11 +43,7 @@ let package = Package(
     .target(
       name: "ReactNavigationSwift",
       dependencies: ["ReactNavigation"],
-      path: ".",
-      sources: [
-        "ReactNavigationLayoutRegionView.swift",
-        "ReactNavigationSFSymbolView.swift",
-      ],
+      path: "swift",
       swiftSettings: [.swiftLanguageMode(.v5)]
     ),
   ],

@@ -92,6 +92,9 @@ buck-out/
 # CocoaPods
 /ios/Pods/
 
+# SwiftPM
+.swiftpm
+
 # Expo
 .expo/
 dist/
