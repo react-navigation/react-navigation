@@ -145,5 +145,8 @@
         }
       }
     }
+  },
+  "swiftpmConfig": {
+    "name": "ReactNavigation"
   }
 }

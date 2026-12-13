@@ -3,6 +3,7 @@
 .vscode
 .idea
 .expo
+.build
 .gradle
 .classpath
 .project
@@ -91,6 +92,9 @@ buck-out/
 
 # CocoaPods
 /ios/Pods/
+
+# SwiftPM
+.swiftpm
 
 # Expo
 .expo/

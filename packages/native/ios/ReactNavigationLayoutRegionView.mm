@@ -1,8 +1,4 @@
-#if __has_include("ReactNavigation/ReactNavigation-Swift.h")
-#import "ReactNavigation/ReactNavigation-Swift.h"
-#else
-#import "ReactNavigation-Swift.h"
-#endif
+#import "ReactNavigation.h"
 
 #include "../cpp/ReactNavigationInsetsPadding.h"
 
@@ -68,6 +64,9 @@ class LayoutRegionComponentDescriptor final : public ConcreteComponentDescriptor
 } // namespace facebook::react
 
 using namespace facebook::react;
+
+@interface ReactNavigationLayoutRegionViewImpl : NSObject <ReactNavigationLayoutRegionViewProviding>
+@end
 
 @interface ReactNavigationLayoutRegionView : RCTViewComponentView <ReactNavigationLayoutRegionViewImplDelegate, RCTMountingTransactionObserving>
 @end

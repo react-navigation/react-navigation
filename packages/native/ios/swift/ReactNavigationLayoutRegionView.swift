@@ -1,11 +1,7 @@
 import UIKit
-
-@objc public protocol ReactNavigationLayoutRegionViewImplDelegate {
-  @available(iOS 26.0, tvOS 26.0, *)
-  func barLayoutRegion(onEdge edge: NSDirectionalRectEdge, extent: CGFloat) -> __UIViewLayoutRegion?
-
-  func updateInsets(top: CGFloat, bottom: CGFloat, start: CGFloat, end: CGFloat, isRTL: Bool)
-}
+#if SWIFT_PACKAGE
+import ReactNavigation
+#endif
 
 private struct LayoutRegionProps: Equatable {
   var region = "safeArea"
@@ -50,14 +46,14 @@ private class LayoutMeasurementView: UIView {
   }
 }
 
-@objc public class ReactNavigationLayoutRegionViewImpl: NSObject {
+@objc(ReactNavigationLayoutRegionViewImpl) public class ReactNavigationLayoutRegionViewImpl: NSObject, ReactNavigationLayoutRegionViewProviding {
   private weak var view: (UIView & ReactNavigationLayoutRegionViewImplDelegate)?
 
   private var props = LayoutRegionProps()
   private weak var measurementView: LayoutMeasurementView?
   private var lastMeasurementState: LayoutMeasurementState?
 
-  @objc public init(view: UIView & ReactNavigationLayoutRegionViewImplDelegate) {
+  @objc public required init(view: UIView & ReactNavigationLayoutRegionViewImplDelegate) {
     self.view = view
   }
 
@@ -95,7 +91,7 @@ private class LayoutMeasurementView: UIView {
     // So we lay out the window first, otherwise we get the insets for the old position in the first frame
     window.layoutIfNeeded()
 
-    let host = sequence(first: view, next: \.superview).first { $0.next is UIViewController } ?? window
+    let host = sequence(first: view, next: { $0.superview }).first { $0.next is UIViewController } ?? window
 
     let (frame, isFlippedX, isFlippedY) = resolveFrame(of: view, in: host)
 

@@ -1,8 +1,4 @@
-#if __has_include("ReactNavigation/ReactNavigation-Swift.h")
-#import "ReactNavigation/ReactNavigation-Swift.h"
-#else
-#import "ReactNavigation-Swift.h"
-#endif
+#import "ReactNavigation.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTViewComponentView.h>
@@ -11,7 +7,13 @@
 
 using namespace facebook::react;
 
+@interface ReactNavigationSFSymbolViewImpl : UIView <ReactNavigationSFSymbolViewProviding>
+@end
+
 @interface ReactNavigationSFSymbolView : RCTViewComponentView
+@end
+
+@implementation ReactNavigationSFSymbolViewImplProps
 @end
 
 @implementation ReactNavigationSFSymbolView {
