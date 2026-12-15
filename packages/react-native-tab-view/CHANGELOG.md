@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.0.0-alpha.19](https://github.com/react-navigation/react-navigation/compare/react-native-tab-view%405.0.0-alpha.18...react-native-tab-view%405.0.0-alpha.19) (2026-12-15)
+
+### Bug Fixes
+
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+
 # [5.0.0-alpha.18](https://github.com/react-navigation/react-navigation/compare/react-native-tab-view@5.0.0-alpha.17...react-native-tab-view@5.0.0-alpha.18) (2026-10-13)
 
 **Note:** Version bump only for package react-native-tab-view

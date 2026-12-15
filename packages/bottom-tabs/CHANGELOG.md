@@ -3,6 +3,34 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.58](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fbottom-tabs%408.0.0-alpha.57...%40react-navigation%2Fbottom-tabs%408.0.0-alpha.58) (2026-12-15)
+
+* feat!: expose tab bar layout for all positions ([ca036e8](https://github.com/react-navigation/react-navigation/commit/ca036e815f01f5ea9cf7db2c6955d9afa8a10b20)) - by @satya164
+
+### Bug Fixes
+
+* avoid clipping focus ring of material tab items on web ([0ddea13](https://github.com/react-navigation/react-navigation/commit/0ddea13cc938e17f5891edd969c44c9128130ad1)), closes [#12594](https://github.com/react-navigation/react-navigation/issues/12594) - by @satya164
+* don't animate tab if the name didn't change ([e596806](https://github.com/react-navigation/react-navigation/commit/e59680633071a28780b3e59c174f014a64d88653)) - by @satya164
+* don't run bottom tabs transition if the route names didn't change ([#13357](https://github.com/react-navigation/react-navigation/issues/13357)) ([995b24d](https://github.com/react-navigation/react-navigation/commit/995b24df9dec89b5988d8e80d9a68028d69ccc81)), closes [#13355](https://github.com/react-navigation/react-navigation/issues/13355) - by @akysil
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+* show transparent tab bar at top and left positions ([d1d6ad9](https://github.com/react-navigation/react-navigation/commit/d1d6ad9575a90fbd10d8bdce365d508b25e75c54)) - by @satya164
+
+### Features
+
+* add a tabBarTransparent option in bottom tabs ([7367af3](https://github.com/react-navigation/react-navigation/commit/7367af354dfda62272760a92754955593598b56d)) - by @satya164
+
+### BREAKING CHANGES
+
+* previously, only bottom tab bar height was reported.
+  but the tab bar can now be positioned on all sides.
+
+  so this reworks the APIs to provide proper values:
+
+  - `BottomTabBarHeightCallbackContext` → `TabBarLayoutCallbackContext`
+  - `BottomTabBarHeightContext` → `TabBarLayoutContext`
+  - `useBottomTabBarHeight` → `useTabBarHeight`
+  - `useBottomTabAnimation` → `useTabAnimation`
+
 # [8.0.0-alpha.57](https://github.com/react-navigation/react-navigation/compare/@react-navigation/bottom-tabs@8.0.0-alpha.56...@react-navigation/bottom-tabs@8.0.0-alpha.57) (2026-10-13)
 
 ### Bug Fixes

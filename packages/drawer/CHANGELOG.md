@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.59](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%408.0.0-alpha.58...%40react-navigation%2Fdrawer%408.0.0-alpha.59) (2026-12-15)
+
+### Bug Fixes
+
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+* show drawer toggle button on same side as drawer ([#13317](https://github.com/react-navigation/react-navigation/issues/13317)) ([22c727d](https://github.com/react-navigation/react-navigation/commit/22c727d73afd63e2d299a43982751ee008d42182)) - by @satya164
+
+### Features
+
+* rework CornerInset to LayoutRegionView and remove need for relayout ([#13312](https://github.com/react-navigation/react-navigation/issues/13312)) ([8a2721c](https://github.com/react-navigation/react-navigation/commit/8a2721cce1710a219e507e07bc2aae75380fd123)) - by @satya164
+
 # [8.0.0-alpha.58](https://github.com/react-navigation/react-navigation/compare/@react-navigation/drawer@8.0.0-alpha.57...@react-navigation/drawer@8.0.0-alpha.58) (2026-10-13)
 
 ### Bug Fixes

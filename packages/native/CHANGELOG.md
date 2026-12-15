@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.52](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%408.0.0-alpha.51...%40react-navigation%2Fnative%408.0.0-alpha.52) (2026-12-15)
+
+### Bug Fixes
+
+* correctly set default SFSymbol color ([dfffd3e](https://github.com/react-navigation/react-navigation/commit/dfffd3ecc0a3864f0b3ae137682097f3d3f095b4)) - by @satya164
+* fix copying material symbol in some scenarios on windows ([7a4f137](https://github.com/react-navigation/react-navigation/commit/7a4f1377a4e9dc4220e3f01695594c894900c2f5)), closes [#13363](https://github.com/react-navigation/react-navigation/issues/13363) - by @satya164
+* handle negative wiggle angle, invalid speed and zero repeat count in SFSymbol ([2efa8c7](https://github.com/react-navigation/react-navigation/commit/2efa8c759fb00caac7c23a042adee988b8042492)) - by @satya164
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+* keep insets in sync with edges and measurements in LayoutRegionView ([e34a70c](https://github.com/react-navigation/react-navigation/commit/e34a70c2745a1553b91f762e22d4b3fae543b921)) - by @satya164
+* return the delegate from MaterialSymbolViewManager ([8fd0008](https://github.com/react-navigation/react-navigation/commit/8fd000872f52a2ea725e6deed6cce1481cf38569)) - by @satya164
+* swap insets for flipped views in LayoutRegionView ([271476a](https://github.com/react-navigation/react-navigation/commit/271476a4b02675cf7ac6ddd1927bfba0ee688b1a)) - by @satya164
+
+### Features
+
+* add a LiquidGlassView component to native ([#13311](https://github.com/react-navigation/react-navigation/issues/13311)) ([c848996](https://github.com/react-navigation/react-navigation/commit/c848996503420d9d796f181e7fbb7045b88b994d)) - by @satya164
+* add a WindowInsetsView component on Android ([a9db5f8](https://github.com/react-navigation/react-navigation/commit/a9db5f8ffd9b7e7974fd3a4f23c823aa3dee7c38)) - by @satya164
+* add region: 'margins' to UNSTABLE_LayoutRegionView ([216b1b9](https://github.com/react-navigation/react-navigation/commit/216b1b96285bef194e838e466e2af35e15ca813c)) - by @satya164
+* add support for swiftpm ([#13365](https://github.com/react-navigation/react-navigation/issues/13365)) ([8d6c6eb](https://github.com/react-navigation/react-navigation/commit/8d6c6eb543c1b05be709ae22bb413f85510ee898)) - by @satya164
+* add UNSTABLE_ReservedRegions component on iOS 27.1 ([#13318](https://github.com/react-navigation/react-navigation/issues/13318)) ([e46573d](https://github.com/react-navigation/react-navigation/commit/e46573d2ed12cacb8bdd03bdcddb646e9d7523ff)) - by @satya164
+* rework CornerInset to LayoutRegionView and remove need for relayout ([#13312](https://github.com/react-navigation/react-navigation/issues/13312)) ([8a2721c](https://github.com/react-navigation/react-navigation/commit/8a2721cce1710a219e507e07bc2aae75380fd123)) - by @satya164
+* support animated events for onInsetsChange in LayoutRegionView ([7a3e1b8](https://github.com/react-navigation/react-navigation/commit/7a3e1b87dc05619841d1f8e4d936b73ba5bffe6a)) - by @satya164
+* use linking stringify and parse when persisting state ([#13205](https://github.com/react-navigation/react-navigation/issues/13205)) ([f94ad93](https://github.com/react-navigation/react-navigation/commit/f94ad9386f19af94b81514c765b8529673c6e554)) - by @satya164
+
 # [8.0.0-alpha.51](https://github.com/react-navigation/react-navigation/compare/@react-navigation/native@8.0.0-alpha.50...@react-navigation/native@8.0.0-alpha.51) (2026-10-13)
 
 ### Bug Fixes
