@@ -1,15 +1,15 @@
 import type {
   InitialState,
   NavigationState,
+  PartialState,
   StandardSchemaV1,
 } from '@react-navigation/core';
 
 import { checkSerializable } from './checkSerializable';
 import { getStateBreadcrumb } from './getStateBreadcrumb';
 
-// FIXME: The method syntax makes the param bivariant,
-// so stringifiers typed for specific params (e.g. `(value: Date) => string`)
-// can be assigned, and called with the unknown param values from the state
+// FIXME: types such as `(value: Date) => string` can't be assigned to `(value: unknown) => string`,
+// So we take the type from a object method to relax parameter checking.
 type Stringify = { bivarianceHack(value: unknown): string }['bivarianceHack'];
 
 type Parse = ((value: string) => unknown) | StandardSchemaV1<string, unknown>;
@@ -17,138 +17,110 @@ type Parse = ((value: string) => unknown) | StandardSchemaV1<string, unknown>;
 type ScreenConfig = {
   stringify?: Record<string, Stringify | undefined> | undefined;
   parse?: Record<string, Parse | undefined> | undefined;
-  screens?: Record<string, string | ScreenConfig | undefined> | undefined;
+  screens?: Record<string, Config> | undefined;
 };
 
-type State = Readonly<{
-  routes: readonly Readonly<{
-    key?: string | undefined;
-    name: string;
-    params?: unknown;
-    history?:
-      | readonly Readonly<{ type: string; params?: unknown }>[]
-      | undefined;
-    state?: State | undefined;
-  }>[];
-  history?: readonly unknown[] | undefined;
-}>;
+type Config = string | ScreenConfig | undefined;
 
-type Transform = (
-  value: unknown,
-  stringify: Stringify,
-  parse: Parse | undefined,
-  key: string
-) => unknown;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === 'object' && !Array.isArray(value);
+type Transform = (options: {
+  key: string;
+  param: unknown;
+  stringify: Stringify;
+  parse: Parse | undefined;
+}) => unknown;
 
 const isInitialState = (value: unknown): value is InitialState =>
-  isRecord(value) &&
+  typeof value === 'object' &&
+  value !== null &&
+  'routes' in value &&
   Array.isArray(value.routes) &&
   value.routes.every(
     (route) =>
-      isRecord(route) &&
+      typeof route === 'object' &&
+      route !== null &&
       typeof route.name === 'string' &&
-      (route.state == null || isInitialState(route.state))
+      (route.state === undefined || isInitialState(route.state))
   );
 
-const mapParams = (
-  params: unknown,
-  config: ScreenConfig,
+const mapParams = <T extends { params?: unknown }>(
+  item: T,
+  config: Config,
   transform: Transform
-): unknown => {
-  if (!isRecord(params)) {
-    return params;
+): T => {
+  if (
+    typeof config !== 'object' ||
+    typeof item.params !== 'object' ||
+    item.params === null ||
+    Array.isArray(item.params)
+  ) {
+    return item;
   }
 
-  const result = { ...params };
+  let params: Record<string, unknown> = { ...item.params };
 
   for (const [key, stringify] of Object.entries(config.stringify ?? {})) {
-    if (stringify != null && result[key] !== undefined) {
-      result[key] = transform(result[key], stringify, config.parse?.[key], key);
+    if (stringify != null && params[key] !== undefined) {
+      params[key] = transform({
+        key,
+        param: params[key],
+        stringify,
+        parse: config.parse?.[key],
+      });
     }
   }
 
-  const screenConfig =
-    typeof result.screen === 'string'
-      ? config.screens?.[result.screen]
-      : undefined;
-
-  // A param with a custom `stringify` is serialized as a whole,
-  // so the nested screen configs don't apply to its value
-  if (
-    typeof screenConfig === 'object' &&
-    result.params != null &&
-    config.stringify?.params == null
-  ) {
-    result.params = mapParams(result.params, screenConfig, transform);
+  if (typeof params.screen === 'string' && config.stringify?.params == null) {
+    params = mapParams(params, config.screens?.[params.screen], transform);
   }
 
-  if (isInitialState(result.state) && config.stringify?.state == null) {
-    result.state = mapState(result.state, config, transform);
+  if (config.stringify?.state == null && isInitialState(params.state)) {
+    params.state = mapState(params.state, config, transform);
   }
 
-  return result;
+  return { ...item, params };
 };
 
-/**
- * Copy the state, and call `transform` for each param with a custom `stringify`
- * in the linking config of its screen, to get the value to use in the copy.
- */
-function mapState<T extends State>(
+function mapState<T extends NavigationState | PartialState<NavigationState>>(
   state: T,
-  { screens }: ScreenConfig = {},
+  config: Config,
   transform: Transform
 ): T {
-  if (screens == null) {
+  if (typeof config !== 'object' || config.screens == null) {
     return state;
   }
 
-  const configs = new Map<unknown, ScreenConfig>();
+  const { screens } = config;
 
   const routes = state.routes.map((route) => {
     const config = screens[route.name];
 
-    if (typeof config !== 'object') {
-      return route;
-    }
-
-    if (typeof route.key === 'string') {
-      configs.set(route.key, config);
-    }
-
-    const result = { ...route };
-
-    if (route.params != null) {
-      result.params = mapParams(route.params, config, transform);
-    }
-
-    if (route.history != null) {
-      result.history = route.history.map((entry) =>
-        entry.type === 'params' && entry.params != null
-          ? { ...entry, params: mapParams(entry.params, config, transform) }
-          : entry
-      );
-    }
-
-    if (route.state != null) {
-      result.state = mapState(route.state, config, transform);
-    }
-
-    return result;
+    return {
+      ...mapParams(route, config, transform),
+      ...(route.history && {
+        history: route.history.map((entry) =>
+          entry.type === 'params' ? mapParams(entry, config, transform) : entry
+        ),
+      }),
+      ...(route.state && { state: mapState(route.state, config, transform) }),
+    };
   });
 
   const history = state.history?.map((entry) => {
-    if (!isRecord(entry) || entry.type !== 'route' || entry.params == null) {
+    if (
+      typeof entry !== 'object' ||
+      entry === null ||
+      !('type' in entry) ||
+      entry.type !== 'route' ||
+      !('key' in entry) ||
+      typeof entry.key !== 'string' ||
+      !('params' in entry)
+    ) {
       return entry;
     }
 
-    const config = configs.get(entry.key);
+    const route = state.routes.find((route) => route.key === entry.key);
 
-    return config != null
-      ? { ...entry, params: mapParams(entry.params, config, transform) }
-      : entry;
+    return route ? mapParams(entry, screens[route.name], transform) : entry;
   });
 
   return {
@@ -158,23 +130,9 @@ function mapState<T extends State>(
   };
 }
 
-const parseParam = (parser: Parse, value: string): unknown => {
-  if (!('~standard' in parser)) {
-    return parser(value);
-  }
-
-  const result = parser['~standard'].validate(value);
-
-  if (!('value' in result) || result.issues != null) {
-    throw new Error('The persisted param did not pass the linking parser.');
-  }
-
-  return result.value;
-};
-
 export const serializer = {
-  stringify(state: Readonly<NavigationState>, config?: ScreenConfig): string {
-    const value = mapState(state, config, (param, stringify, _, key) => {
+  stringify(state: NavigationState, config: ScreenConfig | undefined): string {
+    const value = mapState(state, config, ({ key, param, stringify }) => {
       const result: unknown = stringify(param);
 
       if (typeof result !== 'string') {
@@ -199,25 +157,35 @@ export const serializer = {
     return JSON.stringify(value);
   },
 
-  parse(value: string, config?: ScreenConfig): InitialState {
+  parse(value: string, config: ScreenConfig | undefined): InitialState {
     const state: unknown = JSON.parse(value);
 
     if (!isInitialState(state)) {
       throw new Error('The persisted navigation state is invalid.');
     }
 
-    // Params persisted before their custom `stringify` was added
-    // keep their JSON value which the parser may not expect
-    return mapState(state, config, (param, _, parser) =>
-      parser != null && typeof param === 'string'
-        ? parseParam(parser, param)
-        : param
-    );
+    return mapState(state, config, ({ key, param, parse }) => {
+      if (parse == null || typeof param !== 'string') {
+        return param;
+      }
+
+      if (!('~standard' in parse)) {
+        return parse(param);
+      }
+
+      const result = parse['~standard'].validate(param);
+
+      if (!('value' in result) || result.issues != null) {
+        throw new Error(
+          `The persisted param '${key}' did not pass the linking parser.`
+        );
+      }
+
+      return result.value;
+    });
   },
 
-  check(state: Readonly<NavigationState>, config?: ScreenConfig) {
-    // Param values with a custom `stringify` in the linking config
-    // are excluded from the check as serialization is user-defined
+  check(state: NavigationState, config: ScreenConfig | undefined) {
     return checkSerializable(mapState(state, config, () => null));
   },
 };

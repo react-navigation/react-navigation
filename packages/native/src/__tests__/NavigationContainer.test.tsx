@@ -1,4 +1,4 @@
-import { expect, jest, test } from '@jest/globals';
+import { afterEach, expect, jest, test } from '@jest/globals';
 import {
   createNavigationContainerRef,
   createNavigatorFactory,
@@ -11,6 +11,10 @@ import { act, render, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { NavigationContainer } from '../NavigationContainer';
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 test('renders fallback before state is restored asynchronously', async () => {
   const createStackNavigator = createNavigatorFactory((props: any) => {
@@ -241,11 +245,7 @@ test('persists and restores params with a custom stringify and parse in the link
     expect(persist).toHaveBeenCalled();
   });
 
-  expect(warn).not.toHaveBeenCalledWith(
-    expect.stringContaining('Non-serializable values')
-  );
-
-  warn.mockRestore();
+  expect(warn).not.toHaveBeenCalled();
 
   const persisted = persist.mock.lastCall?.[0];
 
@@ -289,7 +289,8 @@ test("doesn't persist state with non-serializable values", async () => {
   const navigation = createNavigationContainerRef<ParamListBase>();
 
   const error = jest.spyOn(console, 'error').mockImplementation(() => {});
-  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
 
   await render(
     <NavigationContainer
@@ -306,16 +307,16 @@ test("doesn't persist state with non-serializable values", async () => {
   await act(() => navigation.navigate('Profile', { onDone: () => null }));
 
   expect(screen.getByText('Profile')).toBeOnTheScreen();
+
   expect(persist).not.toHaveBeenCalled();
+
   expect(error).toHaveBeenCalledWith(
     'Failed to stringify the navigation state. The state will not be persisted.',
     expect.objectContaining({
-      message: expect.stringContaining('Profile > params.onDone (Function)'),
+      message:
+        'The navigation state contains a value that cannot be serialized at Profile > params.onDone (Function).',
     })
   );
-
-  error.mockRestore();
-  warn.mockRestore();
 });
 
 test('discards persisted state with an invalid shape', async () => {
@@ -351,14 +352,13 @@ test('discards persisted state with an invalid shape', async () => {
   );
 
   expect(screen.getByText('Home')).toBeOnTheScreen();
+
   expect(error).toHaveBeenCalledWith(
     'Failed to parse the restored navigation state. The state will be initialized based on the navigation tree.',
     expect.objectContaining({
       message: 'The persisted navigation state is invalid.',
     })
   );
-
-  error.mockRestore();
 });
 
 test('warns for non-serializable values in navigation state', async () => {
@@ -392,12 +392,9 @@ test('warns for non-serializable values in navigation state', async () => {
 
   await act(() => navigation.navigate('Profile', { callback: () => null }));
 
-  expect(spy.mock.calls[0]?.[0]).toMatch(
-    'Non-serializable values were found in the navigation state.'
+  expect(spy).toHaveBeenCalledWith(
+    "Non-serializable values were found in the navigation state. Check:\n\nProfile > params.callback (Function)\n\nThis can break usage such as persisting and restoring state. This might happen if you passed non-serializable values such as function, class instances etc. in params. If you need to use components with callbacks in your options, you can use 'navigation.setOptions' instead. See https://reactnavigation.org/docs/troubleshooting#i-get-the-warning-non-serializable-values-were-found-in-the-navigation-state for more details."
   );
-  expect(spy.mock.calls[0]?.[0]).toMatch('Profile > params.callback');
-
-  spy.mockRestore();
 });
 
 test('renders navigation tree immediately when state is restored synchronously', async () => {
@@ -501,7 +498,9 @@ test('renders normally when state restoration throws', async () => {
 
   expect(spy).toHaveBeenCalledWith(
     'Failed to restore navigation state. The state will be initialized based on the navigation tree.',
-    expect.any(Error)
+    expect.objectContaining({
+      message: 'Failed',
+    })
   );
 });
 
@@ -554,6 +553,8 @@ test('renders normally when state restoration rejects', async () => {
 
   expect(spy).toHaveBeenCalledWith(
     'Failed to restore navigation state. The state will be initialized based on the navigation tree.',
-    expect.any(Error)
+    expect.objectContaining({
+      message: 'Failed',
+    })
   );
 });
