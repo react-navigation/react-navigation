@@ -27,9 +27,14 @@ import type {
   BottomTabNavigationHelpers,
   BottomTabNavigationOptions,
   BottomTabNavigationProp,
+  Layout,
 } from '../types';
+// eslint-disable-next-line import-x/no-deprecated
 import { BottomTabBarHeightCallbackContext } from '../utils/BottomTabBarHeightCallbackContext';
+// eslint-disable-next-line import-x/no-deprecated
 import { BottomTabBarHeightContext } from '../utils/BottomTabBarHeightContext';
+import { TabBarLayoutCallbackContext } from '../utils/TabBarLayoutCallbackContext';
+import { TabBarLayoutContext } from '../utils/TabBarLayoutContext';
 import { useAnimatedHashMap } from '../utils/useAnimatedHashMap';
 import { BottomTabBar, getTabBarHeight } from './BottomTabBar';
 import { MaybeScreen, MaybeScreenContainer } from './ScreenFallback';
@@ -216,7 +221,14 @@ export function BottomTabView(props: Props) {
     };
   }, [focusedRouteKey, navigation, routeNamesStr, tabAnims]);
 
+  const { tabBarPosition = 'bottom', tabBarStyle } =
+    descriptors[focusedRouteKey].options;
+
+  const sidebar = tabBarPosition === 'left' || tabBarPosition === 'right';
+
   const dimensions = SafeAreaProviderCompat.initialMetrics.frame;
+
+  const [tabBarWidth, setTabBarWidth] = React.useState(0);
   const [tabBarHeight, setTabBarHeight] = React.useState(() =>
     getTabBarHeight({
       state,
@@ -226,8 +238,27 @@ export function BottomTabView(props: Props) {
         ...SafeAreaProviderCompat.initialMetrics.insets,
         ...props.safeAreaInsets,
       },
-      style: descriptors[state.routes[state.index].key].options.tabBarStyle,
+      style: tabBarStyle,
     })
+  );
+
+  const onTabBarLayout = React.useCallback(
+    ({ width, height }: Layout) => {
+      if (sidebar) {
+        setTabBarWidth(width);
+      } else {
+        setTabBarHeight(height);
+      }
+    },
+    [sidebar]
+  );
+
+  const tabBarLayoutWidth = sidebar ? tabBarWidth : 0;
+  const tabBarLayoutHeight = sidebar ? 0 : tabBarHeight;
+
+  const tabBarLayout = React.useMemo(
+    () => ({ width: tabBarLayoutWidth, height: tabBarLayoutHeight }),
+    [tabBarLayoutWidth, tabBarLayoutHeight]
   );
 
   const renderTabBar = () => {
@@ -257,24 +288,21 @@ export function BottomTabView(props: Props) {
     hasAnimation(descriptors[route.key].options)
   );
 
-  const { tabBarPosition = 'bottom' } = descriptors[focusedRouteKey].options;
-
   const tabBarElement = (
     <BottomTabBarHeightCallbackContext.Provider
       key="tabbar"
       value={setTabBarHeight}
     >
-      {renderTabBar()}
+      <TabBarLayoutCallbackContext.Provider value={onTabBarLayout}>
+        {renderTabBar()}
+      </TabBarLayoutCallbackContext.Provider>
     </BottomTabBarHeightCallbackContext.Provider>
   );
 
   return (
     <SafeAreaProviderCompat
       style={{
-        flexDirection:
-          tabBarPosition === 'left' || tabBarPosition === 'right'
-            ? 'row'
-            : 'column',
+        flexDirection: sidebar ? 'row' : 'column',
       }}
     >
       {tabBarPosition === 'top' || tabBarPosition === 'left'
@@ -317,6 +345,7 @@ export function BottomTabView(props: Props) {
               isAnimatingRoute={isAnimatingRoute}
               tabAnimation={tabAnims[route.name]}
               tabBarHeight={tabBarPosition === 'bottom' ? tabBarHeight : 0}
+              tabBarLayout={tabBarLayout}
               detachInactiveScreens={detachInactiveScreens}
             />
           );
@@ -337,6 +366,7 @@ type TabSceneProps = {
   isAnimatingRoute: boolean;
   tabAnimation: Animated.Value;
   tabBarHeight: number;
+  tabBarLayout: Layout;
   detachInactiveScreens: boolean;
 };
 
@@ -348,6 +378,7 @@ const TabScene = React.memo(function TabScene({
   isAnimatingRoute,
   tabAnimation,
   tabBarHeight,
+  tabBarLayout,
   detachInactiveScreens,
 }: TabSceneProps) {
   const {
@@ -393,24 +424,26 @@ const TabScene = React.memo(function TabScene({
       pointerEvents={isFocused ? 'box-none' : 'none'}
     >
       <BottomTabBarHeightContext.Provider value={tabBarHeight}>
-        <Screen
-          focused={isFocused}
-          route={descriptor.route}
-          navigation={descriptor.navigation}
-          headerShown={headerShown}
-          headerStatusBarHeight={headerStatusBarHeight}
-          headerTransparent={headerTransparent}
-          header={header({
-            layout: SafeAreaProviderCompat.initialMetrics.frame,
-            route: descriptor.route,
-            navigation:
-              descriptor.navigation as BottomTabNavigationProp<ParamListBase>,
-            options: descriptor.options,
-          })}
-          style={[customSceneStyle, animationEnabled && sceneStyle]}
-        >
-          {descriptor.render()}
-        </Screen>
+        <TabBarLayoutContext.Provider value={tabBarLayout}>
+          <Screen
+            focused={isFocused}
+            route={descriptor.route}
+            navigation={descriptor.navigation}
+            headerShown={headerShown}
+            headerStatusBarHeight={headerStatusBarHeight}
+            headerTransparent={headerTransparent}
+            header={header({
+              layout: SafeAreaProviderCompat.initialMetrics.frame,
+              route: descriptor.route,
+              navigation:
+                descriptor.navigation as BottomTabNavigationProp<ParamListBase>,
+              options: descriptor.options,
+            })}
+            style={[customSceneStyle, animationEnabled && sceneStyle]}
+          >
+            {descriptor.render()}
+          </Screen>
+        </TabBarLayoutContext.Provider>
       </BottomTabBarHeightContext.Provider>
     </MaybeScreen>
   );

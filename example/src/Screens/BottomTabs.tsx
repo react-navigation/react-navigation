@@ -3,7 +3,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import {
   type BottomTabScreenProps,
   createBottomTabNavigator,
-  useBottomTabBarHeight,
+  useTabBarHeight,
 } from '@react-navigation/bottom-tabs';
 import {
   Button,
@@ -64,7 +64,7 @@ const AlbumsScreen = () => {
   const navigation =
     useNavigation<BottomTabScreenProps<BottomTabParams>['navigation']>();
   const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
+  const tabBarHeight = useTabBarHeight();
   const isFocused = useIsFocused();
 
   return (

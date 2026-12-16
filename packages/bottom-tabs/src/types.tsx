@@ -299,7 +299,7 @@ export type BottomTabNavigationOptions = HeaderOptions & {
    * You could render an image, a gradient, blur view etc.
    *
    * When using `BlurView`, make sure to set `tabBarTransparent` to `true` as well.
-   * You'd also need to use `useBottomTabBarHeight()` to add a bottom padding to your content.
+   * Use `useTabBarHeight()` for top or bottom padding, and `TabBarLayoutContext` for the width of a side tab bar.
    */
   tabBarBackground?: () => React.ReactNode;
 

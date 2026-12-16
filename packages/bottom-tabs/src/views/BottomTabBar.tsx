@@ -32,7 +32,7 @@ import type {
   LabelVisibilityMode,
   Variant,
 } from '../types';
-import { BottomTabBarHeightCallbackContext } from '../utils/BottomTabBarHeightCallbackContext';
+import { TabBarLayoutCallbackContext } from '../utils/TabBarLayoutCallbackContext';
 import { useIsKeyboardShown } from '../utils/useIsKeyboardShown';
 import { BottomTabItem } from './BottomTabItem';
 
@@ -210,7 +210,7 @@ export function BottomTabBar({
 
   const isKeyboardShown = useIsKeyboardShown();
 
-  const onHeightChange = React.useContext(BottomTabBarHeightCallbackContext);
+  const onLayoutChange = React.useContext(TabBarLayoutCallbackContext);
 
   const shouldShowTabBar = !(tabBarHideOnKeyboard && isKeyboardShown);
 
@@ -271,10 +271,16 @@ export function BottomTabBar({
     height: 0,
   });
 
-  const handleLayout = (e: LayoutChangeEvent) => {
-    const { height } = e.nativeEvent.layout;
+  const sidebar = tabBarPosition === 'left' || tabBarPosition === 'right';
 
-    onHeightChange?.(height);
+  const handleLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+
+    onLayoutChange?.({ width, height });
+
+    if (sidebar) {
+      return;
+    }
 
     setLayout((layout) => {
       if (height === layout.height) {
@@ -284,6 +290,26 @@ export function BottomTabBar({
       }
     });
   };
+
+  const tabBarRef = React.useRef<React.ComponentRef<typeof View>>(null);
+
+  React.useLayoutEffect(() => {
+    if (onLayoutChange === undefined) {
+      return;
+    }
+
+    let active = true;
+
+    tabBarRef.current?.measure((_x, _y, width, height) => {
+      if (active) {
+        onLayoutChange({ width, height });
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [onLayoutChange, tabBarPosition]);
 
   const { routes } = state;
 
@@ -309,7 +335,6 @@ export function BottomTabBar({
     isCompact({ state, descriptors, dimensions })
   );
 
-  const sidebar = tabBarPosition === 'left' || tabBarPosition === 'right';
   const spacing =
     tabBarVariant === 'material' ? SPACING_MATERIAL : SPACING_UIKIT;
 
@@ -321,6 +346,7 @@ export function BottomTabBar({
 
   return (
     <Animated.View
+      ref={tabBarRef}
       style={[
         tabBarPosition === 'left'
           ? styles.start
@@ -393,7 +419,7 @@ export function BottomTabBar({
         tabBarStyle,
       ]}
       pointerEvents={isTabBarHidden ? 'none' : 'auto'}
-      onLayout={sidebar ? undefined : handleLayout}
+      onLayout={handleLayout}
     >
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {tabBarBackgroundElement}

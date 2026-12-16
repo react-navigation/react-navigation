@@ -1,7 +1,12 @@
+/* eslint-disable import-x/no-deprecated */
+
 import * as React from 'react';
 
 import { BottomTabBarHeightContext } from './BottomTabBarHeightContext';
 
+/**
+ * @deprecated Use `useTabBarHeight` instead.
+ */
 export function useBottomTabBarHeight() {
   const height = React.useContext(BottomTabBarHeightContext);
 

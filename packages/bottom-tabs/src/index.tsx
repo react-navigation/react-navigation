@@ -27,7 +27,10 @@ export { BottomTabView } from './views/BottomTabView';
  */
 export { BottomTabBarHeightCallbackContext } from './utils/BottomTabBarHeightCallbackContext';
 export { BottomTabBarHeightContext } from './utils/BottomTabBarHeightContext';
+export { TabBarLayoutCallbackContext } from './utils/TabBarLayoutCallbackContext';
+export { TabBarLayoutContext } from './utils/TabBarLayoutContext';
 export { useBottomTabBarHeight } from './utils/useBottomTabBarHeight';
+export { useTabBarHeight } from './utils/useTabBarHeight';
 
 /**
  * Types
