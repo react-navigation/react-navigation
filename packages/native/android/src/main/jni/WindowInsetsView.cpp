@@ -12,8 +12,10 @@ void ReactNavigationWindowInsetsViewShadowNode::adjustLayoutWithState() {
 
   const auto &state = getStateData();
 
-  applyInsetsPadding(yogaNode_, getConcreteProps(), state, state.swapLeftAndRight);
+  reactnavigation::applyInsetsPadding(yogaNode_, getConcreteProps(), state, state.swapLeftAndRight);
 }
+
+namespace {
 
 class WindowInsetsView : public jni::JavaClass<WindowInsetsView> {
  public:
@@ -48,7 +50,7 @@ class WindowInsetsView : public jni::JavaClass<WindowInsetsView> {
       state = std::static_pointer_cast<const ReactNavigationWindowInsetsViewShadowNode::ConcreteState>(wrapper->cthis()->getState());
     }
 
-    WindowInsetsState data;
+    ReactNavigationWindowInsetsState data;
 
     data.top = top;
     data.bottom = bottom;
@@ -64,6 +66,8 @@ class WindowInsetsView : public jni::JavaClass<WindowInsetsView> {
     javaClassStatic()->registerNatives({makeNativeMethod("updateState", WindowInsetsView::updateState)});
   }
 };
+
+} // namespace
 
 }
 

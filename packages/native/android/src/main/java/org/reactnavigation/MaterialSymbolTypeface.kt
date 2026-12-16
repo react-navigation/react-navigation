@@ -22,7 +22,7 @@ object MaterialSymbolTypeface {
   fun isAutoMirrored(context: Context, name: String): Boolean {
     autoMirroredSymbols?.let { return it.contains(name) }
 
-    val result = context.assets.open("fonts/MaterialSymbols.mirrored").bufferedReader()
+    val result = context.assets.open("react-navigation/MaterialSymbols.mirrored").bufferedReader()
       .useLines { lines -> lines.toSet() }
 
     autoMirroredSymbols = result
@@ -49,7 +49,7 @@ object MaterialSymbolTypeface {
   fun getSymbol(context: Context, name: String): String? {
     symbols?.let { return it[name] }
 
-    val result = context.assets.open("fonts/MaterialSymbols.codepoints").bufferedReader()
+    val result = context.assets.open("react-navigation/MaterialSymbols.codepoints").bufferedReader()
       .useLines { lines ->
         lines.associate { line ->
           val (key, codepoint) = line.split(" ")

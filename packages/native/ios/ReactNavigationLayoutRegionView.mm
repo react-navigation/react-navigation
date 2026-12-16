@@ -45,7 +45,7 @@ class LayoutRegionShadowNode final : public ConcreteViewShadowNode<
 
     RCTI18nUtil *i18nUtil = [RCTI18nUtil sharedInstance];
 
-    applyInsetsPadding(yogaNode_, getConcreteProps(), getStateData(), [i18nUtil isRTL] && [i18nUtil doLeftAndRightSwapInRTL]);
+    reactnavigation::applyInsetsPadding(yogaNode_, getConcreteProps(), getStateData(), [i18nUtil isRTL] && [i18nUtil doLeftAndRightSwapInRTL]);
   }
 };
 

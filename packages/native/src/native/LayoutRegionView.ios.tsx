@@ -1,4 +1,4 @@
-import ReactNavigationLayoutRegionViewNativeComponent from './ReactNavigationLayoutRegionViewNativeComponent';
+import LayoutRegionViewNativeComponent from './LayoutRegionViewNativeComponent';
 import type { LayoutRegionViewProps } from './types';
 
 export function LayoutRegionView({
@@ -7,7 +7,7 @@ export function LayoutRegionView({
   ...rest
 }: LayoutRegionViewProps) {
   return (
-    <ReactNavigationLayoutRegionViewNativeComponent
+    <LayoutRegionViewNativeComponent
       {...rest}
       hasInsetsChangeListener={rest.onInsetsChange != null}
       style={[{ pointerEvents: 'box-none' }, style]}

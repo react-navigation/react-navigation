@@ -11,7 +11,7 @@ namespace facebook::react {
 
 extern const char ReactNavigationWindowInsetsViewComponentName[];
 
-struct WindowInsetsState {
+struct ReactNavigationWindowInsetsState {
   Float top{0};
   Float bottom{0};
   Float start{0};
@@ -19,8 +19,8 @@ struct WindowInsetsState {
   bool isRTL{false};
   bool swapLeftAndRight{false};
 
-  WindowInsetsState() = default;
-  WindowInsetsState(const WindowInsetsState &, folly::dynamic) {}
+  ReactNavigationWindowInsetsState() = default;
+  ReactNavigationWindowInsetsState(const ReactNavigationWindowInsetsState &, folly::dynamic) {}
 
   folly::dynamic getDynamic() const {
     return {};
@@ -31,7 +31,7 @@ class ReactNavigationWindowInsetsViewShadowNode final : public ConcreteViewShado
                                                           ReactNavigationWindowInsetsViewComponentName,
                                                           ReactNavigationWindowInsetsViewProps,
                                                           ReactNavigationWindowInsetsViewEventEmitter,
-                                                          WindowInsetsState> {
+                                                          ReactNavigationWindowInsetsState> {
  public:
   using ConcreteViewShadowNode::ConcreteViewShadowNode;
 

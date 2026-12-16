@@ -1,5 +1,5 @@
-import ReactNavigationWindowInsetsViewNativeComponent from './ReactNavigationWindowInsetsViewNativeComponent';
 import type { WindowInsetsViewProps } from './types';
+import WindowInsetsViewNativeComponent from './WindowInsetsViewNativeComponent';
 
 export function WindowInsetsView({
   types,
@@ -11,7 +11,7 @@ export function WindowInsetsView({
   ref,
 }: WindowInsetsViewProps) {
   return (
-    <ReactNavigationWindowInsetsViewNativeComponent
+    <WindowInsetsViewNativeComponent
       types={types}
       ignoreVisibility={ignoreVisibility}
       edges={edges}
@@ -22,6 +22,6 @@ export function WindowInsetsView({
       ref={ref}
     >
       {children}
-    </ReactNavigationWindowInsetsViewNativeComponent>
+    </WindowInsetsViewNativeComponent>
   );
 }

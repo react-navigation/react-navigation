@@ -6,7 +6,7 @@
 #include <react/renderer/graphics/Float.h>
 #include <yoga/node/Node.h>
 
-namespace facebook::react {
+namespace facebook::react::reactnavigation {
 
 template <typename Props, typename State>
 void applyInsetsPadding(yoga::Node &node, const Props &props, const State &state, bool swapLeftAndRight) {
