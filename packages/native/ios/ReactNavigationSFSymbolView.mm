@@ -13,11 +13,47 @@ using namespace facebook::react;
 @interface ReactNavigationSFSymbolView : RCTViewComponentView
 @end
 
+@implementation ReactNavigationSFSymbolViewImplEffect
+
+- (BOOL)isEqual:(id)object
+{
+    if (![object isKindOfClass:[ReactNavigationSFSymbolViewImplEffect class]]) {
+        return NO;
+    }
+
+    ReactNavigationSFSymbolViewImplEffect *other = object;
+
+    return [self.type isEqualToString:other.type] &&
+        self.speed == other.speed &&
+        [self.repeat isEqualToString:other.repeat] &&
+        self.repeatCount == other.repeatCount &&
+        self.repeatDelay == other.repeatDelay &&
+        [self.scope isEqualToString:other.scope] &&
+        [self.direction isEqualToString:other.direction] &&
+        [self.variant isEqualToString:other.variant] &&
+        self.angle == other.angle &&
+        self.angleSet == other.angleSet &&
+        self.reversing == other.reversing &&
+        self.cumulative == other.cumulative &&
+        [self.inactiveLayers isEqualToString:other.inactiveLayers] &&
+        [self.drawDirection isEqualToString:other.drawDirection];
+}
+
+- (NSUInteger)hash
+{
+    return self.type.hash;
+}
+
+@end
+
+@implementation ReactNavigationSFSymbolViewImplContentTransition
+@end
+
 @implementation ReactNavigationSFSymbolViewImplProps
 @end
 
 @implementation ReactNavigationSFSymbolView {
-    ReactNavigationSFSymbolViewImpl * _view;
+    ReactNavigationSFSymbolViewImpl *_view;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -27,16 +63,16 @@ using namespace facebook::react;
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
-  if (self = [super initWithFrame:frame]) {
-    static const auto defaultProps = std::make_shared<const ReactNavigationSFSymbolViewProps>();
-    _props = defaultProps;
+    if (self = [super initWithFrame:frame]) {
+        static const auto defaultProps = std::make_shared<const ReactNavigationSFSymbolViewProps>();
+        _props = defaultProps;
 
-    _view = [[ReactNavigationSFSymbolViewImpl alloc] init];
+        _view = [[ReactNavigationSFSymbolViewImpl alloc] init];
 
-    self.contentView = _view;
-  }
+        self.contentView = _view;
+    }
 
-  return self;
+    return self;
 }
 
 - (void)setSemanticContentAttribute:(UISemanticContentAttribute)semanticContentAttribute
@@ -54,45 +90,43 @@ static ReactNavigationSFSymbolViewImplProps *convertProps(const Props::Shared &p
     swiftProps.name = RCTNSStringFromString(viewProps.name);
     swiftProps.size = viewProps.size;
 
-    if (viewProps.color) {
-        swiftProps.color = RCTUIColorFromSharedColor(viewProps.color);
-    }
-
-    swiftProps.weight = viewProps.weight;
-    swiftProps.scale = RCTNSStringFromString(viewProps.scale);
+    swiftProps.weight = static_cast<NSInteger>(viewProps.weight);
+    swiftProps.scale = RCTNSStringFromString(toString(viewProps.scale));
     swiftProps.variableValue = viewProps.variableValue;
-    swiftProps.variableValueMode = RCTNSStringFromString(viewProps.variableValueMode);
-    swiftProps.colorRenderingMode = RCTNSStringFromString(viewProps.colorRenderingMode);
-    swiftProps.renderingMode = RCTNSStringFromString(viewProps.renderingMode);
-    swiftProps.effect = RCTNSStringFromString(viewProps.effect);
-    swiftProps.effectRepeat = RCTNSStringFromString(viewProps.effectRepeat);
-    swiftProps.effectRepeatCount = viewProps.effectRepeatCount;
-    swiftProps.effectRepeatDelay = viewProps.effectRepeatDelay;
-    swiftProps.effectSpeed = viewProps.effectSpeed;
-    swiftProps.effectScope = RCTNSStringFromString(viewProps.effectScope);
-    swiftProps.effectDirection = RCTNSStringFromString(viewProps.effectDirection);
-    swiftProps.effectVariant = RCTNSStringFromString(viewProps.effectVariant);
-    swiftProps.effectAngle = viewProps.effectAngle;
-    swiftProps.effectAngleSet = viewProps.effectAngleSet;
-    swiftProps.effectReversing = viewProps.effectReversing;
-    swiftProps.effectCumulative = viewProps.effectCumulative;
-    swiftProps.effectInactiveLayers = RCTNSStringFromString(viewProps.effectInactiveLayers);
-    swiftProps.effectDrawDirection = RCTNSStringFromString(viewProps.effectDrawDirection);
-    swiftProps.contentTransition = RCTNSStringFromString(viewProps.contentTransition);
-    swiftProps.contentTransitionSpeed = viewProps.contentTransitionSpeed;
-    swiftProps.contentTransitionVariant = RCTNSStringFromString(viewProps.contentTransitionVariant);
-    swiftProps.contentTransitionScope = RCTNSStringFromString(viewProps.contentTransitionScope);
-    swiftProps.contentTransitionMagic = viewProps.contentTransitionMagic;
+    swiftProps.variableValueMode = RCTNSStringFromString(toString(viewProps.variableValueMode));
+    swiftProps.colorRenderingMode = RCTNSStringFromString(toString(viewProps.colorRenderingMode));
+    swiftProps.renderingMode = RCTNSStringFromString(toString(viewProps.renderingMode));
 
-    if (viewProps.colorPrimary) {
-        swiftProps.colorPrimary = RCTUIColorFromSharedColor(viewProps.colorPrimary);
-    }
-    if (viewProps.colorSecondary) {
-        swiftProps.colorSecondary = RCTUIColorFromSharedColor(viewProps.colorSecondary);
-    }
-    if (viewProps.colorTertiary) {
-        swiftProps.colorTertiary = RCTUIColorFromSharedColor(viewProps.colorTertiary);
-    }
+    swiftProps.colorPrimary = RCTUIColorFromSharedColor(viewProps.colorPrimary);
+    swiftProps.colorSecondary = RCTUIColorFromSharedColor(viewProps.colorSecondary);
+    swiftProps.colorTertiary = RCTUIColorFromSharedColor(viewProps.colorTertiary);
+
+    const auto &effect = viewProps.effect;
+
+    swiftProps.effect = [[ReactNavigationSFSymbolViewImplEffect alloc] init];
+    swiftProps.effect.type = RCTNSStringFromString(toString(effect.type));
+    swiftProps.effect.speed = effect.speed;
+    swiftProps.effect.repeat = RCTNSStringFromString(toString(effect.repeat));
+    swiftProps.effect.repeatCount = effect.repeatCount;
+    swiftProps.effect.repeatDelay = effect.repeatDelay;
+    swiftProps.effect.scope = RCTNSStringFromString(toString(effect.scope));
+    swiftProps.effect.direction = RCTNSStringFromString(toString(effect.direction));
+    swiftProps.effect.variant = RCTNSStringFromString(toString(effect.variant));
+    swiftProps.effect.angle = effect.angle;
+    swiftProps.effect.angleSet = effect.angleSet;
+    swiftProps.effect.reversing = effect.reversing;
+    swiftProps.effect.cumulative = effect.cumulative;
+    swiftProps.effect.inactiveLayers = RCTNSStringFromString(toString(effect.inactiveLayers));
+    swiftProps.effect.drawDirection = RCTNSStringFromString(toString(effect.drawDirection));
+
+    const auto &contentTransition = viewProps.contentTransition;
+
+    swiftProps.contentTransition = [[ReactNavigationSFSymbolViewImplContentTransition alloc] init];
+    swiftProps.contentTransition.type = RCTNSStringFromString(contentTransition.type);
+    swiftProps.contentTransition.speed = contentTransition.speed;
+    swiftProps.contentTransition.variant = RCTNSStringFromString(contentTransition.variant);
+    swiftProps.contentTransition.scope = RCTNSStringFromString(contentTransition.scope);
+    swiftProps.contentTransition.magic = contentTransition.magic;
 
     return swiftProps;
 }

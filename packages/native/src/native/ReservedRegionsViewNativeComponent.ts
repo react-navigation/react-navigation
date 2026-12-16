@@ -29,6 +29,7 @@ type RegionsChangeEvent = Readonly<{
 }>;
 
 export interface NativeProps extends ViewProps {
+  hasRegionsChangeListener?: CodegenTypes.WithDefault<boolean, false>;
   onRegionsChange?:
     | CodegenTypes.DirectEventHandler<RegionsChangeEvent>
     | undefined;

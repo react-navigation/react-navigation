@@ -142,7 +142,7 @@ type SFSymbolRenderingMode =
   | 'palette'
   | 'multicolor';
 
-export type SFSymbolEffectName =
+type SFSymbolEffectName =
   | 'bounce'
   | 'pulse'
   | 'appear'
@@ -155,9 +155,9 @@ export type SFSymbolEffectName =
   | 'drawOn'
   | 'drawOff';
 
-export type SFSymbolContentTransitionEffect = 'automatic' | 'replace';
+type SFSymbolContentTransitionEffect = 'automatic' | 'replace';
 
-export type SFSymbolEffectRepeat =
+type SFSymbolEffectRepeat =
   | 'continuous'
   | 'nonRepeating'
   | {
@@ -171,9 +171,9 @@ export type SFSymbolEffectRepeat =
       delay?: number | undefined;
     };
 
-export type SFSymbolEffectScope = 'byLayer' | 'wholeSymbol' | 'individually';
+type SFSymbolEffectScope = 'byLayer' | 'wholeSymbol' | 'individually';
 
-export type SFSymbolEffectDirection =
+type SFSymbolEffectDirection =
   | 'up'
   | 'down'
   | 'left'
@@ -183,11 +183,11 @@ export type SFSymbolEffectDirection =
   | 'clockwise'
   | 'counterClockwise';
 
-export type SFSymbolBreatheVariant = 'plain' | 'pulse';
+type SFSymbolBreatheVariant = 'plain' | 'pulse';
 
-export type SFSymbolDrawDirection = 'reversed' | 'nonReversed';
+type SFSymbolDrawDirection = 'reversed' | 'nonReversed';
 
-export type SFSymbolInactiveLayers = 'hide' | 'dim';
+type SFSymbolInactiveLayers = 'hide' | 'dim';
 
 type SFSymbolEffectBaseConfig = {
   /**
@@ -351,9 +351,9 @@ type SFSymbolEffectConfig =
   | SFSymbolDrawOffEffectConfig
   | SFSymbolVariableColorEffectConfig;
 
-export type SFSymbolContentTransitionScope = 'byLayer' | 'wholeSymbol';
+type SFSymbolContentTransitionScope = 'byLayer' | 'wholeSymbol';
 
-export type SFSymbolReplaceTransitionVariant = 'downUp' | 'upUp' | 'offUp';
+type SFSymbolReplaceTransitionVariant = 'downUp' | 'upUp' | 'offUp';
 
 type SFSymbolContentTransitionBaseConfig = {
   /**
@@ -424,10 +424,11 @@ export type SFSymbolOptions = {
   size?: number | undefined;
   /**
    * The color of the symbol.
-   * Used as the tint color in monochrome mode, and as the fallback for
-   * `colors.primary` in hierarchical and palette modes.
    *
-   * @default 'black'
+   * Used as the fallback for `colors.primary` in monochrome, hierarchical
+   * and palette modes.
+   *
+   * Defaults to the app's accent color, or system blue if accent color is not set.
    */
   color?: ColorValue | undefined;
   /**
@@ -478,12 +479,13 @@ export type SFSymbolOptions = {
    */
   renderingMode?: SFSymbolRenderingMode | undefined;
   /**
-   * The colors for non-monochrome rendering modes.
+   * The symbol's colors for each rendering mode.
+   * - `monochrome`: uses `primary` as the symbol's color.
    * - `hierarchical`: uses `primary` as the base color.
-   * - `palette`: uses `primary`, `secondary`, and `tertiary` for each layer.
-   * - `multicolor`: ignored.
+   * - `palette`: uses `primary`, `secondary`, and `tertiary` for its layers.
+   * - `multicolor`: ignores these colors.
    *
-   * Falls back to `color` for `primary` if not specified.
+   * If `primary` isn't set, the `color` prop is used for the primary color instead.
    */
   colors?:
     | {
@@ -686,9 +688,9 @@ export type LiquidGlassViewProps = {
    */
   children?: React.ReactNode;
   /**
-   * Ref to the underlying native view or DOM element.
+   * Ref to the underlying native view.
    */
-  ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+  ref?: React.Ref<HostInstance> | undefined;
 };
 
 export type LiquidGlassContainerViewProps = {
@@ -713,9 +715,9 @@ export type LiquidGlassContainerViewProps = {
    */
   children?: React.ReactNode;
   /**
-   * Ref to the underlying native view or DOM element.
+   * Ref to the underlying native view.
    */
-  ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+  ref?: React.Ref<HostInstance> | undefined;
 };
 
 /**

@@ -23,40 +23,40 @@ namespace {
 constexpr char LayoutRegionViewComponentName[] = "ReactNavigationLayoutRegionView";
 
 struct LayoutRegionState {
-  Float top{0};
-  Float bottom{0};
-  Float start{0};
-  Float end{0};
-  bool isRTL{false};
+    Float top{0};
+    Float bottom{0};
+    Float start{0};
+    Float end{0};
+    bool isRTL{false};
 
-  bool operator==(const LayoutRegionState &) const = default;
+    bool operator==(const LayoutRegionState &) const = default;
 };
 
 class LayoutRegionShadowNode final : public ConcreteViewShadowNode<
-                                         LayoutRegionViewComponentName,
-                                         ReactNavigationLayoutRegionViewProps,
-                                         ReactNavigationLayoutRegionViewEventEmitter,
-                                         LayoutRegionState> {
- public:
-  using ConcreteViewShadowNode::ConcreteViewShadowNode;
+    LayoutRegionViewComponentName,
+    ReactNavigationLayoutRegionViewProps,
+    ReactNavigationLayoutRegionViewEventEmitter,
+    LayoutRegionState> {
+public:
+    using ConcreteViewShadowNode::ConcreteViewShadowNode;
 
-  void adjustLayoutWithState() {
-    ensureUnsealed();
+    void adjustLayoutWithState() {
+        ensureUnsealed();
 
-    RCTI18nUtil *i18nUtil = [RCTI18nUtil sharedInstance];
+        RCTI18nUtil *i18nUtil = [RCTI18nUtil sharedInstance];
 
-    reactnavigation::applyInsetsPadding(yogaNode_, getConcreteProps(), getStateData(), [i18nUtil isRTL] && [i18nUtil doLeftAndRightSwapInRTL]);
-  }
+        reactnavigation::applyInsetsPadding(yogaNode_, getConcreteProps(), getStateData(), [i18nUtil isRTL] && [i18nUtil doLeftAndRightSwapInRTL]);
+    }
 };
 
 class LayoutRegionComponentDescriptor final : public ConcreteComponentDescriptor<LayoutRegionShadowNode> {
-  using ConcreteComponentDescriptor::ConcreteComponentDescriptor;
+    using ConcreteComponentDescriptor::ConcreteComponentDescriptor;
 
-  void adopt(ShadowNode &shadowNode) const override {
-    static_cast<LayoutRegionShadowNode &>(shadowNode).adjustLayoutWithState();
+    void adopt(ShadowNode &shadowNode) const override {
+        static_cast<LayoutRegionShadowNode &>(shadowNode).adjustLayoutWithState();
 
-    ConcreteComponentDescriptor::adopt(shadowNode);
-  }
+        ConcreteComponentDescriptor::adopt(shadowNode);
+    }
 };
 
 } // namespace
@@ -72,11 +72,11 @@ using namespace facebook::react;
 @end
 
 @implementation ReactNavigationLayoutRegionView {
-  ReactNavigationLayoutRegionViewImpl * _impl;
-  LayoutRegionShadowNode::ConcreteState::Shared _state;
-  std::optional<LayoutRegionState> _measuredState;
-  std::optional<LayoutRegionState> _committedState;
-  std::optional<LayoutRegionState> _sentState;
+    ReactNavigationLayoutRegionViewImpl *_impl;
+    LayoutRegionShadowNode::ConcreteState::Shared _state;
+    std::optional<LayoutRegionState> _measuredState;
+    std::optional<LayoutRegionState> _committedState;
+    std::optional<LayoutRegionState> _sentState;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -86,25 +86,25 @@ using namespace facebook::react;
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
-  if (self = [super initWithFrame:frame]) {
-    // FIXME:
-    // In debug builds, we get a crash in RCTViewComponentView if `_props` is still a plain `ViewProps` on the first update
-    // So we start with the default props of our own props type
-    static const auto defaultProps = std::make_shared<const ReactNavigationLayoutRegionViewProps>();
+    if (self = [super initWithFrame:frame]) {
+        // FIXME:
+        // In debug builds, we get a crash in RCTViewComponentView if `_props` is still a plain `ViewProps` on the first update
+        // So we start with the default props of our own props type
+        static const auto defaultProps = std::make_shared<const ReactNavigationLayoutRegionViewProps>();
 
-    _props = defaultProps;
+        _props = defaultProps;
 
-    _impl = [[ReactNavigationLayoutRegionViewImpl alloc] initWithView:self];
-  }
+        _impl = [[ReactNavigationLayoutRegionViewImpl alloc] initWithView:self];
+    }
 
-  return self;
+    return self;
 }
 
 - (void)didMoveToWindow
 {
-  [super didMoveToWindow];
+    [super didMoveToWindow];
 
-  [_impl didMoveToWindow];
+    [_impl didMoveToWindow];
 }
 
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps

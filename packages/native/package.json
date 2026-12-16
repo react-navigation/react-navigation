@@ -114,13 +114,6 @@
     "name": "ReactNavigationSpec",
     "type": "all",
     "jsSrcsDir": "src/native",
-    "android": {
-      "components": {
-        "ReactNavigationMaterialSymbolView": {
-          "className": "ReactNavigationMaterialSymbolView"
-        }
-      }
-    },
     "ios": {
       "components": {
         "ReactNavigationSFSymbolView": {

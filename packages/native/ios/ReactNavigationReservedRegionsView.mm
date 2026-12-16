@@ -36,6 +36,15 @@ using namespace facebook::react;
     return self;
 }
 
+- (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
+{
+    [super updateProps:props oldProps:oldProps];
+
+    if (!static_cast<const ReactNavigationReservedRegionsViewProps &>(*_props).hasRegionsChangeListener) {
+        _payload = nullptr;
+    }
+}
+
 - (void)prepareForRecycle
 {
     [super prepareForRecycle];
@@ -57,6 +66,10 @@ using namespace facebook::react;
 - (void)updateProperties
 {
     [super updateProperties];
+
+    if (!static_cast<const ReactNavigationReservedRegionsViewProps &>(*_props).hasRegionsChangeListener) {
+        return;
+    }
 
     if (@available(iOS 27.1, tvOS 27.1, *)) {
         const std::pair<UIViewReservedRegionKind *, const char *> kinds[] = {

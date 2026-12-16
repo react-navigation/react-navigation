@@ -6,6 +6,8 @@ import { View } from './View';
  * such as the device's hardware.
  *
  * Reserved regions are available on iOS 27.1 and later.
+ *
+ * Only supported on iOS.
  */
 export function ReservedRegionsView({
   ref,

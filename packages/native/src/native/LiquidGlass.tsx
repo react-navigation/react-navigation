@@ -1,5 +1,3 @@
-import type { HostComponent } from 'react-native';
-
 import type {
   LiquidGlassContainerViewProps,
   LiquidGlassViewProps,
@@ -10,9 +8,9 @@ import type {
  *
  * Only supported on iOS.
  */
-export const LiquidGlassView: HostComponent<LiquidGlassViewProps> = () => {
+export function LiquidGlassView(_: LiquidGlassViewProps): React.ReactElement {
   throw new Error('LiquidGlassView is only supported on iOS.');
-};
+}
 
 /**
  * Container for liquid glass views.
@@ -20,11 +18,11 @@ export const LiquidGlassView: HostComponent<LiquidGlassViewProps> = () => {
  *
  * Only supported on iOS.
  */
-export const LiquidGlassContainerView: HostComponent<
-  LiquidGlassContainerViewProps
-> = () => {
+export function LiquidGlassContainerView(
+  _: LiquidGlassContainerViewProps
+): React.ReactElement {
   throw new Error('LiquidGlassContainerView is only supported on iOS.');
-};
+}
 
 /**
  * Whether the liquid glass effect is supported.
