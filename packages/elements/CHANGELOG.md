@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.9.48](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%402.9.47...%40react-navigation%2Felements%402.9.48) (2026-12-16)
+
+**Note:** Version bump only for package @react-navigation/elements
+
 ## [2.9.47](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%402.9.46...%40react-navigation%2Felements%402.9.47) (2026-12-06)
 
 **Note:** Version bump only for package @react-navigation/elements

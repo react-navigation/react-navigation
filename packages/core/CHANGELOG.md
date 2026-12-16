@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.25.2](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fcore%407.25.1...%40react-navigation%2Fcore%407.25.2) (2026-12-16)
+
+### Performance Improvements
+
+* derive route configs once per navigator children ([#13361](https://github.com/react-navigation/react-navigation/issues/13361)) ([7ea4cc4](https://github.com/react-navigation/react-navigation/commit/7ea4cc489f90c6a291d169b3778549775e348356)) - by @ziagrosvenor
+
 ## [7.25.1](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fcore%407.25.0...%40react-navigation%2Fcore%407.25.1) (2026-12-06)
 
 ### Bug Fixes

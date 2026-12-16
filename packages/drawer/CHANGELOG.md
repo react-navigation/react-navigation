@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.14.7](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%407.14.6...%40react-navigation%2Fdrawer%407.14.7) (2026-12-16)
+
+**Note:** Version bump only for package @react-navigation/drawer
+
 ## [7.14.6](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%407.14.5...%40react-navigation%2Fdrawer%407.14.6) (2026-12-06)
 
 **Note:** Version bump only for package @react-navigation/drawer

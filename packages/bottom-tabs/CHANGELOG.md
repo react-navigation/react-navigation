@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [7.23.0](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fbottom-tabs%407.22.1...%40react-navigation%2Fbottom-tabs%407.23.0) (2026-12-16)
+
+### Bug Fixes
+
+* show transparent tab bar at top and left positions ([3cccdf3](https://github.com/react-navigation/react-navigation/commit/3cccdf304cbc0bb51a3c4aa7c2f6456384934b34)) - by @satya164
+
+### Features
+
+* expose tab bar layout for all positions ([d1ddcb7](https://github.com/react-navigation/react-navigation/commit/d1ddcb762f7ea99ab9305591ae98f64fc140ca6a)) - by @satya164
+
 ## [7.22.1](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fbottom-tabs%407.22.0...%40react-navigation%2Fbottom-tabs%407.22.1) (2026-12-06)
 
 ### Bug Fixes

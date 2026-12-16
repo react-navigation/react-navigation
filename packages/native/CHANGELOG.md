@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.5.4](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%407.5.3...%40react-navigation%2Fnative%407.5.4) (2026-12-16)
+
+### Bug Fixes
+
+* preserve existing navigation devtools registrations ([5e916f8](https://github.com/react-navigation/react-navigation/commit/5e916f845ac10125df3adb2ec56c67c7ba091431)) - by @satya164
+
 ## [7.5.3](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%407.5.2...%40react-navigation%2Fnative%407.5.3) (2026-12-06)
 
 **Note:** Version bump only for package @react-navigation/native
