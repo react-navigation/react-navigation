@@ -391,7 +391,7 @@ test('restores params with nested screen and no nested params', () => {
   ).toStrictEqual(state);
 });
 
-test('restores nested params as a whole with custom stringify and parse', () => {
+test('restores nested params with custom stringify and parse', () => {
   const state: NavigationState = {
     key: 'stack-0',
     index: 0,
@@ -440,6 +440,42 @@ test('restores nested params as a whole with custom stringify and parse', () => 
   });
 
   expect(serializer.parse(value, config)).toStrictEqual(state);
+});
+
+test('restores nested params with custom parse but no stringify', () => {
+  const config = {
+    screens: {
+      Foo: {
+        parse: { params: (value: string) => JSON.parse(value) },
+        screens: {
+          Bar: {
+            parse: { name: (value: string) => value.toUpperCase() },
+          },
+        },
+      },
+    },
+  };
+
+  expect(
+    serializer.parse(
+      JSON.stringify({
+        routes: [
+          {
+            name: 'Foo',
+            params: { screen: 'Bar', params: '{"name":"Jane"}' },
+          },
+        ],
+      }),
+      config
+    )
+  ).toStrictEqual({
+    routes: [
+      {
+        name: 'Foo',
+        params: { screen: 'Bar', params: { name: 'Jane' } },
+      },
+    ],
+  });
 });
 
 test('restores params inside a nested state passed as a route param with custom stringify and parse', () => {
@@ -499,7 +535,7 @@ test('restores params inside a nested state passed as a route param with custom 
   expect(serializer.parse(value, config)).toStrictEqual(state);
 });
 
-test('restores a nested state in params as a whole with custom stringify and parse', () => {
+test('restores a nested state in params with custom stringify and parse', () => {
   const state: NavigationState = {
     key: 'stack-0',
     index: 0,
@@ -552,6 +588,46 @@ test('restores a nested state in params as a whole with custom stringify and par
   });
 
   expect(serializer.parse(value, config)).toStrictEqual(state);
+});
+
+test('restores a nested state in params with custom parse but no stringify', () => {
+  const config = {
+    screens: {
+      Foo: {
+        parse: { state: (value: string) => JSON.parse(value) },
+        screens: {
+          Bar: {
+            parse: { name: (value: string) => value.toUpperCase() },
+          },
+        },
+      },
+    },
+  };
+
+  expect(
+    serializer.parse(
+      JSON.stringify({
+        routes: [
+          {
+            name: 'Foo',
+            params: {
+              state: '{"routes":[{"name":"Bar","params":{"name":"Jane"}}]}',
+            },
+          },
+        ],
+      }),
+      config
+    )
+  ).toStrictEqual({
+    routes: [
+      {
+        name: 'Foo',
+        params: {
+          state: { routes: [{ name: 'Bar', params: { name: 'Jane' } }] },
+        },
+      },
+    ],
+  });
 });
 
 test('restores params in route history entries with custom stringify and parse', () => {
@@ -772,11 +848,7 @@ test('throws when a custom stringify returns a non-string value', () => {
   ).toThrow("The linking stringifier for 'date' must return a string.");
 });
 
-test("doesn't parse params without a custom stringify", () => {
-  const state = {
-    routes: [{ name: 'Foo', params: { flag: 'true' } }],
-  };
-
+test('restores params with custom parse but no stringify', () => {
   const config = {
     screens: {
       Foo: {
@@ -785,7 +857,147 @@ test("doesn't parse params without a custom stringify", () => {
     },
   };
 
-  expect(serializer.parse(JSON.stringify(state), config)).toStrictEqual(state);
+  expect(
+    serializer.parse(
+      JSON.stringify({ routes: [{ name: 'Foo', params: { flag: 'true' } }] }),
+      config
+    )
+  ).toStrictEqual({
+    routes: [{ name: 'Foo', params: { flag: true } }],
+  });
+});
+
+test('keeps non-string params with custom parse but no stringify as is', () => {
+  const state: NavigationState = {
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [{ key: 'Foo-0', name: 'Foo', params: { id: 1 } }],
+    type: 'stack',
+    stale: false,
+  };
+
+  const config = {
+    screens: {
+      Foo: {
+        parse: { id: (value: string) => Number(value) + 1 },
+      },
+    },
+  };
+
+  const value = serializer.stringify(state, config);
+
+  expect(JSON.parse(value)).toEqual({
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [{ key: 'Foo-0', name: 'Foo', params: { id: 1 } }],
+    type: 'stack',
+    stale: false,
+  });
+
+  expect(serializer.parse(value, config)).toStrictEqual(state);
+});
+
+test('keeps params with custom stringify but no parse as strings', () => {
+  const state: NavigationState = {
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [{ key: 'Foo-0', name: 'Foo', params: { date: new Date(0) } }],
+    type: 'stack',
+    stale: false,
+  };
+
+  const config = {
+    screens: {
+      Foo: {
+        stringify: { date: (value: Date) => value.toISOString() },
+      },
+    },
+  };
+
+  const value = serializer.stringify(state, config);
+
+  expect(JSON.parse(value)).toEqual({
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [
+      {
+        key: 'Foo-0',
+        name: 'Foo',
+        params: { date: '1970-01-01T00:00:00.000Z' },
+      },
+    ],
+    type: 'stack',
+    stale: false,
+  });
+
+  expect(serializer.parse(value, config)).toStrictEqual({
+    ...state,
+    routes: [
+      {
+        key: 'Foo-0',
+        name: 'Foo',
+        params: { date: '1970-01-01T00:00:00.000Z' },
+      },
+    ],
+  });
+});
+
+test('uses custom stringify and parse configured for different params', () => {
+  const state: NavigationState = {
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [
+      {
+        key: 'Foo-0',
+        name: 'Foo',
+        params: { date: new Date(0), flag: 'true' },
+      },
+    ],
+    type: 'stack',
+    stale: false,
+  };
+
+  const config = {
+    screens: {
+      Foo: {
+        stringify: { date: (value: Date) => value.toISOString() },
+        parse: { flag: (value: string) => value === 'true' },
+      },
+    },
+  };
+
+  const value = serializer.stringify(state, config);
+
+  expect(JSON.parse(value)).toEqual({
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [
+      {
+        key: 'Foo-0',
+        name: 'Foo',
+        params: { date: '1970-01-01T00:00:00.000Z', flag: 'true' },
+      },
+    ],
+    type: 'stack',
+    stale: false,
+  });
+
+  expect(serializer.parse(value, config)).toStrictEqual({
+    ...state,
+    routes: [
+      {
+        key: 'Foo-0',
+        name: 'Foo',
+        params: { date: '1970-01-01T00:00:00.000Z', flag: true },
+      },
+    ],
+  });
 });
 
 test('restores params persisted before a custom stringify was added', () => {
@@ -803,45 +1015,6 @@ test('restores params persisted before a custom stringify was added', () => {
   };
 
   expect(serializer.parse(JSON.stringify(state), config)).toStrictEqual(state);
-});
-
-test('keeps params with custom stringify but no parse as strings', () => {
-  const state = {
-    routes: [{ name: 'Foo', params: { date: '1970-01-01T00:00:00.000Z' } }],
-  };
-
-  const config = {
-    screens: {
-      Foo: {
-        stringify: { date: (value: Date) => value.toISOString() },
-      },
-    },
-  };
-
-  expect(serializer.parse(JSON.stringify(state), config)).toStrictEqual(state);
-});
-
-test.each([
-  'null',
-  '[]',
-  '{}',
-  '{"routes":{}}',
-  '{"routes":[null]}',
-  '{"routes":[{"key":"Foo"}]}',
-  '{"routes":[{"name":"Foo","state":{"routes":4}}]}',
-  '{"routes":[{"name":"Foo","state":{"routes":[{"name":1}]}}]}',
-  '{"routes":[{"name":"Foo","state":null}]}',
-])('throws when the persisted state has an invalid shape: %s', (value) => {
-  expect(() =>
-    serializer.parse(value, {
-      screens: {
-        Foo: {
-          stringify: { date: (value: Date) => value.toISOString() },
-          parse: { date: (value: string) => new Date(value) },
-        },
-      },
-    })
-  ).toThrow('The persisted navigation state is invalid.');
 });
 
 test('throws the error from a parser that fails to parse a param', () => {
@@ -865,6 +1038,29 @@ test('throws the error from a parser that fails to parse a param', () => {
   expect(() => serializer.parse(JSON.stringify(state), config)).toThrow(
     'Invalid date: today'
   );
+});
+
+test.each([
+  'null',
+  '[]',
+  '{}',
+  '{"routes":{}}',
+  '{"routes":[null]}',
+  '{"routes":[{"key":"Foo"}]}',
+  '{"routes":[{"name":"Foo","state":{"routes":4}}]}',
+  '{"routes":[{"name":"Foo","state":{"routes":[{"name":1}]}}]}',
+  '{"routes":[{"name":"Foo","state":null}]}',
+])('throws when the persisted state has an invalid shape: %s', (value) => {
+  expect(() =>
+    serializer.parse(value, {
+      screens: {
+        Foo: {
+          stringify: { date: (value: Date) => value.toISOString() },
+          parse: { date: (value: string) => new Date(value) },
+        },
+      },
+    })
+  ).toThrow('The persisted navigation state is invalid.');
 });
 
 test('parses params with Standard Schema', () => {
@@ -1035,5 +1231,30 @@ test('reports a non-serializable param without a custom stringify', () => {
     serializable: false,
     location: ['routes', 0, 'params', 'callback'],
     reason: 'Function',
+  });
+});
+
+test('reports a non-serializable param with custom parse but no stringify', () => {
+  const state: NavigationState = {
+    key: 'stack-0',
+    index: 0,
+    routeNames: ['Foo'],
+    routes: [{ key: 'Foo-0', name: 'Foo', params: { date: new Date(0) } }],
+    type: 'stack',
+    stale: false,
+  };
+
+  expect(
+    serializer.check(state, {
+      screens: {
+        Foo: {
+          parse: { date: (value: string) => new Date(value) },
+        },
+      },
+    })
+  ).toEqual({
+    serializable: false,
+    location: ['routes', 0, 'params', 'date'],
+    reason: 'Date',
   });
 });

@@ -25,7 +25,7 @@ type Config = string | ScreenConfig | undefined;
 type Transform = (options: {
   key: string;
   param: unknown;
-  stringify: Stringify;
+  stringify: Stringify | undefined;
   parse: Parse | undefined;
 }) => unknown;
 
@@ -58,22 +58,24 @@ const mapParams = <T extends { params?: unknown }>(
 
   let params: Record<string, unknown> = { ...item.params };
 
-  for (const [key, stringify] of Object.entries(config.stringify ?? {})) {
-    if (stringify != null && params[key] !== undefined) {
+  const { params: nested, state } = params;
+
+  for (const key of Object.keys(params)) {
+    if (params[key] !== undefined) {
       params[key] = transform({
         key,
         param: params[key],
-        stringify,
+        stringify: config.stringify?.[key],
         parse: config.parse?.[key],
       });
     }
   }
 
-  if (typeof params.screen === 'string' && config.stringify?.params == null) {
+  if (typeof params.screen === 'string' && params.params === nested) {
     params = mapParams(params, config.screens?.[params.screen], transform);
   }
 
-  if (config.stringify?.state == null && isInitialState(params.state)) {
+  if (params.state === state && isInitialState(params.state)) {
     params.state = mapState(params.state, config, transform);
   }
 
@@ -133,6 +135,10 @@ function mapState<T extends NavigationState | PartialState<NavigationState>>(
 export const serializer = {
   stringify(state: NavigationState, config: ScreenConfig | undefined): string {
     const value = mapState(state, config, ({ key, param, stringify }) => {
+      if (stringify == null) {
+        return param;
+      }
+
       const result: unknown = stringify(param);
 
       if (typeof result !== 'string') {
@@ -186,6 +192,10 @@ export const serializer = {
   },
 
   check(state: NavigationState, config: ScreenConfig | undefined) {
-    return checkSerializable(mapState(state, config, () => null));
+    return checkSerializable(
+      mapState(state, config, ({ param, stringify }) =>
+        stringify != null ? null : param
+      )
+    );
   },
 };
