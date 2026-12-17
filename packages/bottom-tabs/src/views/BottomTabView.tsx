@@ -347,6 +347,7 @@ export function BottomTabView(props: Props) {
               tabBarHeight={tabBarPosition === 'bottom' ? tabBarHeight : 0}
               tabBarLayout={tabBarLayout}
               detachInactiveScreens={detachInactiveScreens}
+              hasTwoStates={hasTwoStates}
             />
           );
         })}
@@ -368,6 +369,7 @@ type TabSceneProps = {
   tabBarHeight: number;
   tabBarLayout: Layout;
   detachInactiveScreens: boolean;
+  hasTwoStates: boolean;
 };
 
 const TabScene = React.memo(function TabScene({
@@ -380,6 +382,7 @@ const TabScene = React.memo(function TabScene({
   tabBarHeight,
   tabBarLayout,
   detachInactiveScreens,
+  hasTwoStates,
 }: TabSceneProps) {
   const {
     animation = 'none',
@@ -416,9 +419,10 @@ const TabScene = React.memo(function TabScene({
 
   return (
     <MaybeScreen
-      style={[StyleSheet.absoluteFill, { zIndex: isFocused ? 0 : -1 }]}
+      style={StyleSheet.absoluteFill}
       active={activityState}
       enabled={detachInactiveScreens}
+      hasTwoStates={hasTwoStates}
       freezeOnBlur={freezeOnBlur}
       shouldFreeze={activityState === STATE_INACTIVE && !isPreloaded}
       pointerEvents={isFocused ? 'box-none' : 'none'}
