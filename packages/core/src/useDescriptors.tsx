@@ -50,6 +50,8 @@ export type ScreenConfigWithParent<
   >;
 };
 
+const createRender = (element: React.JSX.Element) => () => element;
+
 type ScreenLayout<ScreenOptions extends {}> = (props: {
   route: RouteProp<ParamListBase, string>;
   options: ScreenOptions;
@@ -398,9 +400,7 @@ export function useDescriptors<
     const descriptor = {
       route,
       navigation,
-      render() {
-        return element;
-      },
+      render: createRender(element),
       options: customOptions,
     };
 
