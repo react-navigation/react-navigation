@@ -166,6 +166,7 @@ export type NativeStackNavigationOptions = {
    * Style object for header back title. Supported properties:
    * - fontFamily
    * - fontSize
+   * - letterSpacing
    *
    * Only supported on iOS and Web.
    *
@@ -175,6 +176,7 @@ export type NativeStackNavigationOptions = {
     | StyleProp<{
         fontFamily?: string | undefined;
         fontSize?: number | undefined;
+        letterSpacing?: number | undefined;
       }>
     | undefined;
   /**
@@ -240,6 +242,7 @@ export type NativeStackNavigationOptions = {
    * - fontFamily
    * - fontSize
    * - fontWeight
+   * - letterSpacing
    * - color
    *
    * Only supported on iOS.
@@ -248,7 +251,10 @@ export type NativeStackNavigationOptions = {
    */
   headerLargeTitleStyle?:
     | StyleProp<
-        Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight' | 'color'>
+        Pick<
+          TextStyle,
+          'fontFamily' | 'fontSize' | 'fontWeight' | 'letterSpacing' | 'color'
+        >
       >
     | undefined;
   /**
@@ -385,11 +391,15 @@ export type NativeStackNavigationOptions = {
    * - fontFamily
    * - fontSize
    * - fontWeight
+   * - letterSpacing
    * - color
    */
   headerTitleStyle?:
     | StyleProp<
-        Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight' | 'color'>
+        Pick<
+          TextStyle,
+          'fontFamily' | 'fontSize' | 'fontWeight' | 'letterSpacing' | 'color'
+        >
       >
     | undefined;
   /**
@@ -852,6 +862,7 @@ type SharedHeaderItem = {
         fontFamily?: string | undefined;
         fontSize?: number | undefined;
         fontWeight?: string | undefined;
+        letterSpacing?: number | undefined;
         color?: ColorValue | undefined;
       }
     | undefined;
