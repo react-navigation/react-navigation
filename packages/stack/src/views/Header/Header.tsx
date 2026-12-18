@@ -31,6 +31,7 @@ export const Header = React.memo(function Header({
 
   // eslint-disable-next-line @eslint-react/exhaustive-deps
   const goBack = React.useCallback(
+    // oxlint-disable-next-line react/use-memo
     throttle(() => {
       if (navigation.isFocused() && navigation.canGoBack()) {
         navigation.dispatch({

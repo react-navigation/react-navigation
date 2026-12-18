@@ -28,6 +28,7 @@ import {
 } from 'react-native';
 import Animated, {
   cubicBezier,
+  createAnimatedComponent,
   useAnimatedStyle,
   useEvent,
   useSharedValue,
@@ -66,10 +67,10 @@ const SAFE_AREA_TYPES: WindowInsetsType[] = ['systemBars', 'displayCutout'];
 
 const KEYBOARD_TYPES: WindowInsetsType[] = [...SAFE_AREA_TYPES, 'ime'];
 
-const AnimatedWindowInsetsView = Animated.createAnimatedComponent(
+const AnimatedWindowInsetsView = createAnimatedComponent(
   UNSTABLE_WindowInsetsView
 );
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
+const AnimatedTextInput = createAnimatedComponent(TextInput);
 
 const DINOS: [Dino, ...Dino[]] = [
   {

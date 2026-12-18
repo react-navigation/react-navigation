@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { codegenNativeCommands, Platform, View } from 'react-native';
 
-// eslint-disable-next-line import-x/extensions
 import type { Props } from './Container.tsx';
 
 const TVCommands = codegenNativeCommands<{

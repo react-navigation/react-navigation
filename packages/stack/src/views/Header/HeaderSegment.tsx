@@ -84,6 +84,7 @@ export function HeaderSegment(props: Props) {
             screen: layout,
           },
         }),
+      // oxlint-disable-next-line react/preserve-manual-memoization
       [styleInterpolator, progress, inverted, headerHeight, layout]
     );
 

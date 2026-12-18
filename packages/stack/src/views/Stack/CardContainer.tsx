@@ -1,3 +1,4 @@
+// oxlint-disable react/preserve-manual-memoization
 import {
   getHeaderTitle,
   HeaderBackContext,
