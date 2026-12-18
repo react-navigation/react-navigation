@@ -374,12 +374,21 @@ export class CardStack extends React.Component<Props, State> {
       const descriptor = props.descriptors[curr.key];
       const { animation } = descriptor?.options || {};
 
+      const isInactive = isInactiveRoute(curr, props.routes);
+
+      // Recreate gesture for preloaded or retained screens when the direction changes
+      // So the animation can start from the correct distance for the new direction
+      const gesture =
+        isInactive && props.direction !== state.direction
+          ? undefined
+          : state.gestures[curr.key];
+
       acc[curr.key] =
-        state.gestures[curr.key] ||
+        gesture ||
         new Animated.Value(
           (props.openingRouteKeys.includes(curr.key) &&
             getAnimationEnabled(animation)) ||
-            isInactiveRoute(curr, props.routes)
+            isInactive
             ? getDistanceFromOptions(
                 state.layout,
                 descriptor?.options,
