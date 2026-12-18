@@ -85,6 +85,7 @@ type Props = {
 };
 
 type State = {
+  direction: LocaleDirection;
   routes: Route<string>[];
   descriptors: StackDescriptorMap;
   scenes: (Scene & { __memo: unknown[] })[];
@@ -268,6 +269,7 @@ export class CardStack extends React.Component<Props, State> {
     state: State
   ): Partial<State> | null {
     if (
+      props.direction === state.direction &&
       props.routes === state.routes &&
       props.descriptors === state.descriptors
     ) {
@@ -447,6 +449,7 @@ export class CardStack extends React.Component<Props, State> {
               : undefined,
           },
           __memo: [
+            isRTL,
             state.layout,
             descriptor,
             nextOptions,
@@ -569,6 +572,7 @@ export class CardStack extends React.Component<Props, State> {
     }
 
     return {
+      direction: props.direction,
       routes: props.routes,
       scenes,
       gestures,
@@ -589,6 +593,7 @@ export class CardStack extends React.Component<Props, State> {
     super(props);
 
     this.state = {
+      direction: props.direction,
       routes: [],
       scenes: [],
       gestures: {},
