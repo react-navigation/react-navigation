@@ -1,6 +1,8 @@
 packages:
   - packages/*
   - example
+overrides:
+  react-native-builder-bob@0.44.1>typescript: ^7.1.2
 allowBuilds:
   '@evilmartians/lefthook': true
   '@parcel/watcher': false
@@ -9,3 +11,5 @@ allowBuilds:
   unrs-resolver: false
 minimumReleaseAgeExclude:
   - oxlint-config-satya164@0.2.1
+patchedDependencies:
+  react-native-builder-bob@0.44.1: patches/react-native-builder-bob@0.44.1.patch
