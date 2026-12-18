@@ -284,12 +284,21 @@ export class CardStack extends React.Component<Props, State> {
         props.descriptors[curr.key] || props.preloadedDescriptors[curr.key];
       const { animation } = descriptor?.options || {};
 
+      const isPreloaded = props.state.preloadedRoutes.includes(curr);
+
+      // Recreate the gesture for preloaded screens when the direction changes
+      // so the animation starts from the correct distance for the new direction.
+      const gesture =
+        isPreloaded && props.direction !== state.direction
+          ? undefined
+          : state.gestures[curr.key];
+
       acc[curr.key] =
-        state.gestures[curr.key] ||
+        gesture ||
         new Animated.Value(
           (props.openingRouteKeys.includes(curr.key) &&
             getAnimationEnabled(animation)) ||
-            props.state.preloadedRoutes.includes(curr)
+            isPreloaded
             ? getDistanceFromOptions(
                 state.layout,
                 descriptor?.options,
