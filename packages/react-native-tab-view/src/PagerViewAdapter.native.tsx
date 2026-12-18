@@ -82,6 +82,8 @@ export function PagerViewAdapter({
       (route: { key: string }) => route.key === key
     );
 
+    indexRef.current = index;
+
     setPage(index);
     onIndexChange(index);
   });

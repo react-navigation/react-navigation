@@ -2,6 +2,7 @@ import { describe, expect, jest, test } from '@jest/globals';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import * as React from 'react';
 import { View } from 'react-native';
+import ViewPager from 'react-native-pager-view';
 
 import { SceneMap, TabView } from '../index';
 
@@ -13,21 +14,19 @@ jest.mock('react-native-pager-view', () => {
 
   return class MockViewPager extends React.Component {
     // eslint-disable-next-line @eslint-react/no-unused-class-component-members
-    setPage = (index: number) => {
-      if (this.props.onPageSelected) {
-        this.props.onPageSelected({
-          nativeEvent: { position: index },
-        });
-      }
-    };
+    setPage(index: number) {
+      this.selectPage(index);
+    }
     // eslint-disable-next-line @eslint-react/no-unused-class-component-members
-    setPageWithoutAnimation = (index: number) => {
-      if (this.props.onPageSelected) {
-        this.props.onPageSelected({
-          nativeEvent: { position: index },
-        });
-      }
-    };
+    setPageWithoutAnimation(index: number) {
+      this.selectPage(index);
+    }
+    selectPage(index: number) {
+      // Native pager reports the selected page asynchronously
+      setTimeout(() => {
+        this.props.onPageSelected?.({ nativeEvent: { position: index } });
+      });
+    }
     render() {
       return <View>{this.props.children}</View>;
     }
@@ -110,5 +109,23 @@ describe('iOS implementation', () => {
 
     expect(onTabSelect).toHaveBeenCalledTimes(1);
     expect(onTabSelect).toHaveBeenCalledWith({ index: 1 });
+  });
+
+  test('calls setPage once on tab press in the tab bar', async () => {
+    const user = userEvent.setup();
+    const setPage = jest.spyOn(ViewPager.prototype, 'setPage');
+
+    await render(<Test />);
+
+    await act(() => jest.runAllTimers());
+
+    await user.press(screen.getByLabelText('Second'));
+
+    await act(() => jest.runAllTimers());
+
+    expect(setPage).toHaveBeenCalledTimes(1);
+    expect(setPage).toHaveBeenCalledWith(1);
+
+    setPage.mockRestore();
   });
 });
