@@ -329,6 +329,11 @@ export class StackView extends React.Component<Props, State> {
       return acc;
     }, {});
 
+    // Remove routes that are no longer rendered
+    const routeKeys = new Set(routes.map((route) => route.key));
+    closingRouteKeys = closingRouteKeys.filter((key) => routeKeys.has(key));
+    replacingRouteKeys = replacingRouteKeys.filter((key) => routeKeys.has(key));
+
     return {
       routes,
       previousState: props.state,
