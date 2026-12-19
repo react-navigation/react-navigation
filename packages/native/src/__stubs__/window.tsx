@@ -7,6 +7,10 @@ let index = 0;
 let currentState: any = null;
 
 const history = {
+  get length() {
+    return entries.length;
+  },
+
   get state() {
     return currentState;
   },

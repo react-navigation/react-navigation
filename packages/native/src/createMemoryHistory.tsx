@@ -16,6 +16,9 @@ export function createMemoryHistory() {
   let index = 0;
   let items: HistoryRecord[] = [];
 
+  // Number of old records that we know the browser dropped, but we haven't removed yet
+  let dropped = 0;
+
   // Pending callbacks for `history.go(n)`
   // We might modify the callback stored if it was interrupted, so we have a ref to identify it
   const pending: { ref: unknown; cb: (interrupted?: boolean) => void }[] = [];
@@ -28,6 +31,23 @@ export function createMemoryHistory() {
       const cb = it.cb;
       it.cb = () => cb(true);
     });
+  };
+
+  // FIXME: browsers cap history (e.g. 50 in Chromium/Firefox, 100 in WebKit) and drop the oldest.
+  // We drop matching records so `index` stays in sync and unreachable entries aren't kept in memory.
+  // Firefox delays updating `history.length` after `pushState`, so we also check it in `go`.
+  // On `popstate`, we check using the previous `index` and remove the records later in `trim`,
+  // since removing them right away shifts the `index` used to calculate how many steps we moved.
+  const updateDroppedCount = () => {
+    dropped = Math.max(dropped, index + 1 - window.history.length);
+  };
+
+  const trim = () => {
+    updateDroppedCount();
+
+    items = items.slice(dropped);
+    index -= dropped;
+    dropped = 0;
   };
 
   const history = {
@@ -86,6 +106,8 @@ export function createMemoryHistory() {
       // - browsers have limits on how big it can be, and we don't control the size
       // - while not recommended, there could be non-serializable data in state
       window.history.pushState({ id }, '', path);
+
+      trim();
     },
 
     replace({ path, state }: { path: string; state: NavigationState }) {
@@ -130,6 +152,7 @@ export function createMemoryHistory() {
     // This method differs from `history.go(n)` in the sense that it'll go back as many steps it can.
     go(n: number) {
       interrupt();
+      trim();
 
       // To guard against unexpected navigation out of the app we will assume that browser history is only as deep as the length of our memory
       // history. If we don't have an item to navigate to then update our index and navigate as far as we can without taking the user out of the app.
@@ -229,6 +252,8 @@ export function createMemoryHistory() {
     // Here we normalize it so that only external changes (e.g. user pressing back/forward) trigger the listener
     listen(listener: () => void) {
       const onPopState = () => {
+        updateDroppedCount();
+
         // Fix createMemoryHistory.index variable's value
         // as it may go out of sync when navigating in the browser.
         index = this.index;
