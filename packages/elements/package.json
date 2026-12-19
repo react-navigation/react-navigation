@@ -47,8 +47,7 @@
     "clean": "del lib"
   },
   "dependencies": {
-    "use-latest-callback": "^0.3.5",
-    "use-sync-external-store": "^1.7.0"
+    "use-latest-callback": "^0.3.5"
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
@@ -58,7 +57,6 @@
     "@testing-library/react-native": "^14.1.0",
     "@testing-library/user-event": "^14.6.8",
     "@types/react": "~19.3.0",
-    "@types/use-sync-external-store": "^1.7.0",
     "del-cli": "^8.0.1",
     "react": "19.3.0",
     "react-native": "0.88.1",

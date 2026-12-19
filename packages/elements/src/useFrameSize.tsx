@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { type LayoutChangeEvent, Platform, View } from 'react-native';
 import useLatestCallback from 'use-latest-callback';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/with-selector';
 
 import { getNamedContext } from './getNamedContext';
 
@@ -37,12 +36,25 @@ export function useFrameSize<T>(
 
   const subscribe = throttle ? context.subscribeThrottled : context.subscribe;
 
-  const value = useSyncExternalStoreWithSelector(
-    subscribe,
-    context.getCurrent,
-    context.getCurrent,
-    selector
-  );
+  const getCurrent = context.getCurrent;
+
+  const getSnapshot = React.useMemo(() => {
+    let memoizedFrame: Frame | undefined;
+    let memoizedValue: T;
+
+    return () => {
+      const frame = getCurrent();
+
+      if (frame !== memoizedFrame) {
+        memoizedValue = selector(frame);
+        memoizedFrame = frame;
+      }
+
+      return memoizedValue;
+    };
+  }, [getCurrent, selector]);
+
+  const value = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   // Record the frame at render time to compare in the layout effect.
   const frame = context.getCurrent();
@@ -55,7 +67,7 @@ export function useFrameSize<T>(
   React.useLayoutEffect(() => {
     // We have empty dependency array, but `Suspense` can replay the layout effect,
     // So we need to explicitly check if we've subscribed before.
-    // Subsequent updates are handled by `useSyncExternalStoreWithSelector`.
+    // Subsequent updates are handled by `useSyncExternalStore`.
     // So we don't need to subscribe again.
     if (subscribedBeforeRef.current) {
       return;
@@ -87,7 +99,7 @@ export function useFrameSize<T>(
 
   React.useEffect(() => {
     // We don't need to keep the subscription after passive effects run.
-    // At this point, `useSyncExternalStoreWithSelector` has already subscribed.
+    // At this point, `useSyncExternalStore` has already subscribed.
     subscriptionRef.current?.();
     subscriptionRef.current = null;
     subscribedBeforeRef.current = true;

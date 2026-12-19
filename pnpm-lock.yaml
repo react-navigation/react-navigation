@@ -496,9 +496,6 @@ importers:
       use-latest-callback:
         specifier: ^0.3.5
         version: 0.3.5(react@19.3.0)
-      use-sync-external-store:
-        specifier: ^1.7.0
-        version: 1.7.0(react@19.3.0)
     devDependencies:
       '@jest/globals':
         specifier: ^30.5.2
@@ -521,9 +518,6 @@ importers:
       '@types/react':
         specifier: ~19.3.0
         version: 19.3.0
-      '@types/use-sync-external-store':
-        specifier: ^1.7.0
-        version: 1.7.0
       del-cli:
         specifier: ^8.0.1
         version: 8.0.1
@@ -3276,9 +3270,6 @@ packages:
 
   '@types/subset-font@2.3.0':
     resolution: {integrity: sha512-+u2CzLEE7ZReuBP0Mfz0tBydVZvWESmZpBbL7sc+J+qB9ImNp1QmOptMe28uXj2aRPDoQhQF3dubXMgwo56gIg==}
-
-  '@types/use-sync-external-store@1.7.0':
-    resolution: {integrity: sha512-v8435kzWm3FuxyUa4r8o4sG6b0D+r+uOrzF5MXHxZKW4Haoo6txu/lq56Vio45e2i1nkmFPA+R7myWcmV7Z7Bg==}
 
   '@types/yargs-parser@21.0.3':
     resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
@@ -6922,11 +6913,6 @@ packages:
     peerDependencies:
       react: '>=16.8'
 
-  use-sync-external-store@1.7.0:
-    resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
@@ -10183,8 +10169,6 @@ snapshots:
   '@types/subset-font@2.3.0':
     dependencies:
       '@types/node': 24.13.2
-
-  '@types/use-sync-external-store@1.7.0': {}
 
   '@types/yargs-parser@21.0.3': {}
 
@@ -14477,10 +14461,6 @@ snapshots:
       punycode: 2.3.1
 
   use-latest-callback@0.3.5(react@19.3.0):
-    dependencies:
-      react: 19.3.0
-
-  use-sync-external-store@1.7.0(react@19.3.0):
     dependencies:
       react: 19.3.0
 
