@@ -5507,7 +5507,6 @@ __metadata:
     "@react-navigation/native": "workspace:^"
     "@testing-library/react-native": "npm:^13.2.1"
     "@types/react": "npm:~19.3.0"
-    "@types/use-sync-external-store": "npm:^1.7.0"
     color: "npm:^4.2.3"
     del-cli: "npm:^8.0.1"
     react: "npm:19.3.0"
@@ -5516,7 +5515,6 @@ __metadata:
     react-test-renderer: "npm:19.3.0"
     typescript: "npm:~6.0.3"
     use-latest-callback: "npm:^0.2.4"
-    use-sync-external-store: "npm:^1.7.0"
   peerDependencies:
     "@react-native-masked-view/masked-view": ">= 0.2.0"
     "@react-navigation/native": "workspace:^"
@@ -6333,13 +6331,6 @@ __metadata:
   version: 4.0.5
   resolution: "@types/tough-cookie@npm:4.0.5"
   checksum: 10c0/68c6921721a3dcb40451543db2174a145ef915bc8bcbe7ad4e59194a0238e776e782b896c7a59f4b93ac6acefca9161fccb31d1ce3b3445cb6faa467297fb473
-  languageName: node
-  linkType: hard
-
-"@types/use-sync-external-store@npm:^1.7.0":
-  version: 1.7.0
-  resolution: "@types/use-sync-external-store@npm:1.7.0"
-  checksum: 10c0/84dabcf7716f10018b2e172645c5aad026d18bb1511e710e4fc7c2cb1efa28ca5d41de45e9cb06a81e073123ba36f95eedbe043d9a99da8c4968ea6437b8cea0
   languageName: node
   linkType: hard
 
@@ -17444,15 +17435,6 @@ __metadata:
   peerDependencies:
     react: ">=16.8"
   checksum: 10c0/dcdcb4849225638100f662c82ae44eaa7c635ea3a2419f521b45e7f36ede28a49b77f324fa008dccb840acd41a377c0ca8ab36cf4903ee746e96c41c86a9eeb5
-  languageName: node
-  linkType: hard
-
-"use-sync-external-store@npm:^1.7.0":
-  version: 1.7.0
-  resolution: "use-sync-external-store@npm:1.7.0"
-  peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/6bae7cb778ce611131ec830c4e469fbc2872acefc25d2e4cf1c28b8628690689770742a9f2f0642c95134f9c77041fee60f0352f81ca43f96643b0ed01774726
   languageName: node
   linkType: hard
 

@@ -43,8 +43,7 @@
   },
   "dependencies": {
     "color": "^4.2.3",
-    "use-latest-callback": "^0.2.4",
-    "use-sync-external-store": "^1.7.0"
+    "use-latest-callback": "^0.2.4"
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
@@ -52,7 +51,6 @@
     "@react-navigation/native": "workspace:^",
     "@testing-library/react-native": "^13.2.1",
     "@types/react": "~19.3.0",
-    "@types/use-sync-external-store": "^1.7.0",
     "del-cli": "^8.0.1",
     "react": "19.3.0",
     "react-native": "0.88.1",
