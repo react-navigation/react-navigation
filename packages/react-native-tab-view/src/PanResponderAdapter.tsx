@@ -24,8 +24,6 @@ const DefaultTransitionSpec = {
   damping: 500,
   mass: 3,
   overshootClamping: true,
-  // End the spring once the slide is visually settled, like @react-navigation/stack's TransitionIOSSpec.
-  // Without these, React Native's 0.001 defaults keep it running ~0.5s longer and delay onTabSelect.
   restDisplacementThreshold: 10,
   restSpeedThreshold: 10,
 };
