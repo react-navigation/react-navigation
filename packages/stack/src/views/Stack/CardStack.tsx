@@ -555,6 +555,7 @@ export class CardStack extends React.Component<Props, State> {
           currentGesture,
           nextGesture,
           previousGesture,
+          isRTL,
         ],
       };
 
