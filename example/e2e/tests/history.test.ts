@@ -694,3 +694,121 @@ test('adds and removes browser history entry when drawer is opened and closed', 
   await expect(overlay).toBeVisible();
   await expect(page).toHaveURL('/');
 });
+
+test('returns to the first article after more than 50 navigations', async ({
+  page,
+}) => {
+  await page.goto('/stack-prevent-remove/article/gandalf');
+
+  const buttonPushInput = page.getByRole('button', { name: 'Push Input' });
+  const buttonPushArticle = page.getByRole('button', { name: 'Push Article' });
+
+  for (let i = 0; i < 27; i++) {
+    await buttonPushInput.click();
+
+    await expect(page).toHaveURL('/stack-prevent-remove/input');
+
+    await buttonPushArticle.click();
+
+    await expect(page).toHaveURL('/stack-prevent-remove/article');
+  }
+
+  await buttonPushInput.click();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/input');
+
+  await page.goBack();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/article');
+
+  await page.getByRole('button', { name: 'Pop to top' }).click();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/article/gandalf');
+  await expect(page.getByText('Gandalf', { exact: true })).toBeVisible();
+
+  await page.goBack();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/article/gandalf');
+
+  await buttonPushInput.click();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/input');
+
+  await buttonPushArticle.click();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/article');
+
+  await page.getByRole('button', { name: 'Pop to top' }).click();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/article/gandalf');
+
+  await page.goBack();
+
+  await expect(page).toHaveURL('/stack-prevent-remove/article/gandalf');
+});
+
+test('keeps earlier history when returning to a cached page', async ({
+  browserName,
+  playwright,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Requires back-forward cache restoration in full headless Chromium'
+  );
+
+  // FIXME: the default launch options disable the back-forward cache in Chromium,
+  // So we launch a separate browser for this test.
+  await using browser = await playwright.chromium.launch({
+    channel: 'chromium',
+    ignoreDefaultArgs: ['--disable-back-forward-cache'],
+  });
+
+  const page = await browser.newPage();
+
+  await page.addInitScript(() => {
+    window.addEventListener('pageshow', (event) => {
+      document.documentElement.dataset.restored = String(event.persisted);
+    });
+  });
+
+  await page.goto('/components-link/article/gandalf');
+
+  const buttonPushParams = page.getByRole('button', { name: 'Push params' });
+
+  for (let i = 0; i < 4; i++) {
+    await buttonPushParams.click();
+
+    await expect(page).toHaveURL('/components-link/article/babel-fish');
+
+    await buttonPushParams.click();
+
+    await expect(page).toHaveURL('/components-link/article/gandalf');
+  }
+
+  await page.evaluate(() => window.history.go(-7));
+
+  await expect(page).toHaveURL('/components-link/article/babel-fish');
+  await expect(
+    page.getByRole('heading', { name: 'Article by Babel fish' })
+  ).toBeVisible();
+
+  await page.goto('/components-link/albums');
+
+  await expect(page.getByRole('heading', { name: 'Albums' })).toBeVisible();
+
+  await page.goBack({ waitUntil: 'commit' });
+
+  await expect(page.locator('html')).toHaveAttribute('data-restored', 'true');
+  await expect(page).toHaveURL('/components-link/article/babel-fish');
+
+  await page.getByRole('link', { name: 'Go back' }).click();
+
+  await expect(page).toHaveURL('/components-link/article/gandalf');
+  await expect(
+    page.getByRole('heading', { name: 'Article by Gandalf' })
+  ).toBeVisible();
+
+  await page.goForward({ waitUntil: 'commit' });
+
+  await expect(page).toHaveURL('/components-link/article/babel-fish');
+});
