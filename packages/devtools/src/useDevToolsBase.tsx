@@ -75,11 +75,18 @@ export function useDevToolsBase(
 
     try {
       const url = new URL(urlMatch[0]);
+
+      const controller = new AbortController();
+
+      // Use a timeout instead of `AbortSignal.timeout` for older React Native versions
+      setTimeout(() => controller.abort(), 10000);
+
       const result: StackResult = await fetch(
         `${url.protocol}//${url.host}/symbolicate`,
         {
           method: 'POST',
           body: JSON.stringify({ stack: frames }),
+          signal: controller.signal,
         }
       ).then((res) => res.json());
 
@@ -115,6 +122,11 @@ export function useDevToolsBase(
   const pendingPromiseRef = React.useRef<Promise<void>>(Promise.resolve());
 
   const send = React.useCallback((data: ResultData) => {
+    const symbolicated =
+      'stack' in data && data.stack
+        ? symbolicate(data.stack).catch(() => undefined)
+        : undefined;
+
     // We need to make sure that our callbacks executed in the same order
     // So we add check if the last promise is settled before sending the next one
     pendingPromiseRef.current = pendingPromiseRef.current
@@ -124,13 +136,7 @@ export function useDevToolsBase(
       .then(async () => {
         // eslint-disable-next-line promise/always-return
         if ('stack' in data && data.stack) {
-          let stack: string | undefined;
-
-          try {
-            stack = await symbolicate(data.stack);
-          } catch (err) {
-            // Ignore errors from symbolicate
-          }
+          const stack = await symbolicated;
 
           callbackRef.current({ ...data, stack });
         } else {
