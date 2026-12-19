@@ -50,7 +50,30 @@ export type ScreenConfigWithParent<
   >;
 };
 
+// FIXME: in unoptimized hermes, v8 development mode etc,
+// closures can keep their scope alive, so we extract these functions outside
 const createRender = (element: React.JSX.Element) => () => element;
+
+const createClearOptions =
+  <T,>(
+    setOptions: (cb: (o: Record<string, T>) => Record<string, T>) => void,
+    key: string
+  ) =>
+  () =>
+    setOptions((o) => {
+      if (key in o) {
+        const { [key]: _, ...rest } = o;
+        return rest;
+      }
+
+      return o;
+    });
+
+const createCacheUpdate =
+  <T,>(cache: { current: T }, next: T) =>
+  () => {
+    cache.current = next;
+  };
 
 type ScreenLayout<ScreenOptions extends {}> = (props: {
   route: RouteProp<ParamListBase, string>;
@@ -278,15 +301,7 @@ export function useDescriptors<
       throw new Error(`Couldn't find a screen named '${route.name}'.`);
     }
 
-    const clearOptions = () =>
-      setOptions((o) => {
-        if (route.key in o) {
-          const { [route.key]: _, ...rest } = o;
-          return rest;
-        }
-
-        return o;
-      });
+    const clearOptions = createClearOptions(setOptions, route.key);
 
     let element = (
       <SceneView
@@ -326,17 +341,9 @@ export function useDescriptors<
   const next: DescriptorCache<State, ScreenOptions, EventMap, ActionHelpers> =
     {};
 
-  const descriptors = cachedRoutes.reduce<
-    Record<
-      string,
-      DescriptorCache<
-        State,
-        ScreenOptions,
-        EventMap,
-        ActionHelpers
-      >[string]['descriptor']
-    >
-  >((acc, route, i) => {
+  const descriptors: Record<string, (typeof next)[string]['descriptor']> = {};
+
+  for (const [i, route] of cachedRoutes.entries()) {
     const navigation = navigations[route.key];
     const overrides = options[route.key];
 
@@ -384,9 +391,9 @@ export function useDescriptors<
       isRecordEqual(previous.descriptor.options, customOptions)
     ) {
       next[route.key] = previous;
-      acc[route.key] = previous.descriptor;
+      descriptors[route.key] = previous.descriptor;
 
-      return acc;
+      continue;
     }
 
     const element = render(
@@ -404,18 +411,14 @@ export function useDescriptors<
       options: customOptions,
     };
 
-    acc[route.key] = descriptor;
+    descriptors[route.key] = descriptor;
     next[route.key] = {
       descriptor,
       deps,
     };
+  }
 
-    return acc;
-  }, {});
-
-  React.useInsertionEffect(() => {
-    cache.current = next;
-  });
+  React.useInsertionEffect(createCacheUpdate(cache, next));
 
   return descriptors;
 }
