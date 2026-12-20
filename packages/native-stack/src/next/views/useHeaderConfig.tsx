@@ -27,7 +27,6 @@ export type HeaderConfigResult = {
 };
 
 // Android calls hooks, so all platform implementations use the same hook name.
-// eslint-disable-next-line @eslint-react/no-unnecessary-use-prefix
 export function useHeaderConfig({
   headerLeftElement,
 }: HeaderConfigOptions): HeaderConfigResult {

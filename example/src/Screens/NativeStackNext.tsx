@@ -1180,8 +1180,8 @@ const ActivityStatesScreen = () => {
   return (
     <View style={styles.content}>
       <Text style={styles.note}>
-        Push the detail screen and come back. With 'unmount', this screen is
-        unmounted while inactive, so the counter resets.
+        Push the detail screen and come back. With &apos;unmount&apos;, this
+        screen is unmounted while inactive, so the counter resets.
       </Text>
       <Text style={styles.text}>
         Mounted at {mountedAt.toLocaleTimeString()}

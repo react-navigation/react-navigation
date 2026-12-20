@@ -395,7 +395,7 @@ function getAndroidToolbarMenuElementOptions(
     condensedLabel,
     tooltip,
     icon,
-    iconTintColor: _iconTintColor,
+    iconTintColor: _,
     iconTintColorPressed,
     iconTintColorFocused,
     iconTintColorDisabled,
