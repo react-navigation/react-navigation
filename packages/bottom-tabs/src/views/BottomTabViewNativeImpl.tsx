@@ -631,6 +631,7 @@ const TabScene = React.memo(function TabScene({
 
   const {
     title,
+    animation,
     tabBarLabel,
     tabBarLabelPositionAdjustment,
     tabBarSelectionEnabled,
@@ -764,6 +765,7 @@ const TabScene = React.memo(function TabScene({
       preventNativeSelection={tabBarSelectionEnabled === false}
       badgeValue={tabBarBadge?.toString()}
       title={tabTitle}
+      animation={animation === 'none' ? 'none' : 'default'}
       style={{ backgroundColor: colors.background }}
       specialEffects={{
         repeatedTabSelection: {

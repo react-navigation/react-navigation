@@ -166,6 +166,9 @@ export type NativeStackNavigationOptions = {
    * Style object for header back title. Supported properties:
    * - fontFamily
    * - fontSize
+   * - letterSpacing
+   *
+   * On iOS, `letterSpacing` only applies when `fontFamily` or `fontSize` is also set.
    *
    * Only supported on iOS and Web.
    *
@@ -175,6 +178,7 @@ export type NativeStackNavigationOptions = {
     | StyleProp<{
         fontFamily?: string | undefined;
         fontSize?: number | undefined;
+        letterSpacing?: number | undefined;
       }>
     | undefined;
   /**
@@ -241,6 +245,7 @@ export type NativeStackNavigationOptions = {
    * - fontSize
    * - fontWeight
    * - color
+   * - letterSpacing
    *
    * Only supported on iOS.
    *
@@ -248,7 +253,10 @@ export type NativeStackNavigationOptions = {
    */
   headerLargeTitleStyle?:
     | StyleProp<
-        Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight' | 'color'>
+        Pick<
+          TextStyle,
+          'fontFamily' | 'fontSize' | 'fontWeight' | 'color' | 'letterSpacing'
+        >
       >
     | undefined;
   /**
@@ -286,6 +294,68 @@ export type NativeStackNavigationOptions = {
    * @platform ios
    */
   headerBlurEffect?: ScreenStackHeaderConfigProps['blurEffect'] | undefined;
+  /**
+   * When the header minimizes in response to scrolling.
+   *
+   * Supported values:
+   * - `automatic`: the system decides when to minimize the header
+   * - `never`: the header doesn't minimize
+   * - `onScrollDown`: the header minimizes when scrolling down
+   * - `onScrollUp`: the header minimizes when scrolling up
+   *
+   * Defaults to `automatic` if the header is translucent, and `never` otherwise.
+   *
+   * Only available from iOS 27.0 and later.
+   *
+   * Read more: https://developer.apple.com/documentation/uikit/uibarminimizationbehavior
+   *
+   * @platform ios
+   */
+  headerMinimizeBehavior?:
+    | 'automatic'
+    | 'never'
+    | 'onScrollDown'
+    | 'onScrollUp'
+    | undefined;
+  /**
+   * When a minimized header expands again.
+   *
+   * Only applies if `headerMinimizeBehavior` is set to `onScrollDown`.
+   *
+   * Supported values:
+   * - `automatic`: the header expands when the scroll direction changes
+   * - `atScrollEdge`: the header expands only when the content is scrolled back to the top
+   *
+   * Defaults to `automatic`.
+   *
+   * Only available from iOS 27.0 and later.
+   *
+   * Read more: https://developer.apple.com/documentation/uikit/uibarminimizationrestorationbehavior
+   *
+   * @platform ios
+   */
+  headerMinimizeRestoreBehavior?: 'automatic' | 'atScrollEdge' | undefined;
+  /**
+   * Whether the safe area changes while the header minimizes.
+   *
+   * Supported values:
+   * - `automatic`: the system decides
+   * - `enabled`: the safe area shrinks with the header, so the content moves up into the freed space
+   * - `disabled`: the safe area stays the same, so the content doesn't move
+   *
+   * Defaults to `automatic`.
+   *
+   * Only available from iOS 27.0 and later.
+   *
+   * Read more: https://developer.apple.com/documentation/uikit/uibarminimizationsafeareaadjustment
+   *
+   * @platform ios
+   */
+  headerMinimizeSafeAreaAdjustment?:
+    | 'automatic'
+    | 'enabled'
+    | 'disabled'
+    | undefined;
   /**
    * Tint color for the header. Changes the color of back button and title.
    */
@@ -386,10 +456,14 @@ export type NativeStackNavigationOptions = {
    * - fontSize
    * - fontWeight
    * - color
+   * - letterSpacing
    */
   headerTitleStyle?:
     | StyleProp<
-        Pick<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight' | 'color'>
+        Pick<
+          TextStyle,
+          'fontFamily' | 'fontSize' | 'fontWeight' | 'color' | 'letterSpacing'
+        >
       >
     | undefined;
   /**
@@ -682,6 +756,22 @@ export type NativeStackNavigationOptions = {
    */
   sheetCornerRadius?: number | undefined;
   /**
+   * The material rendered behind the content of the sheet.
+   *
+   * Only applies when `presentation` is set to `formSheet`.
+   *
+   * Supported values:
+   * - `automatic`: the system default for sheets, e.g. Liquid Glass on iOS 26
+   * - `color`: a solid fill with the background color of the screen, which makes the sheet opaque
+   *
+   * Defaults to `automatic`.
+   *
+   * Only available from iOS 26.1 and later.
+   *
+   * @platform ios
+   */
+  sheetBackgroundEffect?: 'automatic' | 'color' | undefined;
+  /**
    * Index of the detent the sheet should expand to after being opened.
    * Works only when `stackPresentation` is set to `formSheet`.
    *
@@ -853,6 +943,7 @@ type SharedHeaderItem = {
         fontSize?: number | undefined;
         fontWeight?: string | undefined;
         color?: ColorValue | undefined;
+        letterSpacing?: number | undefined;
       }
     | undefined;
   /**
@@ -903,6 +994,25 @@ type SharedHeaderItem = {
    * Read more: https://developer.apple.com/documentation/uikit/uibarbuttonitem/identifier
    */
   identifier?: string | undefined;
+  /**
+   * Whether the item can be shown in horizontal bars, vertical bars, or both.
+   *
+   * Supported values:
+   * - `automatic`: the system decides which bars the item supports based on its content
+   * - `horizontalOnly`: the item supports only horizontal bars, and is hidden when there is no horizontal bar
+   * - `verticalPreferred`: the item supports both, and is shown in the vertical bar when both bars are shown
+   *
+   * Defaults to `automatic`.
+   *
+   * Only available from iOS 27.1 and later.
+   *
+   * Read more: https://developer.apple.com/documentation/uikit/uibarbuttonitem/axisbehavior-swift.property
+   */
+  axisBehavior?:
+    | 'automatic'
+    | 'horizontalOnly'
+    | 'verticalPreferred'
+    | undefined;
   /**
    * Priority used when the items don't fit in the header.
    * Items with lower priority are moved to the overflow menu first.
