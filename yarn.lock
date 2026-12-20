@@ -5407,7 +5407,7 @@ __metadata:
     react-native: "npm:0.88.1"
     react-native-builder-bob: "npm:^0.44.1"
     react-native-safe-area-context: "npm:~5.11.1"
-    react-native-screens: "npm:^4.30.1"
+    react-native-screens: "npm:^4.31.0"
     react-test-renderer: "npm:19.3.0"
     sf-symbols-typescript: "npm:^2.1.0"
     typescript: "npm:~6.0.3"
@@ -5482,7 +5482,7 @@ __metadata:
     react-native-gesture-handler: "npm:^3.5.0"
     react-native-reanimated: "npm:4.7.1"
     react-native-safe-area-context: "npm:~5.11.1"
-    react-native-screens: "npm:^4.30.1"
+    react-native-screens: "npm:^4.31.0"
     react-native-worklets: "npm:0.13.1"
     react-test-renderer: "npm:19.3.0"
     typescript: "npm:~6.0.3"
@@ -5572,7 +5572,7 @@ __metadata:
     react-native-pager-view: "npm:^10.0.0"
     react-native-reanimated: "npm:4.7.1"
     react-native-safe-area-context: "npm:~5.11.1"
-    react-native-screens: "npm:^4.30.1"
+    react-native-screens: "npm:^4.31.0"
     react-native-web: "npm:~0.21.4"
     react-native-worklets: "npm:0.13.1"
     react-refresh: "npm:^0.14.2"
@@ -5627,7 +5627,7 @@ __metadata:
     react-native: "npm:0.88.1"
     react-native-builder-bob: "npm:^0.44.1"
     react-native-safe-area-context: "npm:~5.11.1"
-    react-native-screens: "npm:^4.30.1"
+    react-native-screens: "npm:^4.31.0"
     react-test-renderer: "npm:19.3.0"
     sf-symbols-typescript: "npm:^2.1.0"
     typescript: "npm:~6.0.3"
@@ -5696,7 +5696,7 @@ __metadata:
     react-native-builder-bob: "npm:^0.44.1"
     react-native-gesture-handler: "npm:^3.5.0"
     react-native-safe-area-context: "npm:~5.11.1"
-    react-native-screens: "npm:^4.30.1"
+    react-native-screens: "npm:^4.31.0"
     react-test-renderer: "npm:19.3.0"
     typescript: "npm:~6.0.3"
     use-latest-callback: "npm:^0.2.4"
@@ -15182,16 +15182,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-screens@npm:^4.30.1":
-  version: 4.30.1
-  resolution: "react-native-screens@npm:4.30.1"
+"react-native-screens@npm:^4.31.0":
+  version: 4.31.0
+  resolution: "react-native-screens@npm:4.31.0"
   dependencies:
     react-freeze: "npm:^1.0.0"
     warn-once: "npm:^0.1.0"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/e5ded425ece1819d56fa84dacffa30178a9b9af1e9350ae99f3b78a9cb21795886c6f74ca1fe1b89e7bb65a56733246c40bf57d5b470d9d7bbf10ad0fa117690
+  checksum: 10c0/ef07f465effe2317cc35ea7061a7e2a266f3c6adf06b294cb1c4cfdd1694c5a23a91a85f87fa985de7a57f0452b341c0b5b11ea91109d1ef7085d91bef131977
   languageName: node
   linkType: hard
 

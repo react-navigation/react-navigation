@@ -200,6 +200,7 @@ const SceneView = React.memo(function SceneView({
     sheetLargestUndimmedDetentIndex = -1,
     sheetGrabberVisible = false,
     sheetCornerRadius = -1.0,
+    sheetBackgroundEffect,
     sheetElevation = 24,
     sheetExpandsWhenScrolledToEdge = true,
     sheetInitialDetentIndex = 0,
@@ -461,6 +462,7 @@ const SceneView = React.memo(function SceneView({
         sheetGrabberVisible={sheetGrabberVisible}
         sheetInitialDetentIndex={sheetInitialDetentIndex}
         sheetCornerRadius={sheetCornerRadius}
+        sheetBackgroundEffect={sheetBackgroundEffect}
         sheetElevation={sheetElevation}
         sheetExpandsWhenScrolledToEdge={sheetExpandsWhenScrolledToEdge}
         sheetShouldOverflowTopInset={sheetShouldOverflowTopInset}

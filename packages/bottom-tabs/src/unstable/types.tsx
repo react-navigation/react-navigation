@@ -142,6 +142,15 @@ export type NativeBottomTabNavigationOptions = NativeHeaderOptions & {
   title?: string;
 
   /**
+   * How the screen animates when switching tabs.
+   *
+   * Defaults to `fade`. Use `none` to switch without an animation.
+   *
+   * @platform ios
+   */
+  animation?: 'none' | 'fade';
+
+  /**
    * Uses iOS built-in tab bar items with standard iOS styling and localized titles.
    *
    * The `tabBarIcon` and `tabBarLabel` options override the icon and label from the system item.
