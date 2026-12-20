@@ -1,0 +1,50 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..1dcc25625674f03adcf2111175efeb2aa3aaef02
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,31 @@
++// swift-tools-version: 6.0
++
++import PackageDescription
++
++let package = Package(
++    name: "react-native-nano-icons",
++    platforms: [.iOS("16.4")],
++    products: [
++        .library(name: "react-native-nano-icons", targets: ["react-native-nano-icons"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "react-native-nano-icons",
++            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
++            path: ".",
++            // FIXME: `pod ipc spec` can't evaluate this podspec because it calls `add_dependency(...)`.
++            // React Native falls back to a regex parser that skips the C++ sources
++            // under `common/cpp`. This hand-written manifest includes those sources.
++            sources: ["ios", "common/cpp"],
++            publicHeadersPath: "ios",
++            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("common/cpp"), .headerSearchPath("ios")],
++            cxxSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("common/cpp"), .headerSearchPath("ios"), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/package.json b/package.json
+index 2758df7b1d8fe16b2ff83166d9a454b7577721ef..52e73a4e13a1c51b37a15a8e01bb343460ea32c3 100644
+--- a/package.json
++++ b/package.json
+@@ -221,5 +221,8 @@
+         }
+       }
+     }
++  },
++  "swiftpmConfig": {
++    "name": "react-native-nano-icons"
+   }
+ }

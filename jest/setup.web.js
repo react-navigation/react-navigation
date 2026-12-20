@@ -27,6 +27,10 @@ const install = () => {
   globalThis.history = dom.window.history;
   globalThis.navigator = dom.window.navigator;
 
+  // React Native Web dispatches `CustomEvent` for hover events,
+  // and jsdom rejects events created with Node's own `CustomEvent`
+  globalThis.CustomEvent = dom.window.CustomEvent;
+
   globalThis.ResizeObserver = class ResizeObserver {
     observe() {}
     unobserve() {}

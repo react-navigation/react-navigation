@@ -16,9 +16,9 @@
     "@expo-google-fonts/outfit": "^0.4.3",
     "@expo-google-fonts/roboto-slab": "^0.4.2",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
-    "@expo/dom-webview": "~58.0.2",
+    "@expo/dom-webview": "~59.0.0",
     "@expo/react-native-action-sheet": "^4.1.1",
-    "@react-native-async-storage/async-storage": "3.1.1",
+    "@react-native-async-storage/async-storage": "3.2.1",
     "@react-native-vector-icons/common": "^14.0.0",
     "@react-native-vector-icons/feather": "^14.0.0",
     "@react-native-vector-icons/ionicons": "^14.0.0",
@@ -32,43 +32,43 @@
     "@react-navigation/native-stack": "workspace:^",
     "@react-navigation/stack": "workspace:^",
     "@tanstack/react-query": "^5.106.1",
-    "expo": "58.0.23",
-    "expo-asset": "~58.0.20",
-    "expo-blur": "~58.0.5",
-    "expo-font": "~58.0.11",
-    "expo-linking": "~58.0.16",
-    "expo-splash-screen": "~58.0.13",
-    "expo-status-bar": "~58.0.4",
-    "expo-updates": "~58.0.21",
+    "expo": "59.0.3",
+    "expo-asset": "~59.0.1",
+    "expo-blur": "~59.0.1",
+    "expo-font": "~59.0.1",
+    "expo-linking": "~59.0.0",
+    "expo-splash-screen": "~59.0.2",
+    "expo-status-bar": "~59.0.0",
+    "expo-updates": "~59.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.89.1",
     "react-native-drawer-layout": "workspace:^",
-    "react-native-gesture-handler": "^3.5.0",
+    "react-native-gesture-handler": "~3.5.1",
     "react-native-nano-icons": "^1.1.0",
-    "react-native-pager-view": "^10.0.0",
-    "react-native-reanimated": "4.7.1",
+    "react-native-pager-view": "10.0.3",
+    "react-native-reanimated": "4.8.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "^4.31.0",
-    "react-native-showtime": "^0.0.5",
+    "react-native-showtime": "^0.1.0",
     "react-native-tab-view": "workspace:^",
-    "react-native-web": "~0.21.4",
-    "react-native-worklets": "0.13.1",
+    "react-native-web": "0.22.0",
+    "react-native-worklets": "0.14.1",
     "standard-navigation": "^0.0.9"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/plugin-transform-strict-mode": "^7.29.7",
-    "@expo/metro-config": "~58.0.21",
+    "@expo/metro-config": "~59.0.3",
     "@playwright/test": "^1.64.1",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "arktype": "^2.2.9",
-    "babel-preset-expo": "~58.0.24",
+    "babel-preset-expo": "~59.0.3",
     "expect-type": "^1.4.0",
     "expo-build-disk-cache": "^0.8.0",
-    "metro-config": "0.87.3",
+    "metro-config": "0.88.2",
     "react-native-builder-bob": "^0.44.2",
     "react-native-monorepo-config": "^0.4.0",
     "typescript": "^7.1.2",
@@ -129,6 +129,13 @@
             1
           ]
         }
+      ]
+    }
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "@react-native-async-storage/async-storage"
       ]
     }
   }

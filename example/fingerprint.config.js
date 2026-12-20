@@ -4,5 +4,8 @@ const {
 
 /** @type {import('expo/fingerprint').Config} */
 module.exports = {
-  extraSources: nanoIconsFingerprintSources(__dirname),
+  extraSources: [
+    ...nanoIconsFingerprintSources(__dirname),
+    { type: 'dir', filePath: '../patches', reasons: ['patches'] },
+  ],
 };

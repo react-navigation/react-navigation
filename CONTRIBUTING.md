@@ -73,7 +73,7 @@ CI=1 pnpm example e2e:web
 
 Before running native e2e tests:
 
-- Start the Emulator or Simulator and install the Expo Go app.
+- Start the emulator or simulator, then run `pnpm example ios --no-bundler` or `pnpm example android --no-bundler` to install the example app.
 - Start the Metro server with `pnpm example start`.
 
 Then run the agent-device tests by:
@@ -105,7 +105,7 @@ Our pre-commit hooks verify linting, formatting, type checking, and tests when c
 
 The `package.json` file contains various scripts for common tasks:
 
-- `pnpm install`: setup project by installing all dependencies and pods.
+- `pnpm install`: set up the project by installing all dependencies.
 - `pnpm typecheck`: type-check files with TypeScript.
 - `pnpm lint`: lint files with Oxlint.
 - `pnpm format`: format files with Oxfmt.

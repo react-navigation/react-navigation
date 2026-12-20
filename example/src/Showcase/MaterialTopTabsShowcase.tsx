@@ -25,6 +25,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import food01 from '../../assets/showcase/food/food-01.jpg';
 import food02 from '../../assets/showcase/food/food-02.jpg';
@@ -414,8 +415,18 @@ const RecipeCard = ({
 
 const CardGrid = ({ items }: { items: Recipe[] }) => {
   const dimensions = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
-  const availableWidth = dimensions.width - SPACING_XL * 2;
+  // On iOS, with `contentInsetAdjustmentBehavior="automatic"`, the space
+  // at each horizontal edge of the scroll view's content is the larger of
+  // the specified padding and the safe area inset (for example, in landscape).
+  const availableWidth =
+    Platform.OS === 'ios'
+      ? dimensions.width -
+        Math.max(insets.left, SPACING_XL) -
+        Math.max(insets.right, SPACING_XL)
+      : dimensions.width - SPACING_XL * 2;
+
   const numColumns = Math.max(1, Math.floor(availableWidth / 160));
   const itemWidth =
     (availableWidth - (numColumns - 1) * SPACING_M) / numColumns;

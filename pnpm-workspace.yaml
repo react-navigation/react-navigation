@@ -7,3 +7,5 @@ allowBuilds:
   core-js: false
   esbuild: false
   unrs-resolver: false
+patchedDependencies:
+  react-native-nano-icons@1.1.0: patches/react-native-nano-icons@1.1.0.patch

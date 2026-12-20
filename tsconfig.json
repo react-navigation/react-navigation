@@ -27,5 +27,9 @@
     "types": ["node"],
     "verbatimModuleSyntax": true
   },
-  "exclude": ["packages/*/lib", "example/__typechecks__/standalone"]
+  "exclude": [
+    "packages/*/lib",
+    "example/__typechecks__/standalone",
+    "example/ios"
+  ]
 }

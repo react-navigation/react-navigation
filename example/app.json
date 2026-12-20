@@ -18,7 +18,8 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "org.reactnavigation.playground",
-      "icon": "./assets/icon.icon"
+      "icon": "./assets/icon.icon",
+      "useCocoaPods": false
     },
     "web": {
       "bundler": "metro"

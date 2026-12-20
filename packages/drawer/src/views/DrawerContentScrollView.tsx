@@ -19,6 +19,7 @@ const SPACING = 12;
 
 export function DrawerContentScrollView({
   contentInsetAdjustmentBehavior = 'automatic',
+  contentInset,
   contentContainerStyle,
   style,
   children,
@@ -34,11 +35,27 @@ export function DrawerContentScrollView({
       ? drawerPosition === 'left'
       : drawerPosition === 'right';
 
+  const isInsetAutomatic =
+    Platform.OS === 'ios' && contentInsetAdjustmentBehavior !== 'never';
+
+  const { paddingTop = SPACING, paddingBottom = SPACING } =
+    StyleSheet.flatten(contentContainerStyle) ?? {};
+
+  const isBottomInset = isInsetAutomatic && typeof paddingBottom === 'number';
+
   return (
     <ScrollView
       {...rest}
       ref={ref}
       contentInsetAdjustmentBehavior={contentInsetAdjustmentBehavior}
+      contentInset={
+        isBottomInset
+          ? {
+              ...contentInset,
+              bottom: (contentInset?.bottom ?? 0) + paddingBottom,
+            }
+          : contentInset
+      }
       contentContainerStyle={[
         {
           paddingTop:
@@ -53,14 +70,23 @@ export function DrawerContentScrollView({
             (isRight ? Platform.select({ ios: 0, default: insets.right }) : 0),
         },
         contentContainerStyle,
+        // FIXME: Since React Native 0.89, on iOS, the vertical padding of the content
+        // counts toward the inset when the window's safe area alone makes it up,
+        // but still adds to it under a navigation bar or a tab bar.
+        // So the top spacing is a margin on a view in the content, and the bottom
+        // spacing is a content inset, which UIKit adds on top of the automatic inset,
+        // and React Native leaves out when it adjusts the padding for the inset.
+        isInsetAutomatic && { paddingTop: 0 },
+        isBottomInset && { paddingBottom: 0 },
       ]}
       style={[styles.container, style]}
     >
-      {Platform.OS === 'ios' && contentInsetAdjustmentBehavior !== 'never' && (
+      {isInsetAutomatic && (
         <UNSTABLE_LayoutRegionView
           region="safeArea"
           cornerAdaptation="vertical"
           edges={{ top: 'additive' }}
+          style={{ marginTop: paddingTop ?? undefined }}
         />
       )}
       {children}

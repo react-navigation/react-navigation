@@ -167,7 +167,18 @@ const AlbumsScreen = () => {
   const { colors, fonts } = useTheme();
   const navigation = useNavigation('AlbumsHome');
   const dimensions = useWindowDimensions();
-  const availableWidth = dimensions.width - SPACING_M * 2;
+  const insets = useSafeAreaInsets();
+
+  // On iOS, with `contentInsetAdjustmentBehavior="automatic"`, the space
+  // at each horizontal edge of the scroll view's content is the larger of
+  // the specified padding and the safe area inset (for example, in landscape).
+  const availableWidth =
+    Platform.OS === 'ios'
+      ? dimensions.width -
+        Math.max(insets.left, SPACING_M) -
+        Math.max(insets.right, SPACING_M)
+      : dimensions.width - SPACING_M * 2;
+
   const numColumns = Math.max(1, Math.floor(availableWidth / 150));
   const itemSize = (availableWidth - (numColumns - 1) * SPACING_M) / numColumns;
 
@@ -353,15 +364,21 @@ const SearchScreenContent = () => {
   const navigation = useNavigation('SearchHome');
   const [query, setQuery] = React.useState('');
   const dimensions = useWindowDimensions();
+  const insets = useSafeAreaInsets();
 
-  const searchPadding = SPACING_L * 2;
-  const genreColumns = Math.max(
-    2,
-    Math.floor((dimensions.width - searchPadding) / 170)
-  );
+  // On iOS, with `contentInsetAdjustmentBehavior="automatic"`, the space
+  // at each horizontal edge of the scroll view's content is the larger of
+  // the specified padding and the safe area inset (for example, in landscape).
+  const availableWidth =
+    Platform.OS === 'ios'
+      ? dimensions.width -
+        Math.max(insets.left, SPACING_L) -
+        Math.max(insets.right, SPACING_L)
+      : dimensions.width - SPACING_L * 2;
+
+  const genreColumns = Math.max(2, Math.floor(availableWidth / 170));
   const genreCardWidth =
-    (dimensions.width - searchPadding - (genreColumns - 1) * SPACING_M) /
-    genreColumns;
+    (availableWidth - (genreColumns - 1) * SPACING_M) / genreColumns;
 
   React.useLayoutEffect(() => {
     navigation.setOptions({

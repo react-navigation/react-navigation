@@ -21,9 +21,6 @@ jobs:
     concurrency:
       group: ${{ github.workflow_ref }}-${{ github.ref }}
       cancel-in-progress: true
-    env:
-      USE_CCACHE: 1
-      CCACHE_COMPILERCHECK: content
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -57,59 +54,38 @@ jobs:
           xcode-version: ${{ env.XCODE_VERSION }}
 
       - parallel:
-          - name: Install build dependencies
-            if: steps.restore-debug-build.outputs.cache-hit != 'true'
-            run: brew install ccache
-
-          - name: Cache CocoaPods
+          - name: Cache React Native SPM artifacts
             if: steps.restore-debug-build.outputs.cache-hit != 'true'
             uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
             with:
-              path: |
-                example/ios/Pods
-                ~/.cocoapods
-                ~/Library/Caches/CocoaPods
-              key: ios-pods-${{ runner.os }}-${{ steps.calculate-fingerprint.outputs.fingerprint }}
-              restore-keys: |
-                ios-pods-${{ runner.os }}-
+              path: ~/Library/Caches/ReactNative/spm-artifacts
+              key: ios-spm-artifacts-${{ runner.os }}-${{ hashFiles('example/node_modules/react-native/package.json') }}
 
           - name: Cache DerivedData
             if: steps.restore-debug-build.outputs.cache-hit != 'true'
             uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
             with:
-              path: example/ios/build
-              key: ios-deriveddata-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ steps.calculate-fingerprint.outputs.fingerprint }}
+              path: example/build/ios-deriveddata
+              key: ios-spm-deriveddata-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ steps.calculate-fingerprint.outputs.fingerprint }}
               restore-keys: |
-                ios-deriveddata-${{ runner.os }}-${{ env.XCODE_VERSION }}-
-                ios-deriveddata-${{ runner.os }}-
-
-          - name: Cache ccache
-            if: steps.restore-debug-build.outputs.cache-hit != 'true'
-            uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-            with:
-              path: ~/.ccache
-              key: ios-ccache-${{ runner.os }}-${{ env.XCODE_VERSION }}-${{ steps.calculate-fingerprint.outputs.fingerprint }}
-              restore-keys: |
-                ios-ccache-${{ runner.os }}-${{ env.XCODE_VERSION }}-
-                ios-ccache-${{ runner.os }}-
-
-      - name: Set ccache directory
-        if: steps.restore-debug-build.outputs.cache-hit != 'true'
-        run: |
-          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+                ios-spm-deriveddata-${{ runner.os }}-${{ env.XCODE_VERSION }}-
+                ios-spm-deriveddata-${{ runner.os }}-
 
       - name: Build iOS App
         if: steps.restore-debug-build.outputs.cache-hit != 'true'
         run: |
           pnpm expo prebuild --platform ios
+
+          # FIXME: Omit `-sdk iphonesimulator` so the `ExpoModulesMacros` Swift macro
+          # tool builds for the macOS host. With the flag, the tool builds for the
+          # simulator and the build fails when the compiler runs it.
           xcodebuild ONLY_ACTIVE_ARCH=YES \
-            -workspace ios/ReactNavigationExample.xcworkspace \
+            -project ios/ReactNavigationExample.xcodeproj \
             -UseNewBuildSystem=YES \
             -scheme ReactNavigationExample \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
-            -sdk iphonesimulator \
-            -derivedDataPath ios/build \
+            -derivedDataPath build/ios-deriveddata \
             -quiet
         working-directory: example
 
@@ -117,7 +93,7 @@ jobs:
         if: steps.restore-debug-build.outputs.cache-hit != 'true'
         run: |
           mkdir ios-debug-build
-          mv example/ios/build/Build/Products/Debug-iphonesimulator/ReactNavigationExample.app ios-debug-build/ios-debug.app
+          mv example/build/ios-deriveddata/Build/Products/Debug-iphonesimulator/ReactNavigationExample.app ios-debug-build/ios-debug.app
 
       - name: Store debug build in cache
         if: steps.restore-debug-build.outputs.cache-hit != 'true'

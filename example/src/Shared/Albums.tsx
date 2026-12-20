@@ -42,32 +42,42 @@ const COVERS = [
 export function Albums(props: Partial<ScrollViewProps>) {
   const dimensions = useWindowDimensions();
 
+  // The grid can be narrower than the window in a split view or when the
+  // scroll view has `contentInsetAdjustmentBehavior="automatic"` and its
+  // content gets safe area padding on iOS (for example, in landscape).
+  const [width, setWidth] = React.useState(dimensions.width);
+
   const ref = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   useScrollToTop(ref);
 
-  const itemSize = dimensions.width / Math.floor(dimensions.width / 150);
+  const itemSize = width / Math.max(1, Math.floor(width / 150));
 
   return (
-    <ScrollView ref={ref} contentContainerStyle={styles.content} {...props}>
-      {Array.from({ length: 5 }, () => COVERS)
-        .flat()
-        .map((source, i) => (
-          <View
-            // eslint-disable-next-line @eslint-react/no-array-index-key
-            key={i}
-            testID={`album-${i}`}
-            style={[
-              styles.item,
-              Platform.OS !== 'web' && {
-                height: itemSize,
-                width: itemSize,
-              },
-            ]}
-          >
-            <Image source={source} resizeMode="cover" style={styles.photo} />
-          </View>
-        ))}
+    <ScrollView ref={ref} {...props}>
+      <View
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        style={styles.content}
+      >
+        {Array.from({ length: 5 }, () => COVERS)
+          .flat()
+          .map((source, i) => (
+            <View
+              // eslint-disable-next-line @eslint-react/no-array-index-key
+              key={i}
+              testID={`album-${i}`}
+              style={[
+                styles.item,
+                Platform.OS !== 'web' && {
+                  height: itemSize,
+                  width: itemSize,
+                },
+              ]}
+            >
+              <Image source={source} resizeMode="cover" style={styles.photo} />
+            </View>
+          ))}
+      </View>
     </ScrollView>
   );
 }
