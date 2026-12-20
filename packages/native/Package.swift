@@ -24,7 +24,7 @@ let package = Package(
         ),
         .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
       ],
-      path: ".",
+      path: "ios",
       exclude: ["swift"],
       publicHeadersPath: "include",
       cxxSettings: [
@@ -40,7 +40,7 @@ let package = Package(
     .target(
       name: "ReactNavigationSwift",
       dependencies: ["ReactNavigation"],
-      path: "swift"
+      path: "ios/swift"
     ),
   ],
   cxxLanguageStandard: .cxx20
