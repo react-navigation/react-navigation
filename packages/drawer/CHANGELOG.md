@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.60](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%408.0.0-alpha.59...%40react-navigation%2Fdrawer%408.0.0-alpha.60) (2026-12-21)
+
+### Features
+
+* expose new react-native-screens options ([941fd69](https://github.com/react-navigation/react-navigation/commit/941fd69e5a426a1a971f3e38ccde23fb213883e0)) - by @satya164
+
 # [8.0.0-alpha.59](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%408.0.0-alpha.58...%40react-navigation%2Fdrawer%408.0.0-alpha.59) (2026-12-15)
 
 ### Bug Fixes

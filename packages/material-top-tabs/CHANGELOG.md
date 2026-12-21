@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.58](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fmaterial-top-tabs%408.0.0-alpha.57...%40react-navigation%2Fmaterial-top-tabs%408.0.0-alpha.58) (2026-12-21)
+
+**Note:** Version bump only for package @react-navigation/material-top-tabs
+
 # [8.0.0-alpha.57](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fmaterial-top-tabs%408.0.0-alpha.56...%40react-navigation%2Fmaterial-top-tabs%408.0.0-alpha.57) (2026-12-15)
 
 ### Bug Fixes

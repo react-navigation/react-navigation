@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.0.0-alpha.57](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%403.0.0-alpha.56...%40react-navigation%2Felements%403.0.0-alpha.57) (2026-12-21)
+
+### Bug Fixes
+
+* don't add top inset for modals ([1193486](https://github.com/react-navigation/react-navigation/commit/1193486ec77f9da119a6b8b50b4d9e855f6dadd1)) - by @satya164
+
+### Features
+
+* expose new react-native-screens options ([941fd69](https://github.com/react-navigation/react-navigation/commit/941fd69e5a426a1a971f3e38ccde23fb213883e0)) - by @satya164
+
 # [3.0.0-alpha.56](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%403.0.0-alpha.55...%40react-navigation%2Felements%403.0.0-alpha.56) (2026-12-15)
 
 ### Bug Fixes

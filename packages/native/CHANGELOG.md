@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.53](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%408.0.0-alpha.52...%40react-navigation%2Fnative%408.0.0-alpha.53) (2026-12-21)
+
+### Bug Fixes
+
+* fix persitence serializer ignoring parse without stringify ([f08d23c](https://github.com/react-navigation/react-navigation/commit/f08d23c89f62aca5893e068e3635f32081326669)) - by @satya164
+* keep memory history in sync with browser history limits ([9243b12](https://github.com/react-navigation/react-navigation/commit/9243b124ed02888a7dee33a460c5d234790185a3)) - by @satya164
+
 # [8.0.0-alpha.52](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%408.0.0-alpha.51...%40react-navigation%2Fnative%408.0.0-alpha.52) (2026-12-15)
 
 ### Bug Fixes

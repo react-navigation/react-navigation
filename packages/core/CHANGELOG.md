@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.43](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fcore%408.0.0-alpha.42...%40react-navigation%2Fcore%408.0.0-alpha.43) (2026-12-21)
+
+### Bug Fixes
+
+* avoid closures keeping objects alive in dev mode ([c427000](https://github.com/react-navigation/react-navigation/commit/c4270008f46ebc8ef08eafb90d70d6742e2538ba)) - by @satya164
+* avoid keeping previous descriptors alive in development ([#13366](https://github.com/react-navigation/react-navigation/issues/13366)) ([238ae95](https://github.com/react-navigation/react-navigation/commit/238ae95ab5807f068672212e3683a4c7b6ff56bf)) - by @yhpark
+
 # [8.0.0-alpha.42](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fcore%408.0.0-alpha.41...%40react-navigation%2Fcore%408.0.0-alpha.42) (2026-12-15)
 
 ### Bug Fixes

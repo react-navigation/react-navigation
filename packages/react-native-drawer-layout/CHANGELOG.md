@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [5.0.0-alpha.22](https://github.com/react-navigation/react-navigation/compare/react-native-drawer-layout%405.0.0-alpha.21...react-native-drawer-layout%405.0.0-alpha.22) (2026-12-21)
+
+**Note:** Version bump only for package react-native-drawer-layout
+
 # [5.0.0-alpha.21](https://github.com/react-navigation/react-navigation/compare/react-native-drawer-layout%405.0.0-alpha.20...react-native-drawer-layout%405.0.0-alpha.21) (2026-12-15)
 
 ### Bug Fixes
