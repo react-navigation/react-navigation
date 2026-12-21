@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.5.5](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%407.5.4...%40react-navigation%2Fnative%407.5.5) (2026-12-21)
+
+### Bug Fixes
+
+* keep memory history in sync with browser history limits ([1da59fb](https://github.com/react-navigation/react-navigation/commit/1da59fbcc8e05613a65e00eb631740d12c4f433c)) - by @satya164
+
 ## [7.5.4](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative%407.5.3...%40react-navigation%2Fnative%407.5.4) (2026-12-16)
 
 ### Bug Fixes

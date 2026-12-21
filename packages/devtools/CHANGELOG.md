@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.1.21](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdevtools%407.1.20...%40react-navigation%2Fdevtools%407.1.21) (2026-12-21)
+
+### Bug Fixes
+
+* prevent hanging symbolicate requests from blocking devtools events ([2ca4735](https://github.com/react-navigation/react-navigation/commit/2ca47354adde8179f96fe7eb48d178e6d6bf662f)) - by @satya164
+
 ## [7.1.20](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdevtools%407.1.19...%40react-navigation%2Fdevtools%407.1.20) (2026-12-16)
 
 **Note:** Version bump only for package @react-navigation/devtools

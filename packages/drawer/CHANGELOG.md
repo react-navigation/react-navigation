@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [7.15.0](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%407.14.7...%40react-navigation%2Fdrawer%407.15.0) (2026-12-21)
+
+### Features
+
+* expose new react-native-screens options ([22cd385](https://github.com/react-navigation/react-navigation/commit/22cd3858e0f9345c17fc1cc3621c3036b1773013)) - by @satya164
+
 ## [7.14.7](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdrawer%407.14.6...%40react-navigation%2Fdrawer%407.14.7) (2026-12-16)
 
 **Note:** Version bump only for package @react-navigation/drawer

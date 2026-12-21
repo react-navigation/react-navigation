@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [7.13.0](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fstack%407.12.4...%40react-navigation%2Fstack%407.13.0) (2026-12-21)
+
+### Bug Fixes
+
+* don't add top inset for modals ([7e6a0d1](https://github.com/react-navigation/react-navigation/commit/7e6a0d1258fafc11c14bb8d43e392136a6d4b702)) - by @
+* drop stale route keys from animation list in stack ([5c336b7](https://github.com/react-navigation/react-navigation/commit/5c336b7ff1124094364f7de7e71d580b7276ad41)) - by @satya164
+* reset inactive stack card gestures when layout direction changes ([be5476e](https://github.com/react-navigation/react-navigation/commit/be5476e8cb120eeec14f5b096ee6fdfd5cb6d272)) - by @satya164
+* update stack card animations when layout direction changes ([2dca932](https://github.com/react-navigation/react-navigation/commit/2dca9326f5aabc93847b531fd676fe171d4e49d2)), closes [#13369](https://github.com/react-navigation/react-navigation/issues/13369) - by @satya164
+
+### Features
+
+* expose new react-native-screens options ([22cd385](https://github.com/react-navigation/react-navigation/commit/22cd3858e0f9345c17fc1cc3621c3036b1773013)) - by @satya164
+
 ## [7.12.4](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fstack%407.12.3...%40react-navigation%2Fstack%407.12.4) (2026-12-16)
 
 **Note:** Version bump only for package @react-navigation/stack

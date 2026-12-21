@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [4.3.6](https://github.com/react-navigation/react-navigation/compare/react-native-tab-view%404.3.5...react-native-tab-view%404.3.6) (2026-12-21)
+
+### Bug Fixes
+
+* end tab view pager spring once the slide settles on web ([#13372](https://github.com/react-navigation/react-navigation/issues/13372)) ([8ba4812](https://github.com/react-navigation/react-navigation/commit/8ba48126b66161c411b51b94722cf51f435c815c)) - by @KJ21-ENG
+
 ## [4.3.5](https://github.com/react-navigation/react-navigation/compare/react-native-tab-view%404.3.4...react-native-tab-view%404.3.5) (2026-11-15)
 
 **Note:** Version bump only for package react-native-tab-view

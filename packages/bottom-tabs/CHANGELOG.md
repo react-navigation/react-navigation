@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [7.24.0](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fbottom-tabs%407.23.0...%40react-navigation%2Fbottom-tabs%407.24.0) (2026-12-21)
+
+### Features
+
+* expose new react-native-screens options ([22cd385](https://github.com/react-navigation/react-navigation/commit/22cd3858e0f9345c17fc1cc3621c3036b1773013)) - by @satya164
+
 # [7.23.0](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fbottom-tabs%407.22.1...%40react-navigation%2Fbottom-tabs%407.23.0) (2026-12-16)
 
 ### Bug Fixes

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.9.49](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%402.9.48...%40react-navigation%2Felements%402.9.49) (2026-12-21)
+
+### Bug Fixes
+
+* don't add top inset for modals ([7e6a0d1](https://github.com/react-navigation/react-navigation/commit/7e6a0d1258fafc11c14bb8d43e392136a6d4b702)) - by @
+
 ## [2.9.48](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%402.9.47...%40react-navigation%2Felements%402.9.48) (2026-12-16)
 
 **Note:** Version bump only for package @react-navigation/elements
