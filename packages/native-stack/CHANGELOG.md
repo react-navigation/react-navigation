@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.60](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fnative-stack%408.0.0-alpha.59...%40react-navigation%2Fnative-stack%408.0.0-alpha.60) (2026-12-15)
+
+### Bug Fixes
+
+* don't render native header items with a custom header ([5203da6](https://github.com/react-navigation/react-navigation/commit/5203da6e405528b76ed866b25df346c82cff3e27)), closes [#12061](https://github.com/react-navigation/react-navigation/issues/12061) - by @satya164
+* don't show header background if header is hidden ([#13330](https://github.com/react-navigation/react-navigation/issues/13330)) ([8cd57c7](https://github.com/react-navigation/react-navigation/commit/8cd57c777120631fc5ba82f9b7afe6dd7de2f7fe)), closes [#11347](https://github.com/react-navigation/react-navigation/issues/11347) - by @satya164
+* hide screens only below an opaque screen in native stack on web ([27176b8](https://github.com/react-navigation/react-navigation/commit/27176b82688e6e4f4fa72086bea74eac3a0c89bb)), closes [#12734](https://github.com/react-navigation/react-navigation/issues/12734) - by @satya164
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+* set native stack container background to theme background ([d897d98](https://github.com/react-navigation/react-navigation/commit/d897d983d3e7f1cde59a1c759d86c9a043bdaedf)), closes [#12957](https://github.com/react-navigation/react-navigation/issues/12957) - by @satya164
+
 # [8.0.0-alpha.59](https://github.com/react-navigation/react-navigation/compare/@react-navigation/native-stack@8.0.0-alpha.58...@react-navigation/native-stack@8.0.0-alpha.59) (2026-10-13)
 
 ### Bug Fixes

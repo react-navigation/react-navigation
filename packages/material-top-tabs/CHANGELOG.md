@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.57](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fmaterial-top-tabs%408.0.0-alpha.56...%40react-navigation%2Fmaterial-top-tabs%408.0.0-alpha.57) (2026-12-15)
+
+### Bug Fixes
+
+* pass adapter to underlying tab view in material top tabs ([1f69222](https://github.com/react-navigation/react-navigation/commit/1f69222c698a90dde20a34115f83de643645f7a2)) - by @satya164
+* use correct navigation helpers type in material top tabs ([04acbad](https://github.com/react-navigation/react-navigation/commit/04acbad4c414417f140bda119e50633d0ee3ab32)) - by @satya164
+
 # [8.0.0-alpha.56](https://github.com/react-navigation/react-navigation/compare/@react-navigation/material-top-tabs@8.0.0-alpha.55...@react-navigation/material-top-tabs@8.0.0-alpha.56) (2026-10-13)
 
 **Note:** Version bump only for package @react-navigation/material-top-tabs

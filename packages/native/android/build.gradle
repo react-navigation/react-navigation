@@ -74,19 +74,26 @@ tasks.register('copyMaterialFonts', Copy) {
     fontsConfig = materialSymbolsConfig?.get("fonts")
   }
 
-  def packageDir = projectDir.canonicalFile.parentFile
+  def packageDir = projectDir.toPath().toRealPath().toFile().parentFile
   def materialSymbolsDir = [
     new File(packageDir, "node_modules/@react-navigation/material-symbols"),
     new File(packageDir.parentFile.parentFile, "@react-navigation/material-symbols")
   ].find { it.exists() }
 
   if (materialSymbolsDir == null) {
-    materialSymbolsDir = new File(
-      providers.exec {
-        workingDir(projectDir)
-        commandLine("node", "--print", "require.resolve('@react-navigation/material-symbols/package.json')")
-      }.standardOutput.asText.get().trim()
-    ).getParentFile()
+    def resolveOutput = providers.exec {
+      workingDir(packageDir)
+      commandLine("node", "--print", "require.resolve('@react-navigation/material-symbols/package.json')")
+      ignoreExitValue = true
+    }
+
+    if (resolveOutput.result.get().exitValue != 0) {
+      throw new GradleException(
+        resolveOutput.standardError.asText.get().trim()
+      )
+    }
+
+    materialSymbolsDir = new File(resolveOutput.standardOutput.asText.get().trim()).getParentFile()
   }
 
   def assetsFontsDir = new File(materialSymbolsDir, "assets/fonts")
@@ -177,26 +184,38 @@ tasks.register('copyMaterialFonts', Copy) {
     }
   }
 
-  def assetFiles = fontFiles ? fontFiles + "MaterialSymbols.codepoints" + "MaterialSymbols.mirrored" : []
+  def dataFiles = fontFiles ? ["MaterialSymbols.codepoints", "MaterialSymbols.mirrored"] : []
 
-  if (assetFiles) {
-    from(assetsFontsDir) { include assetFiles }
+  if (fontFiles) {
+    from(assetsFontsDir) {
+      include fontFiles
+      into "fonts"
+    }
+
+    from(assetsFontsDir) {
+      include dataFiles
+      into "react-navigation"
+    }
   }
 
-  into layout.buildDirectory.dir("intermediates/react-navigation/fonts")
+  into layout.buildDirectory.dir("intermediates/react-navigation/assets")
 
   doFirst {
     if (destinationDir.exists()) {
-      def extraFiles = destinationDir.listFiles()?.findAll { file -> !assetFiles.contains(file.name) }
+      def assetPaths = fontFiles.collect { "fonts/${it}" } + dataFiles.collect { "react-navigation/${it}" }
 
-      extraFiles?.each { file -> file.delete() }
+      destinationDir.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+        if (!assetPaths.contains("${file.parentFile.name}/${file.name}")) {
+          file.delete()
+        }
+      }
     }
   }
 
   doLast {
     def digest = java.security.MessageDigest.getInstance("MD5")
 
-    assetFiles.sort().each { name ->
+    (fontFiles + dataFiles).sort().each { name ->
       def assetFile = new File(assetsFontsDir, name)
 
       if (assetFile.exists()) {
@@ -205,13 +224,13 @@ tasks.register('copyMaterialFonts', Copy) {
     }
 
     def hash = digest.digest().encodeHex().toString().take(8)
-    def hashFile = new File(destinationDir, "MaterialSymbols.hash")
+    def hashFile = new File(destinationDir, "react-navigation/MaterialSymbols.hash")
 
     hashFile.text = hash
   }
 }
 
-android.sourceSets.main.assets.srcDirs += layout.buildDirectory.dir("intermediates/react-navigation")
+android.sourceSets.main.assets.srcDirs += layout.buildDirectory.dir("intermediates/react-navigation/assets")
 
 preBuild.dependsOn(copyMaterialFonts)
 

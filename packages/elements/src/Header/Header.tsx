@@ -63,7 +63,7 @@ type Props = HeaderOptions & {
 
 const STATUS_BAR_OFFSET = Platform.select({
   // The top inset on iOS is a bit less than the status bar height
-  ios: -7,
+  ios: Platform.isTV ? 0 : -7,
   default: 0,
 });
 
@@ -86,7 +86,10 @@ const warnIfHeaderStylesDefined = (styles: Record<string, any>) => {
 const useNativeDriver = Platform.OS !== 'web';
 
 const isLiquidGlassPhone =
-  Platform.OS === 'ios' && !Platform.isPad && isLiquidGlassSupported;
+  Platform.OS === 'ios' &&
+  !Platform.isPad &&
+  !Platform.isTV &&
+  isLiquidGlassSupported;
 
 export function Header(props: Props) {
   const insets = useSafeAreaInsets();
@@ -122,6 +125,7 @@ export function Header(props: Props) {
     headerRightContainerStyle: rightContainerStyle,
     headerTitleContainerStyle: titleContainerStyle,
     headerBackButtonDisplayMode = Platform.OS !== 'ios' ||
+    Platform.isTV ||
     isLiquidGlassSupported
       ? 'minimal'
       : 'default',
@@ -251,7 +255,6 @@ export function Header(props: Props) {
   // Users can use `null` instead
   for (const [styleProp, value] of Object.entries(safeStyles)) {
     if (value === undefined) {
-      // eslint-disable-next-line @eslint-react/purity
       Reflect.deleteProperty(safeStyles, styleProp);
     }
   }

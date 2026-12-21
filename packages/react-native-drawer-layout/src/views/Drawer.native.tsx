@@ -78,9 +78,7 @@ export function Drawer({
   overlayStyle,
   overlayAccessibilityLabel,
   statusBarAnimation = 'slide',
-  swipeEnabled = Platform.OS !== 'web' &&
-    Platform.OS !== 'windows' &&
-    Platform.OS !== 'macos',
+  swipeEnabled = Platform.OS !== 'windows',
   swipeEdgeWidth = SWIPE_EDGE_WIDTH,
   swipeMinDistance = SWIPE_MIN_DISTANCE,
   swipeMinVelocity = SWIPE_MIN_VELOCITY,

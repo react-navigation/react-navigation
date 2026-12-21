@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.61](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fstack%408.0.0-alpha.60...%40react-navigation%2Fstack%408.0.0-alpha.61) (2026-12-15)
+
+### Bug Fixes
+
+* don't restore keyboard on normal back navigation ([672665a](https://github.com/react-navigation/react-navigation/commit/672665ab781e9909d10c4d809f8efee316de1742)), closes [#13358](https://github.com/react-navigation/react-navigation/issues/13358) - by @satya164
+* don't show card overlay through transparent modals ([d8d49c2](https://github.com/react-navigation/react-navigation/commit/d8d49c2202dc76a54f77b6c57359aeb46524e0fd)), closes [#11825](https://github.com/react-navigation/react-navigation/issues/11825) - by @satya164
+* ensure interpolator checks don't break due to minification ([feb7da5](https://github.com/react-navigation/react-navigation/commit/feb7da530444ff349fd02f33ba3dbd16a32376b0)) - by @satya164
+* improve JS stack animation performance ([#13338](https://github.com/react-navigation/react-navigation/issues/13338)) ([a339a03](https://github.com/react-navigation/react-navigation/commit/a339a03fce967602288f4abacd02dc5145557c44)) - by @satya164
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+* keep underlying screens visible during overlapping transitions ([5e31b0a](https://github.com/react-navigation/react-navigation/commit/5e31b0a0e0a80d89375ace102685083b5ff9cc3b)) - by @satya164
+* restore focused input after going back in stack ([cbd71f9](https://github.com/react-navigation/react-navigation/commit/cbd71f9b95a9f56f82f8bbd1864f3e7d7440c41c)), closes [#10706](https://github.com/react-navigation/react-navigation/issues/10706) - by @satya164
+* show theme background behind cards in stack ([fe8fb3f](https://github.com/react-navigation/react-navigation/commit/fe8fb3f1a1a85131e578143d4ab4c323a7c91d55)), closes [#10951](https://github.com/react-navigation/react-navigation/issues/10951) [#8734](https://github.com/react-navigation/react-navigation/issues/8734) [#9883](https://github.com/react-navigation/react-navigation/issues/9883) - by @satya164
+
 # [8.0.0-alpha.60](https://github.com/react-navigation/react-navigation/compare/@react-navigation/stack@8.0.0-alpha.59...@react-navigation/stack@8.0.0-alpha.60) (2026-10-13)
 
 ### Bug Fixes

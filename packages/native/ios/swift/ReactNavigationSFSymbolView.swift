@@ -1,39 +1,9 @@
 import UIKit
+#if SWIFT_PACKAGE
+import ReactNavigation
+#endif
 
-@objcMembers public class ReactNavigationSFSymbolViewImplProps: NSObject {
-  public var name: String?
-  public var size: CGFloat = 24
-  public var color: UIColor?
-  public var weight: Int = 0
-  public var scale: String = "medium"
-  public var renderingMode: String = "monochrome"
-  public var colorPrimary: UIColor?
-  public var colorSecondary: UIColor?
-  public var colorTertiary: UIColor?
-  public var effect: String = ""
-  public var variableValue: CGFloat = -1
-  public var variableValueMode: String = "automatic"
-  public var colorRenderingMode: String = "automatic"
-  public var effectRepeat: String = ""
-  public var effectRepeatCount: Int = 0
-  public var effectRepeatDelay: CGFloat = 0
-  public var effectSpeed: CGFloat = 1
-  public var effectScope: String = ""
-  public var effectDirection: String = ""
-  public var effectVariant: String = ""
-  public var effectAngle: CGFloat = -1
-  public var effectReversing: Bool = false
-  public var effectCumulative: Bool = false
-  public var effectInactiveLayers: String = ""
-  public var effectDrawDirection: String = ""
-  public var contentTransition: String = ""
-  public var contentTransitionSpeed: CGFloat = 1
-  public var contentTransitionVariant: String = ""
-  public var contentTransitionScope: String = ""
-  public var contentTransitionMagic: Bool = false
-}
-
-@objc public class ReactNavigationSFSymbolViewImpl: UIView {
+@objc(ReactNavigationSFSymbolViewImpl) public class ReactNavigationSFSymbolViewImpl: UIView, ReactNavigationSFSymbolViewProviding {
   private var imageView: UIImageView
 
   override init(frame: CGRect) {
@@ -94,7 +64,7 @@ import UIKit
 
         var configuration = UIImage.SymbolConfiguration(pointSize: props.size, weight: symbolWeight, scale: symbolScale)
 
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.0, tvOS 26.0, *) {
           configuration = configuration.applying(
             UIImage.SymbolConfiguration(
               variableValueMode: Self.symbolVariableValueMode(from: props.variableValueMode)
@@ -108,7 +78,7 @@ import UIKit
           )
         }
 
-        let primaryColor = props.colorPrimary ?? props.color
+        let primaryColor = props.colorPrimary
 
         switch props.renderingMode {
         case "hierarchical":
@@ -163,27 +133,8 @@ import UIKit
       }
     }
 
-    if !needsImageUpdate && props.color != oldProps.color && props.renderingMode == "monochrome" {
-      imageView.tintColor = props.colorPrimary ?? props.color
-    }
-
-    let effectChanged =
-      props.effect != oldProps.effect ||
-      props.effectRepeat != oldProps.effectRepeat ||
-      props.effectRepeatCount != oldProps.effectRepeatCount ||
-      props.effectRepeatDelay != oldProps.effectRepeatDelay ||
-      props.effectSpeed != oldProps.effectSpeed ||
-      props.effectScope != oldProps.effectScope ||
-      props.effectDirection != oldProps.effectDirection ||
-      props.effectVariant != oldProps.effectVariant ||
-      props.effectAngle != oldProps.effectAngle ||
-      props.effectReversing != oldProps.effectReversing ||
-      props.effectCumulative != oldProps.effectCumulative ||
-      props.effectInactiveLayers != oldProps.effectInactiveLayers ||
-      props.effectDrawDirection != oldProps.effectDrawDirection
-
-    if effectChanged {
-      updateEffect(props)
+    if props.effect != oldProps.effect {
+      updateEffect(props.effect)
     }
   }
 
@@ -193,14 +144,14 @@ import UIKit
       return
     }
 
-    guard animated, #available(iOS 17.0, *) else {
+    guard animated, #available(iOS 17.0, tvOS 17.0, *) else {
       imageView.image = image
       return
     }
 
-    let options = Self.contentTransitionOptions(from: props)
+    let options = Self.contentTransitionOptions(from: props.contentTransition)
 
-    switch props.contentTransition {
+    switch props.contentTransition.type {
     case "automatic":
       imageView.setSymbolImage(
         image,
@@ -211,7 +162,7 @@ import UIKit
     case "replace":
       var effect = ReplaceSymbolEffect.replace
 
-      switch props.contentTransitionVariant {
+      switch props.contentTransition.variant {
       case "upUp":
         effect = effect.upUp
       case "offUp":
@@ -220,13 +171,13 @@ import UIKit
         effect = effect.downUp
       }
 
-      if props.contentTransitionScope == "wholeSymbol" {
+      if props.contentTransition.scope == "wholeSymbol" {
         effect = effect.wholeSymbol
-      } else if props.contentTransitionScope == "byLayer" {
+      } else if props.contentTransition.scope == "byLayer" {
         effect = effect.byLayer
       }
 
-      if props.contentTransitionMagic, #available(iOS 18.0, *) {
+      if props.contentTransition.magic, #available(iOS 18.0, tvOS 18.0, *) {
         imageView.setSymbolImage(
           image,
           contentTransition: effect.magic(fallback: effect),
@@ -245,41 +196,41 @@ import UIKit
     }
   }
 
-  @available(iOS 17.0, *)
-  private static func contentTransitionOptions(from props: ReactNavigationSFSymbolViewImplProps) -> SymbolEffectOptions {
+  @available(iOS 17.0, tvOS 17.0, *)
+  private static func contentTransitionOptions(from config: ReactNavigationSFSymbolViewImplContentTransition) -> SymbolEffectOptions {
     var options: SymbolEffectOptions = .default
 
-    if props.contentTransitionSpeed != 1 {
-      options = options.speed(props.contentTransitionSpeed)
+    if config.speed > 0 && config.speed != 1 {
+      options = options.speed(config.speed)
     }
 
     return options
   }
 
-  private func updateEffect(_ props: ReactNavigationSFSymbolViewImplProps) {
-    guard #available(iOS 17.0, *) else { return }
+  private func updateEffect(_ config: ReactNavigationSFSymbolViewImplEffect) {
+    guard #available(iOS 17.0, tvOS 17.0, *) else { return }
 
     imageView.removeAllSymbolEffects()
 
-    guard !props.effect.isEmpty else { return }
+    guard config.type != "none" else { return }
 
-    let options = Self.symbolEffectOptions(from: props)
+    let options = Self.symbolEffectOptions(from: config)
 
-    switch props.effect {
+    switch config.type {
     case "bounce":
       var effect = BounceSymbolEffect.bounce
 
-      if props.effectScope == "wholeSymbol" {
+      if config.scope == "wholeSymbol" {
         effect = effect.wholeSymbol
-      } else if props.effectScope == "byLayer" {
+      } else if config.scope == "byLayer" {
         effect = effect.byLayer
       }
 
-      if props.effectDirection == "up" {
+      if config.direction == "up" {
         effect = effect.up
       }
 
-      if props.effectDirection == "down" {
+      if config.direction == "down" {
         effect = effect.down
       }
 
@@ -288,9 +239,9 @@ import UIKit
     case "pulse":
       var effect = PulseSymbolEffect.pulse
 
-      if props.effectScope == "wholeSymbol" {
+      if config.scope == "wholeSymbol" {
         effect = effect.wholeSymbol
-      } else if props.effectScope == "byLayer" {
+      } else if config.scope == "byLayer" {
         effect = effect.byLayer
       }
 
@@ -299,17 +250,17 @@ import UIKit
     case "appear":
       var effect = AppearSymbolEffect.appear
 
-      if props.effectScope == "wholeSymbol" {
+      if config.scope == "wholeSymbol" {
         effect = effect.wholeSymbol
-      } else if props.effectScope == "byLayer" {
+      } else if config.scope == "byLayer" {
         effect = effect.byLayer
       }
 
-      if props.effectDirection == "up" {
+      if config.direction == "up" {
         effect = effect.up
       }
 
-      if props.effectDirection == "down" {
+      if config.direction == "down" {
         effect = effect.down
       }
 
@@ -318,17 +269,17 @@ import UIKit
     case "disappear":
       var effect = DisappearSymbolEffect.disappear
 
-      if props.effectScope == "wholeSymbol" {
+      if config.scope == "wholeSymbol" {
         effect = effect.wholeSymbol
-      } else if props.effectScope == "byLayer" {
+      } else if config.scope == "byLayer" {
         effect = effect.byLayer
       }
 
-      if props.effectDirection == "up" {
+      if config.direction == "up" {
         effect = effect.up
       }
 
-      if props.effectDirection == "down" {
+      if config.direction == "down" {
         effect = effect.down
       }
 
@@ -337,17 +288,17 @@ import UIKit
     case "variableColor":
       var effect = VariableColorSymbolEffect.variableColor
 
-      if props.effectReversing {
-        effect = props.effectCumulative ? effect.reversing.cumulative : effect.reversing.iterative
+      if config.reversing {
+        effect = config.cumulative ? effect.reversing.cumulative : effect.reversing.iterative
       } else {
-        effect = props.effectCumulative ? effect.nonReversing.cumulative : effect.nonReversing.iterative
+        effect = config.cumulative ? effect.nonReversing.cumulative : effect.nonReversing.iterative
       }
 
-      if props.effectInactiveLayers == "hide" {
+      if config.inactiveLayers == "hide" {
         effect = effect.hideInactiveLayers
       }
 
-      if props.effectInactiveLayers == "dim" {
+      if config.inactiveLayers == "dim" {
         effect = effect.dimInactiveLayers
       }
 
@@ -356,37 +307,37 @@ import UIKit
     case "scale":
       var effect = ScaleSymbolEffect.scale
 
-      if props.effectScope == "wholeSymbol" {
+      if config.scope == "wholeSymbol" {
         effect = effect.wholeSymbol
-      } else if props.effectScope == "byLayer" {
+      } else if config.scope == "byLayer" {
         effect = effect.byLayer
       }
 
-      if props.effectDirection == "up" {
+      if config.direction == "up" {
         effect = effect.up
       }
 
-      if props.effectDirection == "down" {
+      if config.direction == "down" {
         effect = effect.down
       }
 
       imageView.addSymbolEffect(effect, options: options)
 
     case "breathe":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         var effect = BreatheSymbolEffect.breathe
 
-        if props.effectVariant == "plain" {
+        if config.variant == "plain" {
           effect = effect.plain
         }
 
-        if props.effectVariant == "pulse" {
+        if config.variant == "pulse" {
           effect = effect.pulse
         }
 
-        if props.effectScope == "wholeSymbol" {
+        if config.scope == "wholeSymbol" {
           effect = effect.wholeSymbol
-        } else if props.effectScope == "byLayer" {
+        } else if config.scope == "byLayer" {
           effect = effect.byLayer
         }
 
@@ -394,32 +345,32 @@ import UIKit
       }
 
     case "wiggle":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         var effect = WiggleSymbolEffect.wiggle
 
-        if props.effectScope == "wholeSymbol" {
+        if config.scope == "wholeSymbol" {
           effect = effect.wholeSymbol
-        } else if props.effectScope == "byLayer" {
+        } else if config.scope == "byLayer" {
           effect = effect.byLayer
         }
 
-        if props.effectAngle >= 0 {
-          effect = effect.custom(angle: Double(props.effectAngle))
-        } else if props.effectDirection == "up" {
+        if config.angleSet {
+          effect = effect.custom(angle: Double(config.angle))
+        } else if config.direction == "up" {
           effect = effect.up
-        } else if props.effectDirection == "down" {
+        } else if config.direction == "down" {
           effect = effect.down
-        } else if props.effectDirection == "left" {
+        } else if config.direction == "left" {
           effect = effect.left
-        } else if props.effectDirection == "right" {
+        } else if config.direction == "right" {
           effect = effect.right
-        } else if props.effectDirection == "forward" {
+        } else if config.direction == "forward" {
           effect = effect.forward
-        } else if props.effectDirection == "backward" {
+        } else if config.direction == "backward" {
           effect = effect.backward
-        } else if props.effectDirection == "clockwise" {
+        } else if config.direction == "clockwise" {
           effect = effect.clockwise
-        } else if props.effectDirection == "counterClockwise" {
+        } else if config.direction == "counterClockwise" {
           effect = effect.counterClockwise
         }
 
@@ -427,20 +378,20 @@ import UIKit
       }
 
     case "rotate":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         var effect = RotateSymbolEffect.rotate
 
-        if props.effectScope == "wholeSymbol" {
+        if config.scope == "wholeSymbol" {
           effect = effect.wholeSymbol
-        } else if props.effectScope == "byLayer" {
+        } else if config.scope == "byLayer" {
           effect = effect.byLayer
         }
 
-        if props.effectDirection == "clockwise" {
+        if config.direction == "clockwise" {
           effect = effect.clockwise
         }
 
-        if props.effectDirection == "counterClockwise" {
+        if config.direction == "counterClockwise" {
           effect = effect.counterClockwise
         }
 
@@ -448,14 +399,14 @@ import UIKit
       }
 
     case "drawOn":
-      if #available(iOS 26.0, *) {
+      if #available(iOS 26.0, tvOS 26.0, *) {
         var effect = DrawOnSymbolEffect.drawOn
 
-        if props.effectScope == "wholeSymbol" {
+        if config.scope == "wholeSymbol" {
           effect = effect.wholeSymbol
-        } else if props.effectScope == "individually" {
+        } else if config.scope == "individually" {
           effect = effect.individually
-        } else if props.effectScope == "byLayer" {
+        } else if config.scope == "byLayer" {
           effect = effect.byLayer
         }
 
@@ -463,22 +414,22 @@ import UIKit
       }
 
     case "drawOff":
-      if #available(iOS 26.0, *) {
+      if #available(iOS 26.0, tvOS 26.0, *) {
         var effect = DrawOffSymbolEffect.drawOff
 
-        if props.effectDrawDirection == "reversed" {
+        if config.drawDirection == "reversed" {
           effect = effect.reversed
         }
 
-        if props.effectDrawDirection == "nonReversed" {
+        if config.drawDirection == "nonReversed" {
           effect = effect.nonReversed
         }
 
-        if props.effectScope == "wholeSymbol" {
+        if config.scope == "wholeSymbol" {
           effect = effect.wholeSymbol
-        } else if props.effectScope == "individually" {
+        } else if config.scope == "individually" {
           effect = effect.individually
-        } else if props.effectScope == "byLayer" {
+        } else if config.scope == "byLayer" {
           effect = effect.byLayer
         }
 
@@ -489,13 +440,13 @@ import UIKit
     }
   }
 
-  @available(iOS 17.0, *)
-  private static func symbolEffectOptions(from props: ReactNavigationSFSymbolViewImplProps) -> SymbolEffectOptions {
+  @available(iOS 17.0, tvOS 17.0, *)
+  private static func symbolEffectOptions(from config: ReactNavigationSFSymbolViewImplEffect) -> SymbolEffectOptions {
     var options: SymbolEffectOptions = .default
 
-    switch props.effectRepeat {
+    switch config.repeat {
     case "continuous":
-      if #available(iOS 18.0, *) {
+      if #available(iOS 18.0, tvOS 18.0, *) {
         options = options.repeat(.continuous)
       } else {
         options = options.repeating
@@ -505,15 +456,15 @@ import UIKit
       options = options.nonRepeating
 
     case "periodic":
-      if #available(iOS 18.0, *) {
-        let count: Int? = props.effectRepeatCount > 0 ? props.effectRepeatCount : nil
-        let delay: Double? = props.effectRepeatDelay > 0 ? Double(props.effectRepeatDelay) : nil
+      if #available(iOS 18.0, tvOS 18.0, *) {
+        let count: Int? = config.repeatCount > 0 ? config.repeatCount : nil
+        let delay: Double? = config.repeatDelay > 0 ? Double(config.repeatDelay) : nil
 
         options = options.repeat(
           .periodic(count, delay: delay)
         )
-      } else if props.effectRepeatCount > 0 {
-        options = options.repeat(props.effectRepeatCount)
+      } else if config.repeatCount > 0 {
+        options = options.repeat(config.repeatCount)
       } else {
         options = options.repeating
       }
@@ -522,8 +473,8 @@ import UIKit
       break
     }
 
-    if props.effectSpeed != 1 {
-      options = options.speed(props.effectSpeed)
+    if config.speed > 0 && config.speed != 1 {
+      options = options.speed(config.speed)
     }
 
     return options
@@ -537,7 +488,7 @@ import UIKit
     if props.variableValue >= 0 {
       let variableValue = min(max(props.variableValue, 0), 1)
 
-      if #available(iOS 16.0, *) {
+      if #available(iOS 16.0, tvOS 16.0, *) {
         if let systemImage = UIImage(
           systemName: name,
           variableValue: Double(variableValue),
@@ -553,7 +504,7 @@ import UIKit
       ?? UIImage(named: name)?.applyingSymbolConfiguration(configuration)
   }
 
-  @available(iOS 26.0, *)
+  @available(iOS 26.0, tvOS 26.0, *)
   private static func symbolVariableValueMode(from value: String) -> UIImage.SymbolVariableValueMode {
     switch value {
     case "color": return .color
@@ -562,7 +513,7 @@ import UIKit
     }
   }
 
-  @available(iOS 26.0, *)
+  @available(iOS 26.0, tvOS 26.0, *)
   private static func symbolColorRenderingMode(from value: String) -> UIImage.SymbolColorRenderingMode {
     switch value {
     case "flat": return .flat

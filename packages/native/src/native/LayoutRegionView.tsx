@@ -6,6 +6,14 @@ import { View } from './View';
  *
  * Only supported on iOS.
  */
-export function LayoutRegionView(props: LayoutRegionViewProps) {
-  return <View {...props} />;
+export function LayoutRegionView({
+  ref,
+  style,
+  children,
+}: LayoutRegionViewProps) {
+  return (
+    <View ref={ref} style={style}>
+      {children}
+    </View>
+  );
 }

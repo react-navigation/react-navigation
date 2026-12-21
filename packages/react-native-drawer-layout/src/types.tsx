@@ -109,28 +109,28 @@ export type DrawerProps = {
   /**
    * Whether you can use swipe gestures to open or close the drawer.
    * Defaults to `true`.
-   * This is not supported on Web.
+   * This is not supported on Web and Windows.
    */
   swipeEnabled?: boolean | undefined;
 
   /**
    * How far from the edge of the screen the swipe gesture should activate.
    * Defaults to `32`.
-   * This is not supported on Web.
+   * This is not supported on Web and Windows.
    */
   swipeEdgeWidth?: number | undefined;
 
   /**
    * Minimum swipe distance that should activate opening the drawer.
    * Defaults to `60`.
-   * This is not supported on Web.
+   * This is not supported on Web and Windows.
    */
   swipeMinDistance?: number | undefined;
 
   /**
    * Minimum swipe velocity that should activate opening the drawer.
    * Defaults to `500`.
-   * This is not supported on Web.
+   * This is not supported on Web and Windows.
    */
   swipeMinVelocity?: number | undefined;
 

@@ -9,7 +9,7 @@ import * as React from 'react';
 
 import { useNavigationBuilderContext } from './NavigationBuilderContext';
 import { NavigationContext } from './NavigationProvider';
-import type { NavigationHelpers, NavigationProp } from './types';
+import type { EventMapBase, NavigationHelpers, NavigationProp } from './types';
 import type { NavigationEventEmitter } from './useEventEmitter';
 
 type Options<
@@ -55,25 +55,19 @@ type NavigationCache<
   NavigationItem<State, ScreenOptions, EventMap, ActionHelpers>
 >;
 
-/**
- * Hook to cache navigation objects for each screen in the navigator.
- * It's important to cache them to make sure navigation objects don't change between renders.
- * This lets us apply optimizations like `React.memo` to minimize re-rendering screens.
- */
-export function useNavigationCache<
+function useNavigationItemCache<
   State extends NavigationState,
   ScreenOptions extends {},
-  EventMap extends Record<string, any>,
+  EventMap extends EventMapBase,
   ActionHelpers extends Record<string, (...args: any) => void>,
 >({
-  routes,
   getState,
   navigation,
   canGoBack,
   setOptions,
   router,
   emitter,
-}: Options<State, ScreenOptions, EventMap>) {
+}: Omit<Options<State, ScreenOptions, EventMap>, 'routes'>) {
   const { withStackTrace } = useNavigationBuilderContext();
 
   const parentNavigation = React.use(NavigationContext);
@@ -81,37 +75,17 @@ export function useNavigationCache<
   // Cache object which holds navigation objects for each screen
   // We use `React.useMemo` instead of `React.useRef` coz we want to invalidate it when deps change
   // In reality, these deps will rarely change, if ever
-  const cache = React.useMemo<{
+  return React.useMemo<{
     current: NavigationCache<State, ScreenOptions, EventMap, ActionHelpers>;
     routeNames: Record<string, string>;
+    create: (
+      route: State['routes'][number]
+    ) => NavigationItem<State, ScreenOptions, EventMap, ActionHelpers>;
   }>(
-    () => ({ current: {}, routeNames: {} }),
-    // eslint-disable-next-line @eslint-react/exhaustive-deps
-    [
-      getState,
-      parentNavigation,
-      navigation,
-      canGoBack,
-      setOptions,
-      router,
-      emitter,
-      withStackTrace,
-    ]
-  );
-
-  const next = React.useMemo(() => {
-    return routes.reduce<
-      NavigationCache<State, ScreenOptions, EventMap, ActionHelpers>
-    >((acc, route) => {
-      const previous =
-        cache.routeNames[route.key] === route.name
-          ? cache.current[route.key]
-          : undefined;
-
-      if (previous) {
-        // If a cached navigation object already exists, reuse it
-        acc[route.key] = previous;
-      } else {
+    () => ({
+      current: {},
+      routeNames: {},
+      create: (route) => {
         const dispatch = (
           thunk:
             | NavigationAction
@@ -152,7 +126,12 @@ export function useNavigationCache<
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { emit, ...rest } = navigation;
 
-        acc[route.key] = {
+        const item: NavigationItem<
+          State,
+          ScreenOptions,
+          EventMap,
+          ActionHelpers
+        > = {
           ...rest,
           ...helpers,
           // FIXME: too much work to fix the types for now
@@ -163,7 +142,7 @@ export function useNavigationCache<
             if (routeName === route.name) {
               // If the passed route name is the same as the current route's name,
               // we return the cached navigation object for the route
-              return acc[route.key];
+              return item;
             }
 
             if (routeName !== undefined) {
@@ -198,22 +177,53 @@ export function useNavigationCache<
             return navigation ? navigation.isFocused() : true;
           },
         };
-      }
+
+        return item;
+      },
+    }),
+    [
+      getState,
+      parentNavigation,
+      navigation,
+      canGoBack,
+      setOptions,
+      router,
+      emitter,
+      withStackTrace,
+    ]
+  );
+}
+
+/**
+ * Hook to cache navigation objects for each screen in the navigator.
+ * It's important to cache them to make sure navigation objects don't change between renders.
+ * This lets us apply optimizations like `React.memo` to minimize re-rendering screens.
+ */
+export function useNavigationCache<
+  State extends NavigationState,
+  ScreenOptions extends {},
+  EventMap extends EventMapBase,
+  ActionHelpers extends Record<string, (...args: any) => void>,
+>({ routes, ...rest }: Options<State, ScreenOptions, EventMap>) {
+  const cache = useNavigationItemCache<
+    State,
+    ScreenOptions,
+    EventMap,
+    ActionHelpers
+  >(rest);
+
+  const next = React.useMemo(() => {
+    return routes.reduce<typeof cache.current>((acc, route) => {
+      const previous =
+        cache.routeNames[route.key] === route.name
+          ? cache.current[route.key]
+          : undefined;
+
+      acc[route.key] = previous ?? cache.create(route);
 
       return acc;
     }, {});
-  }, [
-    cache,
-    routes,
-    getState,
-    navigation,
-    canGoBack,
-    router,
-    withStackTrace,
-    emitter,
-    parentNavigation,
-    setOptions,
-  ]);
+  }, [cache, routes]);
 
   React.useInsertionEffect(() => {
     cache.current = next;

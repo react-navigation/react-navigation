@@ -13,11 +13,9 @@ jest.mock('react-native-pager-view', () => {
   const { View } = require('react-native');
 
   return class MockViewPager extends React.Component {
-    // eslint-disable-next-line @eslint-react/no-unused-class-component-members
     setPage(index: number) {
       this.selectPage(index);
     }
-    // eslint-disable-next-line @eslint-react/no-unused-class-component-members
     setPageWithoutAnimation(index: number) {
       this.selectPage(index);
     }

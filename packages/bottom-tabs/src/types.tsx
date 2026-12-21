@@ -136,18 +136,6 @@ export type TabAnimationName = 'none' | 'fade' | 'shift';
 
 type BottomTabCustomOptions = {
   /**
-   * How the screen should animate when switching tabs.
-   *
-   * Supported values:
-   * - 'none': don't animate the screen (default)
-   * - 'fade': cross-fade the screens.
-   * - 'shift': shift the screens slightly shift to left/right.
-   *
-   * Only supported with `custom` implementation.
-   */
-  animation?: TabAnimationName | undefined;
-
-  /**
    * Function which specifies interpolated styles for bottom-tab scenes.
    *
    * Only supported with `custom` implementation.
@@ -541,6 +529,22 @@ export type BottomTabNavigationOptions = {
    * Title text for the screen.
    */
   title?: string | undefined;
+
+  /**
+   * How the screen should animate when switching tabs.
+   *
+   * Supported values:
+   * - 'none': don't animate the screen
+   * - 'fade': cross-fade the screens.
+   * - 'shift': shift the screens horizontally (only supported with `custom` implementation).
+   *
+   * Defaults to:
+   * - `none` with `custom` implementation.
+   * - `fade` with `native` implementation.
+   *
+   * Only supported on iOS with `native` implementation.
+   */
+  animation?: TabAnimationName | undefined;
 
   /**
    * Title string of the tab displayed in the tab bar

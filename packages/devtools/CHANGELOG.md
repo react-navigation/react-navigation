@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.43](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fdevtools%408.0.0-alpha.42...%40react-navigation%2Fdevtools%408.0.0-alpha.43) (2026-12-15)
+
+**Note:** Version bump only for package @react-navigation/devtools
+
 # [8.0.0-alpha.42](https://github.com/react-navigation/react-navigation/compare/@react-navigation/devtools@8.0.0-alpha.41...@react-navigation/devtools@8.0.0-alpha.42) (2026-10-13)
 
 **Note:** Version bump only for package @react-navigation/devtools

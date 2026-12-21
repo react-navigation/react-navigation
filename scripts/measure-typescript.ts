@@ -4,6 +4,8 @@ import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import * as lsp from 'vscode-languageserver-protocol/node';
+
 const root = new URL('..', import.meta.url);
 
 const BENCHMARK = { depth: 10, width: 100 };
@@ -64,8 +66,8 @@ const REPORT_DELIMITER = '---';
 const HELP = `Usage: node scripts/measure-typescript.ts [baseline-ref] [--runs N] [--json]
 
 Compares \`tsc --noEmit --extendedDiagnostics\` metrics, plus editor-style
-\`tsserver\` latencies (open, hover, completion, re-check after edit), between
-the current working tree and a baseline git ref.
+language server latencies (open, hover, completion, re-check after edit),
+between the current working tree and a baseline git ref.
 
 Arguments:
   baseline-ref   Git branch, tag, or commit (default: main)
@@ -500,161 +502,113 @@ function removeBenchmark(): void {
   fs.rmSync(benchmarkFile, { force: true });
 }
 
-type ServerMessage = {
-  type?: string;
-  request_seq?: number;
-};
-
 async function measureServer(): Promise<ServerMetrics> {
-  const tsserver = new URL('node_modules/typescript/lib/tsserver.js', root);
-  const tsserverPath = fileURLToPath(tsserver);
-  const benchmarkFilePath = fileURLToPath(benchmarkFile);
-  const rootPath = fileURLToPath(root);
-
-  if (!fs.existsSync(tsserver)) {
-    throw new Error(`Couldn't find tsserver at ${tsserverPath}.`);
-  }
-
-  const lines = fs.readFileSync(benchmarkFile, 'utf-8').split('\n');
+  const tsc = fileURLToPath(new URL('node_modules/typescript/bin/tsc', root));
+  const text = fs.readFileSync(benchmarkFile, 'utf-8');
+  const lines = text.split('\n');
   const hoverText = lines.find((line) =>
     line.includes('const route = useRoute')
   );
-  const editIndex = lines.findIndex((line) => line.startsWith('const Nav0 '));
+  const completionText = lines.find((line) =>
+    line.includes('navigation.navigate(')
+  );
+  const editLine = lines.findIndex((line) => line.startsWith('const Nav0 '));
 
-  if (hoverText == null || editIndex === -1) {
+  if (hoverText == null || completionText == null || editLine === -1) {
     throw new Error(
-      "Couldn't find the tsserver anchors in the generated benchmark. " +
+      "Couldn't find the language server anchors in the generated benchmark. " +
         'The benchmark generator and measureServer have drifted apart.'
     );
   }
 
-  const hoverLine = lines.indexOf(hoverText) + 1;
-  const hoverOffset = hoverText.indexOf('route') + 1;
-  const editLine = editIndex + 1;
-
-  const server = spawn(
-    'node',
-    [tsserverPath, '--disableAutomaticTypingAcquisition'],
-    { cwd: root }
-  );
-
-  const pending = new Map<number, (message: ServerMessage) => void>();
-  let buffer = Buffer.alloc(0);
-
-  server.stdout.on('data', (chunk: Buffer) => {
-    buffer = Buffer.concat([buffer, chunk]);
-
-    for (;;) {
-      const headerEnd = buffer.indexOf('\r\n\r\n');
-
-      if (headerEnd === -1) {
-        break;
-      }
-
-      const header = buffer.subarray(0, headerEnd).toString();
-      const length = Number(header.match(/Content-Length: (\d+)/)?.[1]);
-
-      if (Number.isNaN(length)) {
-        buffer = buffer.subarray(headerEnd + 4);
-        continue;
-      }
-
-      const start = headerEnd + 4;
-      const end = start + length;
-
-      if (buffer.length < end) {
-        break;
-      }
-
-      const message: ServerMessage = JSON.parse(
-        buffer.subarray(start, end).toString()
-      );
-
-      buffer = buffer.subarray(end);
-
-      if (message.type === 'response' && message.request_seq != null) {
-        const resolve = pending.get(message.request_seq);
-
-        if (resolve) {
-          pending.delete(message.request_seq);
-          resolve(message);
-        }
-      }
-    }
+  const textDocument = { uri: benchmarkFile.href };
+  const hoverPosition = {
+    line: lines.indexOf(hoverText),
+    character: hoverText.indexOf('route'),
+  };
+  const completionPosition = {
+    line: lines.indexOf(completionText),
+    character: completionText.indexOf('navigate'),
+  };
+  const edit = { line: editLine, character: 0 };
+  const server = spawn(process.execPath, [tsc, '--lsp', '--stdio'], {
+    cwd: root,
+    stdio: ['pipe', 'pipe', 'inherit'],
+    timeout: 180000,
   });
+  const connection = lsp.createProtocolConnection(server.stdout, server.stdin);
 
-  let seq = 0;
+  server.on('exit', () => connection.dispose());
+  connection.listen();
 
-  const send = (command: string, args: object): number => {
-    seq += 1;
-    server.stdin.write(
-      `${JSON.stringify({ seq, type: 'request', command, arguments: args })}\n`
-    );
-    return seq;
-  };
-
-  const request = (command: string, args: object): Promise<ServerMessage> => {
-    const current = send(command, args);
-
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        pending.delete(current);
-        reject(new Error(`tsserver timed out waiting for '${command}'.`));
-      }, 180000);
-
-      pending.set(current, (message) => {
-        clearTimeout(timer);
-        resolve(message);
-      });
-    });
-  };
-
-  const time = async (command: string, args: object): Promise<number> => {
+  const time = async (request: () => Promise<unknown>): Promise<number> => {
     const start = performance.now();
-    await request(command, args);
+    await request();
     return performance.now() - start;
   };
 
   try {
-    send('open', {
-      file: benchmarkFilePath,
-      projectRootPath: rootPath.replace(/\/$/, ''),
+    await connection.sendRequest(lsp.InitializeRequest.type, {
+      processId: process.pid,
+      rootUri: root.href,
+      capabilities: {
+        textDocument: { diagnostic: {} },
+      },
     });
+    await connection.sendNotification(lsp.InitializedNotification.type, {});
+
+    await connection.sendNotification(
+      lsp.DidOpenTextDocumentNotification.type,
+      {
+        textDocument: {
+          ...textDocument,
+          languageId: 'typescriptreact',
+          version: 1,
+          text,
+        },
+      }
+    );
 
     await new Promise((resolve) => {
       setTimeout(resolve, 500);
     });
 
-    const openCheck = await time('semanticDiagnosticsSync', {
-      file: benchmarkFilePath,
-    });
-    const hover = await time('quickinfo', {
-      file: benchmarkFilePath,
-      line: hoverLine,
-      offset: hoverOffset,
-    });
-    const completion = await time('completionInfo', {
-      file: benchmarkFilePath,
-      line: hoverLine,
-      offset: hoverOffset,
-      triggerKind: 1,
-    });
+    const openCheck = await time(() =>
+      connection.sendRequest(lsp.DocumentDiagnosticRequest.type, {
+        textDocument,
+      })
+    );
+    const hover = await time(() =>
+      connection.sendRequest(lsp.HoverRequest.type, {
+        textDocument,
+        position: hoverPosition,
+      })
+    );
+    const completion = await time(() =>
+      connection.sendRequest(lsp.CompletionRequest.type, {
+        textDocument,
+        position: completionPosition,
+      })
+    );
 
-    send('change', {
-      file: benchmarkFilePath,
-      line: editLine,
-      offset: 1,
-      endLine: editLine,
-      endOffset: 1,
-      insertString: ' ',
-    });
-    const recheck = await time('semanticDiagnosticsSync', {
-      file: benchmarkFilePath,
-    });
+    await connection.sendNotification(
+      lsp.DidChangeTextDocumentNotification.type,
+      {
+        textDocument: { ...textDocument, version: 2 },
+        contentChanges: [{ range: { start: edit, end: edit }, text: ' ' }],
+      }
+    );
+    const recheck = await time(() =>
+      connection.sendRequest(lsp.DocumentDiagnosticRequest.type, {
+        textDocument,
+      })
+    );
+
+    await connection.sendRequest(lsp.ShutdownRequest.type);
 
     return { openCheck, hover, completion, recheck };
   } finally {
-    server.kill();
+    server.stdin.end();
   }
 }
 
@@ -671,7 +625,7 @@ async function measure(): Promise<Measurement> {
     }
 
     for (let i = 0; i < runs; i++) {
-      log(`  tsserver run ${i + 1}/${runs}...`);
+      log(`  language server run ${i + 1}/${runs}...`);
       serverResults.push(await measureServer());
     }
 
@@ -903,7 +857,7 @@ function printServerSummary(base: ServerMetrics, current: ServerMetrics): void {
     ];
   };
 
-  process.stdout.write('\n### tsserver latency\n\n');
+  process.stdout.write('\n### Language server latency\n\n');
 
   printTable([
     ['Operation', 'Baseline', 'Current', 'Δ'],

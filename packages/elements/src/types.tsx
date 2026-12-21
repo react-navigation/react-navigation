@@ -208,7 +208,7 @@ export type HeaderOptions = {
    * - "generic" – Displays one of the following depending on the available space: truncated title (e.g. 'Back') or no title (only icon).
    * - "minimal" – Always displays only the icon without a title.
    *
-   * Defaults to "default" on iOS, and "minimal" on other platforms.
+   * Defaults to "default" on iOS without liquid glass, and "minimal" otherwise.
    */
   headerBackButtonDisplayMode?: HeaderBackButtonDisplayMode | undefined;
   /**
@@ -438,7 +438,7 @@ export type HeaderBackButtonProps = Omit<HeaderButtonProps, 'children'> & {
    * - "generic" – Displays one of the following depending on the available space: truncated title (e.g. 'Back') or no title (only icon).
    * - "minimal" – Always displays only the icon without a title.
    *
-   * Defaults to "default" on iOS, and "minimal" on other platforms.
+   * Defaults to "minimal".
    */
   displayMode?: HeaderBackButtonDisplayMode | undefined;
   /**

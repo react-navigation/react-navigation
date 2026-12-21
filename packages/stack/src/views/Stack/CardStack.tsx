@@ -98,6 +98,7 @@ type Props = {
 };
 
 type State = {
+  direction: LocaleDirection;
   routes: Route<string>[];
   descriptors: StackDescriptorMap;
   scenes: (Scene & { __memo: unknown[] })[];
@@ -361,6 +362,7 @@ export class CardStack extends React.Component<Props, State> {
     state: State
   ): Partial<State> | null {
     if (
+      props.direction === state.direction &&
       props.routes === state.routes &&
       props.descriptors === state.descriptors
     ) {
@@ -372,12 +374,21 @@ export class CardStack extends React.Component<Props, State> {
       const descriptor = props.descriptors[curr.key];
       const { animation } = descriptor?.options || {};
 
+      const isInactive = isInactiveRoute(curr, props.routes);
+
+      // Recreate gesture for preloaded or retained screens when the direction changes
+      // So the animation can start from the correct distance for the new direction
+      const gesture =
+        isInactive && props.direction !== state.direction
+          ? undefined
+          : state.gestures[curr.key];
+
       acc[curr.key] =
-        state.gestures[curr.key] ||
+        gesture ||
         new Animated.Value(
           (props.openingRouteKeys.includes(curr.key) &&
             getAnimationEnabled(animation)) ||
-            isInactiveRoute(curr, props.routes)
+            isInactive
             ? getDistanceFromOptions(
                 state.layout,
                 descriptor?.options,
@@ -548,6 +559,7 @@ export class CardStack extends React.Component<Props, State> {
         },
         closing,
         __memo: [
+          isRTL,
           state.layout,
           descriptor,
           nextOptions,
@@ -571,6 +583,7 @@ export class CardStack extends React.Component<Props, State> {
     });
 
     return {
+      direction: props.direction,
       routes: props.routes,
       scenes,
       gestures,
@@ -599,6 +612,7 @@ export class CardStack extends React.Component<Props, State> {
     super(props);
 
     this.state = {
+      direction: this.props.direction,
       routes: [],
       scenes: [],
       gestures: {},

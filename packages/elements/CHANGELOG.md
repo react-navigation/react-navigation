@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.0.0-alpha.56](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Felements%403.0.0-alpha.55...%40react-navigation%2Felements%403.0.0-alpha.56) (2026-12-15)
+
+### Bug Fixes
+
+* avoid flexBasis: 0% in screen to address slowdown on safari ([486a70c](https://github.com/react-navigation/react-navigation/commit/486a70ccacc2a5618be3a250456e803e38712e5f)) - by @satya164
+* avoid window controls in JS header search bar on iPadOS ([#13313](https://github.com/react-navigation/react-navigation/issues/13313)) ([79553fb](https://github.com/react-navigation/react-navigation/commit/79553fbfb338f34c896c24a3b470bf824b32c6dc)) - by @satya164
+* improve tvOS, macOS and windows compatibility ([981a63b](https://github.com/react-navigation/react-navigation/commit/981a63bc1f5b8a3df06df171c2f84b031eaf58a1)) - by @satya164
+* make search bar in JS header on iOS 18 closer to native ([#13315](https://github.com/react-navigation/react-navigation/issues/13315)) ([5f88c35](https://github.com/react-navigation/react-navigation/commit/5f88c355db5599d7586c0a567000fdcc7febd57b)) - by @satya164
+* prevent screen content from drawing over the header ([48b4f24](https://github.com/react-navigation/react-navigation/commit/48b4f2493b9fa74ea5573f3507a1bbc55ca4a7ef)), closes [#12416](https://github.com/react-navigation/react-navigation/issues/12416) - by @satya164
+* tweak JS header to be closer to native ([372220a](https://github.com/react-navigation/react-navigation/commit/372220a580407635d7184182a19562c27a11d96c)) - by @satya164
+
+### Features
+
+* add a LiquidGlassView component to native ([#13311](https://github.com/react-navigation/react-navigation/issues/13311)) ([c848996](https://github.com/react-navigation/react-navigation/commit/c848996503420d9d796f181e7fbb7045b88b994d)) - by @satya164
+* rework CornerInset to LayoutRegionView and remove need for relayout ([#13312](https://github.com/react-navigation/react-navigation/issues/13312)) ([8a2721c](https://github.com/react-navigation/react-navigation/commit/8a2721cce1710a219e507e07bc2aae75380fd123)) - by @satya164
+
 # [3.0.0-alpha.55](https://github.com/react-navigation/react-navigation/compare/@react-navigation/elements@3.0.0-alpha.54...@react-navigation/elements@3.0.0-alpha.55) (2026-10-13)
 
 ### Bug Fixes

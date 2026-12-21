@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Platform, View, type ViewStyle } from 'react-native';
+import type { View, ViewStyle } from 'react-native';
 
 export type Props = {
   ref?: React.Ref<HTMLDivElement | React.ComponentRef<typeof View>> | undefined;
@@ -14,42 +14,29 @@ export type Props = {
 };
 
 export function Container({ ref, inert, children, style }: Props) {
-  if (Platform.OS === 'web') {
-    const { backgroundColor, flex, ...rest } = style ?? {};
-
-    return (
-      <div
-        ref={ref as React.Ref<HTMLDivElement> | undefined}
-        inert={inert}
-        aria-hidden={inert}
-        style={{
-          ...DEFAULT_STYLE,
-          // FIXME: A numeric flex shorthand uses a percentage basis in browsers.
-          // With nested containers, it slows down layout in Safari on iOS 27.
-          // So we explicitly set it to `0` without percentage, which renders 0px.
-          ...(flex !== undefined && flex > 0
-            ? { flexGrow: flex, flexShrink: 1, flexBasis: 0 }
-            : { flex }),
-          ...rest,
-          backgroundColor:
-            // In practice we only get string on web instead of OpaqueValue
-            typeof backgroundColor === 'string' ? backgroundColor : undefined,
-        }}
-      >
-        {children}
-      </div>
-    );
-  }
+  const { backgroundColor, flex, ...rest } = style ?? {};
 
   return (
-    <View
-      ref={ref as React.Ref<React.ComponentRef<typeof View>> | undefined}
+    <div
+      ref={ref as React.Ref<HTMLDivElement> | undefined}
+      inert={inert}
       aria-hidden={inert}
-      style={[{ pointerEvents: inert ? 'none' : 'box-none' }, style]}
-      collapsable={false}
+      style={{
+        ...DEFAULT_STYLE,
+        // FIXME: A numeric flex shorthand uses a percentage basis in browsers.
+        // With nested containers, it slows down layout in Safari on iOS 27.
+        // So we explicitly set it to `0` without percentage, which renders 0px.
+        ...(flex !== undefined && flex > 0
+          ? { flexGrow: flex, flexShrink: 1, flexBasis: 0 }
+          : { flex }),
+        ...rest,
+        backgroundColor:
+          // In practice we only get string on web instead of OpaqueValue
+          typeof backgroundColor === 'string' ? backgroundColor : undefined,
+      }}
     >
       {children}
-    </View>
+    </div>
   );
 }
 

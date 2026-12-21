@@ -138,6 +138,7 @@ export function BaseNavigationContainer<ParamList extends {} = RootParamList>({
         return;
       }
 
+      // oxlint-disable-next-line unicorn/error-message -- DevTools strips the bare Error header.
       const error = new Error();
 
       if (Error.captureStackTrace) {

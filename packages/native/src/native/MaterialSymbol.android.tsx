@@ -8,7 +8,7 @@ import {
 import { DEFAULT_DIRECTION } from '../constants';
 import { FONT_WEIGHTS } from './constants';
 import MaterialSymbolViewNativeComponent from './MaterialSymbolViewNativeComponent';
-import NativeMaterialSymbolModule from './NativeMaterialSymbolModule';
+import NativeReactNavigationMaterialSymbolModule from './NativeReactNavigationMaterialSymbolModule';
 import type {
   MaterialSymbolImageSourceOptions,
   MaterialSymbolOptions,
@@ -50,7 +50,7 @@ export function MaterialSymbol({
 }
 
 MaterialSymbol.isAvailable = (): boolean => {
-  return NativeMaterialSymbolModule.isAvailable();
+  return NativeReactNavigationMaterialSymbolModule.isAvailable();
 };
 
 MaterialSymbol.getImageSource = ({
@@ -70,7 +70,7 @@ MaterialSymbol.getImageSource = ({
     );
   }
 
-  const uri = NativeMaterialSymbolModule.getImageSource(
+  const uri = NativeReactNavigationMaterialSymbolModule.getImageSource(
     name,
     variant,
     typeof weight === 'string' ? FONT_WEIGHTS[weight] : weight,

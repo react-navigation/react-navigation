@@ -6,7 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
-import com.facebook.fbreact.specs.NativeMaterialSymbolModuleSpec
+import com.facebook.fbreact.specs.NativeReactNavigationMaterialSymbolModuleSpec
 import com.facebook.react.bridge.ColorPropConverter
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReadableMap
@@ -20,17 +20,17 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 class MaterialSymbolModule(reactContext: ReactApplicationContext) :
-  NativeMaterialSymbolModuleSpec(reactContext) {
+  NativeReactNavigationMaterialSymbolModuleSpec(reactContext) {
 
   companion object {
-    const val NAME = NativeMaterialSymbolModuleSpec.NAME
+    const val NAME = NativeReactNavigationMaterialSymbolModuleSpec.NAME
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val cleanedCacheDirs = ConcurrentHashMap.newKeySet<String>()
   }
 
   private val fontHash: String by lazy {
-    reactApplicationContext.assets.open("fonts/MaterialSymbols.hash").bufferedReader().readText()
+    reactApplicationContext.assets.open("react-navigation/MaterialSymbols.hash").bufferedReader().readText()
       .trim()
   }
 

@@ -24,6 +24,8 @@ const DefaultTransitionSpec = {
   damping: 500,
   mass: 3,
   overshootClamping: true,
+  restDisplacementThreshold: 10,
+  restSpeedThreshold: 10,
 };
 
 export function PanResponderAdapter({

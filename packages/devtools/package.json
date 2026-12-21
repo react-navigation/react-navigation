@@ -1,7 +1,7 @@
 {
   "name": "@react-navigation/devtools",
   "description": "Developer tools for React Navigation",
-  "version": "8.0.0-alpha.42",
+  "version": "8.0.0-alpha.43",
   "keywords": [
     "react",
     "react-native",
@@ -52,8 +52,8 @@
     "@types/react": "~19.3.0",
     "del-cli": "^8.0.1",
     "react": "19.3.0",
-    "react-native-builder-bob": "^0.44.1",
-    "typescript": "^6.0.3"
+    "react-native-builder-bob": "^0.44.2",
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": ">= 19.2.0"

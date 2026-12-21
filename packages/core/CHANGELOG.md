@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [8.0.0-alpha.42](https://github.com/react-navigation/react-navigation/compare/%40react-navigation%2Fcore%408.0.0-alpha.41...%40react-navigation%2Fcore%408.0.0-alpha.42) (2026-12-15)
+
+### Bug Fixes
+
+* fix edge cases when parsing paths for linking ([ae9183c](https://github.com/react-navigation/react-navigation/commit/ae9183c1a74fe388f1e2595c7f8356aa505d8a01)) - by @satya164
+* preserve navigation from a screen effect when navigator mount is delayed ([#13298](https://github.com/react-navigation/react-navigation/issues/13298)) ([1103516](https://github.com/react-navigation/react-navigation/commit/11035162ef46fca012e4748f89032bbdfeeff14d)) - by @kaelanvoss
+* preserve nested route types in linking configs ([3001e0c](https://github.com/react-navigation/react-navigation/commit/3001e0c4b1697068847e84166cb7764e98361cde)), closes [#12736](https://github.com/react-navigation/react-navigation/issues/12736) [#12385](https://github.com/react-navigation/react-navigation/issues/12385) [#10876](https://github.com/react-navigation/react-navigation/issues/10876) - by @satya164
+
+### Performance Improvements
+
+* derive route configs once per navigator children ([#13361](https://github.com/react-navigation/react-navigation/issues/13361)) ([8a5c8f4](https://github.com/react-navigation/react-navigation/commit/8a5c8f4040f13f8c6bd07a57f6ef40a7b0aa9b17)) - by @ziagrosvenor
+* skip configs whose static segments don't match the path ([#13348](https://github.com/react-navigation/react-navigation/issues/13348)) ([2b6f227](https://github.com/react-navigation/react-navigation/commit/2b6f22715a4d3c8609fb15d6dd63007c9afe025f)), closes [#13347](https://github.com/react-navigation/react-navigation/issues/13347) - by @twilight2294
+
 # [8.0.0-alpha.41](https://github.com/react-navigation/react-navigation/compare/@react-navigation/core@8.0.0-alpha.40...@react-navigation/core@8.0.0-alpha.41) (2026-10-13)
 
 **Note:** Version bump only for package @react-navigation/core

@@ -1,7 +1,7 @@
 {
   "name": "react-native-drawer-layout",
   "description": "Drawer component for React Native",
-  "version": "5.0.0-alpha.20",
+  "version": "5.0.0-alpha.21",
   "keywords": [
     "react-native-component",
     "react-component",
@@ -49,11 +49,11 @@
     "del-cli": "^8.0.1",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "react-native-builder-bob": "^0.44.1",
+    "react-native-builder-bob": "^0.44.2",
     "react-native-gesture-handler": "^3.5.0",
     "react-native-reanimated": "4.7.1",
     "react-native-worklets": "0.13.1",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "peerDependencies": {
     "react": ">= 19.2.0",

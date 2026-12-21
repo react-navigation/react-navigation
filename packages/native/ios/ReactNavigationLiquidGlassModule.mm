@@ -20,10 +20,10 @@ using namespace facebook::react;
     static dispatch_once_t onceToken;
 
     dispatch_once(&onceToken, ^{
-        if (@available(iOS 26.0, *)) {
+        if (@available(iOS 26.0, tvOS 26.0, *)) {
             NSDictionary *infoDictionary = NSBundle.mainBundle.infoDictionary;
 
-            if (@available(iOS 27.0, *)) {
+            if (@available(iOS 27.0, tvOS 27.0, *)) {
                 if ([infoDictionary[@"DTPlatformVersion"] integerValue] >= 27) {
                     isSupported = YES;
 

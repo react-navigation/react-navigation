@@ -142,7 +142,7 @@ type SFSymbolRenderingMode =
   | 'palette'
   | 'multicolor';
 
-export type SFSymbolEffectName =
+type SFSymbolEffectName =
   | 'bounce'
   | 'pulse'
   | 'appear'
@@ -155,9 +155,9 @@ export type SFSymbolEffectName =
   | 'drawOn'
   | 'drawOff';
 
-export type SFSymbolContentTransitionEffect = 'automatic' | 'replace';
+type SFSymbolContentTransitionEffect = 'automatic' | 'replace';
 
-export type SFSymbolEffectRepeat =
+type SFSymbolEffectRepeat =
   | 'continuous'
   | 'nonRepeating'
   | {
@@ -171,9 +171,9 @@ export type SFSymbolEffectRepeat =
       delay?: number | undefined;
     };
 
-export type SFSymbolEffectScope = 'byLayer' | 'wholeSymbol' | 'individually';
+type SFSymbolEffectScope = 'byLayer' | 'wholeSymbol' | 'individually';
 
-export type SFSymbolEffectDirection =
+type SFSymbolEffectDirection =
   | 'up'
   | 'down'
   | 'left'
@@ -183,11 +183,11 @@ export type SFSymbolEffectDirection =
   | 'clockwise'
   | 'counterClockwise';
 
-export type SFSymbolBreatheVariant = 'plain' | 'pulse';
+type SFSymbolBreatheVariant = 'plain' | 'pulse';
 
-export type SFSymbolDrawDirection = 'reversed' | 'nonReversed';
+type SFSymbolDrawDirection = 'reversed' | 'nonReversed';
 
-export type SFSymbolInactiveLayers = 'hide' | 'dim';
+type SFSymbolInactiveLayers = 'hide' | 'dim';
 
 type SFSymbolEffectBaseConfig = {
   /**
@@ -351,9 +351,9 @@ type SFSymbolEffectConfig =
   | SFSymbolDrawOffEffectConfig
   | SFSymbolVariableColorEffectConfig;
 
-export type SFSymbolContentTransitionScope = 'byLayer' | 'wholeSymbol';
+type SFSymbolContentTransitionScope = 'byLayer' | 'wholeSymbol';
 
-export type SFSymbolReplaceTransitionVariant = 'downUp' | 'upUp' | 'offUp';
+type SFSymbolReplaceTransitionVariant = 'downUp' | 'upUp' | 'offUp';
 
 type SFSymbolContentTransitionBaseConfig = {
   /**
@@ -424,10 +424,11 @@ export type SFSymbolOptions = {
   size?: number | undefined;
   /**
    * The color of the symbol.
-   * Used as the tint color in monochrome mode, and as the fallback for
-   * `colors.primary` in hierarchical and palette modes.
    *
-   * @default 'black'
+   * Used as the fallback for `colors.primary` in monochrome, hierarchical
+   * and palette modes.
+   *
+   * Defaults to the app's accent color, or system blue if accent color is not set.
    */
   color?: ColorValue | undefined;
   /**
@@ -478,12 +479,13 @@ export type SFSymbolOptions = {
    */
   renderingMode?: SFSymbolRenderingMode | undefined;
   /**
-   * The colors for non-monochrome rendering modes.
+   * The symbol's colors for each rendering mode.
+   * - `monochrome`: uses `primary` as the symbol's color.
    * - `hierarchical`: uses `primary` as the base color.
-   * - `palette`: uses `primary`, `secondary`, and `tertiary` for each layer.
-   * - `multicolor`: ignored.
+   * - `palette`: uses `primary`, `secondary`, and `tertiary` for its layers.
+   * - `multicolor`: ignores these colors.
    *
-   * Falls back to `color` for `primary` if not specified.
+   * If `primary` isn't set, the `color` prop is used for the primary color instead.
    */
   colors?:
     | {
@@ -585,13 +587,13 @@ export type ReservedRegionsViewProps = {
   ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
 };
 
-type LayoutRegionEdge = 'top' | 'bottom' | 'start' | 'end';
+type Edge = 'top' | 'bottom' | 'start' | 'end';
 
 export type LayoutRegionInsetsChangeEvent = {
   /**
    * The insets of the region for the view.
    */
-  insets: Record<LayoutRegionEdge, number>;
+  insets: Record<Edge, number>;
 };
 
 export type LayoutRegionViewProps = (
@@ -625,7 +627,7 @@ export type LayoutRegionViewProps = (
       /**
        * The edge where the bar is placed.
        */
-      onEdge: LayoutRegionEdge;
+      onEdge: Edge;
       /**
        * The size of the bar's content perpendicular to the edge.
        * e.g. the height of the content of a header on the top edge.
@@ -643,7 +645,7 @@ export type LayoutRegionViewProps = (
    * If `edges` is not specified, or a particular edge is not included in `edges`,
    * the insets for that edge are not applied as the padding.
    */
-  edges?: Partial<Record<LayoutRegionEdge, 'additive' | 'maximum'>> | undefined;
+  edges?: Partial<Record<Edge, 'additive' | 'maximum'>> | undefined;
   /**
    * Callback called with an event containing the insets of the region on measurement and changes.
    */
@@ -686,9 +688,9 @@ export type LiquidGlassViewProps = {
    */
   children?: React.ReactNode;
   /**
-   * Ref to the underlying native view or DOM element.
+   * Ref to the underlying native view.
    */
-  ref?: React.Ref<HostInstance | HTMLDivElement> | undefined;
+  ref?: React.Ref<HostInstance> | undefined;
 };
 
 export type LiquidGlassContainerViewProps = {
@@ -710,6 +712,83 @@ export type LiquidGlassContainerViewProps = {
   style?: StyleProp<ViewStyle> | undefined;
   /**
    * Glass views to render inside the container.
+   */
+  children?: React.ReactNode;
+  /**
+   * Ref to the underlying native view.
+   */
+  ref?: React.Ref<HostInstance> | undefined;
+};
+
+/**
+ * The type of insets to measure on Android:
+ * - `systemBars` - the status bar, the navigation bar, the caption bar and system overlays
+ * - `statusBars` - the status bar
+ * - `navigationBars` - the navigation bar
+ * - `captionBar` - the caption bar of the window, such as in freeform windows
+ * - `displayCutout` - the area cut out of the display, such as for the camera
+ * - `ime` - the on-screen keyboard
+ * - `systemGestures` - the areas where system gestures have priority over the gestures of the app
+ * - `mandatorySystemGestures` - the areas where system gestures always have priority
+ * - `tappableElement` - the areas where taps are handled by system UI instead of the app
+ */
+export type WindowInsetsType =
+  | 'systemBars'
+  | 'statusBars'
+  | 'navigationBars'
+  | 'captionBar'
+  | 'displayCutout'
+  | 'ime'
+  | 'systemGestures'
+  | 'mandatorySystemGestures'
+  | 'tappableElement';
+
+export type WindowInsetsChangeEvent = {
+  /**
+   * The window insets for the view.
+   */
+  insets: Record<Edge, number>;
+};
+
+export type WindowInsetsViewProps = {
+  /**
+   * The types of insets to measure.
+   *
+   * When multiple types are specified, the largest inset of the types is used on each edge.
+   */
+  types: readonly WindowInsetsType[];
+  /**
+   * Whether to measure the insets that the system bars have when visible, even while they're hidden.
+   * It can be used to prevent layout shifts when the system bars appear or disappear.
+   *
+   * This option has no effect on `ime` insets.
+   *
+   * @default false
+   */
+  ignoreVisibility?: boolean | undefined;
+  /**
+   * The edges to apply the window insets to as padding, and how they're combined with the padding from `style`:
+   * - `additive` - the inset is added to the padding from `style`
+   * - `maximum` - the larger of the inset and the padding from `style` is used
+   *
+   * Non-numeric values for padding (such as percentages) are treated as 0 when there's an inset.
+   *
+   * If `edges` is not specified, or a particular edge is not included in `edges`,
+   * the insets for that edge are not applied as the padding.
+   */
+  edges?: Partial<Record<Edge, 'additive' | 'maximum'>> | undefined;
+  /**
+   * Callback called with an event containing the window insets on measurement and changes.
+   */
+  onInsetsChange?:
+    | ((event: NativeSyntheticEvent<WindowInsetsChangeEvent>) => void)
+    | undefined;
+  /**
+   * Style object for the view.
+   */
+  style?: (React.CSSProperties & ViewStyle) | undefined;
+  /**
+   * Content to lay out inside the view.
    */
   children?: React.ReactNode;
   /**

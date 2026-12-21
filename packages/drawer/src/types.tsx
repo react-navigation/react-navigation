@@ -179,13 +179,13 @@ export type DrawerNavigationOptions = HeaderOptions & {
   /**
    * Whether you can use swipe gestures to open or close the drawer.
    * Defaults to `true`.
-   * Not supported on Web.
+   * Not supported on Web and Windows.
    */
   swipeEnabled?: boolean | undefined;
 
   /**
    * How far from the edge of the screen the swipe gesture should activate.
-   * Not supported on Web.
+   * Not supported on Web and Windows.
    */
   swipeEdgeWidth?: number | undefined;
 

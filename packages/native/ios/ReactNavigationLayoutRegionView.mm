@@ -1,8 +1,6 @@
-#if __has_include("ReactNavigation/ReactNavigation-Swift.h")
-#import "ReactNavigation/ReactNavigation-Swift.h"
-#else
-#import "ReactNavigation-Swift.h"
-#endif
+#import "ReactNavigation.h"
+
+#include "../cpp/ReactNavigationInsetsPadding.h"
 
 #import <React/RCTComponentEvent.h>
 #import <React/RCTConstants.h>
@@ -25,102 +23,40 @@ namespace {
 constexpr char LayoutRegionViewComponentName[] = "ReactNavigationLayoutRegionView";
 
 struct LayoutRegionState {
-  Float top{0};
-  Float bottom{0};
-  Float start{0};
-  Float end{0};
-  bool isRTL{false};
+    Float top{0};
+    Float bottom{0};
+    Float start{0};
+    Float end{0};
+    bool isRTL{false};
 
-  bool operator==(const LayoutRegionState &) const = default;
+    bool operator==(const LayoutRegionState &) const = default;
 };
 
-yoga::Style::Length firstDefined(std::initializer_list<yoga::Style::Length> lengths) {
-  for (const auto &length : lengths) {
-    if (length.isDefined()) {
-      return length;
-    }
-  }
-
-  return yoga::StyleLength::undefined();
-}
-
 class LayoutRegionShadowNode final : public ConcreteViewShadowNode<
-                                         LayoutRegionViewComponentName,
-                                         ReactNavigationLayoutRegionViewProps,
-                                         ReactNavigationLayoutRegionViewEventEmitter,
-                                         LayoutRegionState> {
- public:
-  using ConcreteViewShadowNode::ConcreteViewShadowNode;
+    LayoutRegionViewComponentName,
+    ReactNavigationLayoutRegionViewProps,
+    ReactNavigationLayoutRegionViewEventEmitter,
+    LayoutRegionState> {
+public:
+    using ConcreteViewShadowNode::ConcreteViewShadowNode;
 
-  void adjustLayoutWithState() {
-    ensureUnsealed();
+    void adjustLayoutWithState() {
+        ensureUnsealed();
 
-    const auto &props = getConcreteProps();
-    const auto &style = props.yogaStyle;
-    const auto &state = getStateData();
+        RCTI18nUtil *i18nUtil = [RCTI18nUtil sharedInstance];
 
-    yoga::Style newStyle = yogaNode_.style();
-
-    newStyle.setPadding(yoga::Edge::Top, firstDefined({style.padding(yoga::Edge::Top), props.paddingBlockStart}));
-    newStyle.setPadding(yoga::Edge::Bottom, firstDefined({style.padding(yoga::Edge::Bottom), props.paddingBlockEnd}));
-    newStyle.setPadding(yoga::Edge::Start, firstDefined({props.paddingInlineStart, style.padding(yoga::Edge::Start)}));
-    newStyle.setPadding(yoga::Edge::End, firstDefined({props.paddingInlineEnd, style.padding(yoga::Edge::End)}));
-    newStyle.setPadding(yoga::Edge::Left, style.padding(yoga::Edge::Left));
-    newStyle.setPadding(yoga::Edge::Right, style.padding(yoga::Edge::Right));
-
-    RCTI18nUtil *i18nUtil = [RCTI18nUtil sharedInstance];
-
-    if ([i18nUtil isRTL] && [i18nUtil doLeftAndRightSwapInRTL]) {
-      for (const auto &[side, edge] : {std::pair{yoga::Edge::Left, yoga::Edge::Start}, std::pair{yoga::Edge::Right, yoga::Edge::End}}) {
-        if (newStyle.padding(side).isDefined()) {
-          newStyle.setPadding(edge, newStyle.padding(side));
-          newStyle.setPadding(side, yoga::StyleLength::undefined());
-        }
-      }
+        reactnavigation::applyInsetsPadding(yogaNode_, getConcreteProps(), getStateData(), [i18nUtil isRTL] && [i18nUtil doLeftAndRightSwapInRTL]);
     }
-
-    auto applyInset = [&](yoga::Edge edge, auto mode, Float inset, std::initializer_list<yoga::Style::Length> paddings) {
-      using Mode = decltype(mode);
-
-      if (mode == Mode::Off || inset == 0) {
-        return;
-      }
-
-      auto padding = firstDefined(paddings);
-
-      // We can't combine percentages with the inset before layout, so we treat them as 0
-      Float value = padding.isPoints() ? padding.value().unwrap() : 0;
-
-      newStyle.setPadding(edge, yoga::StyleLength::points(mode == Mode::Maximum ? std::max(value, inset) : value + inset));
-    };
-
-    auto startSide = state.isRTL ? yoga::Edge::Right : yoga::Edge::Left;
-    auto endSide = state.isRTL ? yoga::Edge::Left : yoga::Edge::Right;
-
-    auto vertical = newStyle.padding(yoga::Edge::Vertical);
-    auto horizontal = newStyle.padding(yoga::Edge::Horizontal);
-    auto all = newStyle.padding(yoga::Edge::All);
-
-    applyInset(yoga::Edge::Top, props.edges.top, state.top, {newStyle.padding(yoga::Edge::Top), vertical, all});
-    applyInset(yoga::Edge::Bottom, props.edges.bottom, state.bottom, {newStyle.padding(yoga::Edge::Bottom), vertical, all});
-    applyInset(yoga::Edge::Start, props.edges.start, state.start, {newStyle.padding(yoga::Edge::Start), newStyle.padding(startSide), horizontal, all});
-    applyInset(yoga::Edge::End, props.edges.end, state.end, {newStyle.padding(yoga::Edge::End), newStyle.padding(endSide), horizontal, all});
-
-    if (newStyle != yogaNode_.style()) {
-      yogaNode_.setStyle(newStyle);
-      yogaNode_.setDirty(true);
-    }
-  }
 };
 
 class LayoutRegionComponentDescriptor final : public ConcreteComponentDescriptor<LayoutRegionShadowNode> {
-  using ConcreteComponentDescriptor::ConcreteComponentDescriptor;
+    using ConcreteComponentDescriptor::ConcreteComponentDescriptor;
 
-  void adopt(ShadowNode &shadowNode) const override {
-    static_cast<LayoutRegionShadowNode &>(shadowNode).adjustLayoutWithState();
+    void adopt(ShadowNode &shadowNode) const override {
+        static_cast<LayoutRegionShadowNode &>(shadowNode).adjustLayoutWithState();
 
-    ConcreteComponentDescriptor::adopt(shadowNode);
-  }
+        ConcreteComponentDescriptor::adopt(shadowNode);
+    }
 };
 
 } // namespace
@@ -129,15 +65,18 @@ class LayoutRegionComponentDescriptor final : public ConcreteComponentDescriptor
 
 using namespace facebook::react;
 
+@interface ReactNavigationLayoutRegionViewImpl : NSObject <ReactNavigationLayoutRegionViewProviding>
+@end
+
 @interface ReactNavigationLayoutRegionView : RCTViewComponentView <ReactNavigationLayoutRegionViewImplDelegate, RCTMountingTransactionObserving>
 @end
 
 @implementation ReactNavigationLayoutRegionView {
-  ReactNavigationLayoutRegionViewImpl * _impl;
-  LayoutRegionShadowNode::ConcreteState::Shared _state;
-  std::optional<LayoutRegionState> _measuredState;
-  std::optional<LayoutRegionState> _committedState;
-  std::optional<LayoutRegionState> _sentState;
+    ReactNavigationLayoutRegionViewImpl *_impl;
+    LayoutRegionShadowNode::ConcreteState::Shared _state;
+    std::optional<LayoutRegionState> _measuredState;
+    std::optional<LayoutRegionState> _committedState;
+    std::optional<LayoutRegionState> _sentState;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -147,25 +86,25 @@ using namespace facebook::react;
 
 - (instancetype)initWithFrame:(CGRect)frame
 {
-  if (self = [super initWithFrame:frame]) {
-    // FIXME:
-    // In debug builds, we get a crash in RCTViewComponentView if `_props` is still a plain `ViewProps` on the first update
-    // So we start with the default props of our own props type
-    static const auto defaultProps = std::make_shared<const ReactNavigationLayoutRegionViewProps>();
+    if (self = [super initWithFrame:frame]) {
+        // FIXME:
+        // In debug builds, we get a crash in RCTViewComponentView if `_props` is still a plain `ViewProps` on the first update
+        // So we start with the default props of our own props type
+        static const auto defaultProps = std::make_shared<const ReactNavigationLayoutRegionViewProps>();
 
-    _props = defaultProps;
+        _props = defaultProps;
 
-    _impl = [[ReactNavigationLayoutRegionViewImpl alloc] initWithView:self];
-  }
+        _impl = [[ReactNavigationLayoutRegionViewImpl alloc] initWithView:self];
+    }
 
-  return self;
+    return self;
 }
 
 - (void)didMoveToWindow
 {
-  [super didMoveToWindow];
+    [super didMoveToWindow];
 
-  [_impl didMoveToWindow];
+    [_impl didMoveToWindow];
 }
 
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
@@ -208,10 +147,10 @@ using namespace facebook::react;
     [self sendInsetsChangeIfNeeded];
 }
 
-- (UIViewLayoutRegion *)barLayoutRegionOnEdge:(NSDirectionalRectEdge)edge extent:(CGFloat)extent API_AVAILABLE(ios(26.0))
+- (UIViewLayoutRegion *)barLayoutRegionOnEdge:(NSDirectionalRectEdge)edge extent:(CGFloat)extent API_AVAILABLE(ios(26.0), tvos(26.0))
 {
-#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
-    if (@available(iOS 27.1, *)) {
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100 || __TV_OS_VERSION_MAX_ALLOWED >= 270100
+    if (@available(iOS 27.1, tvOS 27.1, *)) {
         return [UIViewLayoutRegion layoutRegionForBarOnDirectionalEdge:edge extent:extent];
     }
 #endif

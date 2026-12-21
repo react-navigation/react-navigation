@@ -130,6 +130,7 @@ const isCompact = ({
   if (
     Platform.OS === 'ios' &&
     !Platform.isPad &&
+    !Platform.isTV &&
     isLandscape &&
     horizontalLabels
   ) {
@@ -276,7 +277,7 @@ export function BottomTabBar({ state, navigation, descriptors, style }: Props) {
         }
       });
     } else {
-      // eslint-disable-next-line @eslint-react/set-state-in-effect
+      // oxlint-disable-next-line react/set-state-in-effect
       setIsTabBarHidden(true);
 
       const animate =
@@ -669,6 +670,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 0,
     borderRightWidth: 0,
     elevation: 0,
+    zIndex: 1,
   },
   bottomContent: {
     flex: 1,

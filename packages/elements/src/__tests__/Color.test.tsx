@@ -4,10 +4,10 @@ import { afterEach, describe, expect, jest, test } from '@jest/globals';
 import { Platform } from 'react-native';
 
 import { Color } from '../Color';
-import { DynamicColorIOS, PlatformColor } from '../PlatformColor';
+import { DynamicColor, PlatformColor } from '../PlatformColor';
 
 jest.mock('../PlatformColor', () => ({
-  DynamicColorIOS: jest.fn((dynamic: { light: unknown; dark: unknown }) => ({
+  DynamicColor: jest.fn((dynamic: { light: unknown; dark: unknown }) => ({
     dynamic,
   })),
   PlatformColor: jest.fn((color: string) => {
@@ -524,19 +524,21 @@ describe('foreground color', () => {
   test('returns matching iOS dynamic foreground colors', () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
 
-    assert(DynamicColorIOS);
+    assert(DynamicColor);
 
     expect(
       Color.foreground(
-        DynamicColorIOS({
+        DynamicColor({
           light: '#ffffff',
           dark: '#000000',
         })
       )
     ).toEqual(
-      DynamicColorIOS({
+      DynamicColor({
         light: 'hsl(0, 0%, 29%)',
         dark: '#fff',
+        highContrastLight: 'hsl(0, 0%, 29%)',
+        highContrastDark: '#fff',
       })
     );
   });
