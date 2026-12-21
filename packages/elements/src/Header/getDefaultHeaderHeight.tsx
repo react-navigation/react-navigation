@@ -1,4 +1,4 @@
-import { PixelRatio, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import type { Layout } from '../types';
 
@@ -10,10 +10,18 @@ export function getDefaultHeaderHeight(
   let headerHeight;
 
   // On models with Dynamic Island the status bar height is smaller than the safe area top inset.
-  const hasDynamicIsland = Platform.OS === 'ios' && topInset > 50;
-  const statusBarHeight = hasDynamicIsland
-    ? topInset - (5 + 1 / PixelRatio.get())
-    : topInset;
+  const hasDynamicIsland =
+    Platform.OS === 'ios' && !Platform.isTV && topInset > 50;
+
+  // On the first models with Dynamic Island, the top inset is rounded by iOS.
+  // So we need to tweak the offset we add.
+  const hasOriginalDynamicIsland = hasDynamicIsland && topInset === 59;
+
+  const dynamicIslandOffset = hasDynamicIsland
+    ? 5 + (hasOriginalDynamicIsland ? 1 : 2) / 3
+    : 0;
+
+  const statusBarHeight = Math.max(topInset - dynamicIslandOffset, 0);
 
   const isLandscape = layout.width > layout.height;
 

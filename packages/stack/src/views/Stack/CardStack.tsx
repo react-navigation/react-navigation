@@ -174,8 +174,14 @@ const getHeaderHeights = (
   previous: Record<string, number>
 ) => {
   return scenes.reduce<Record<string, number>>((acc, curr, index) => {
+    const interpolationIndex = getInterpolationIndex(scenes, index);
+    const isModal =
+      curr.descriptor.options.headerMode === 'float'
+        ? isParentModal
+        : getIsModal(curr, interpolationIndex, isParentModal);
+
     const {
-      headerStatusBarHeight = isParentHeaderShown ? 0 : insets.top,
+      headerStatusBarHeight = isModal || isParentHeaderShown ? 0 : insets.top,
       headerStyle,
     } = curr.descriptor.options;
 
@@ -185,9 +191,6 @@ const getHeaderHeights = (
       style != null && 'height' in style && typeof style.height === 'number'
         ? style.height
         : previous[curr.route.key];
-
-    const interpolationIndex = getInterpolationIndex(scenes, index);
-    const isModal = getIsModal(curr, interpolationIndex, isParentModal);
 
     acc[curr.route.key] =
       typeof height === 'number'
