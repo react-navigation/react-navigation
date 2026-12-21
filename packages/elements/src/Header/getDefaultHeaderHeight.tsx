@@ -1,4 +1,4 @@
-import { PixelRatio, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { isLiquidGlassSupported } from '../LiquidGlassView';
 import { BUTTON_SIZE } from './HeaderButton';
@@ -47,10 +47,16 @@ export function getDefaultHeaderHeight({
   // On models with Dynamic Island the status bar height is smaller than the safe area top inset.
   const hasDynamicIsland =
     Platform.OS === 'ios' && !Platform.isTV && topInset > 50;
-  const statusBarHeight = Math.max(
-    topInset - (hasDynamicIsland ? 5 + 1 / PixelRatio.get() : 0),
-    0
-  );
+
+  // On the first models with Dynamic Island, the top inset is rounded by iOS.
+  // So we need to tweak the offset we add.
+  const hasOriginalDynamicIsland = hasDynamicIsland && topInset === 59;
+
+  const dynamicIslandOffset = hasDynamicIsland
+    ? 5 + (hasOriginalDynamicIsland ? 1 : 2) / 3
+    : 0;
+
+  const statusBarHeight = Math.max(topInset - dynamicIslandOffset, 0);
 
   if (Platform.OS === 'ios') {
     if (Platform.isPad || Platform.isTV) {
