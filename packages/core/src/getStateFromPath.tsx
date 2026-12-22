@@ -65,7 +65,6 @@ type RoutePatternPart =
       type: 'static';
       segment: string;
       rank: number;
-      pattern: string;
     }
   | {
       type: 'param';
@@ -651,9 +650,13 @@ const matchAgainstConfig = (
   config: RouteConfig,
   configsByScreen: Record<string, RouteConfig[]>
 ) => {
-  if (!config.regex) {
+  if (!config.parts.length) {
     return undefined;
   }
+
+  // Creating the regex for every config upfront is slow, especially on Hermes which compiles it on creation
+  // Most configs never get here for a given path, so we only create the regex when it's needed
+  config.regex ??= createPathRegex(config.parts);
 
   const match = remaining.match(config.regex);
 
@@ -822,7 +825,6 @@ const getRoutePatternParts = (
       type: 'static',
       segment: part.segment,
       rank,
-      pattern: getStaticSegmentPattern(part.segment),
     };
   });
 
@@ -956,6 +958,57 @@ const setupNormalizedConfigs = (
   routeNames.pop();
 };
 
+const createPathRegex = (parts: RoutePatternPart[]) => {
+  let regexString = '^(';
+  let index = 0;
+
+  for (const part of parts) {
+    if (part.type === 'param') {
+      // A custom regex may not match the percent-encoded form of the value
+      // So also accept segments containing an encoded character and validate them after decoding
+      let reg = '[^/]+';
+
+      if (part.pattern) {
+        const encodedReg = `(?=[^/]*%[0-9A-F]{2})[^/]+`;
+
+        if (part.repeat) {
+          // We don't limit a repeated param's pattern to a single segment here,
+          // since doing it for every segment gets slow for long paths
+          // Instead, we check each segment against the pattern after matching
+          reg = `(?:${encodedReg})|(?![^/]*%[0-9A-F]{2})(?:${part.pattern})`;
+        } else {
+          const rest = `${REST_GROUP_PREFIX}${index}`;
+
+          // A custom regex can match `/`, but a param should only match a single segment
+          // So we capture the rest of the path after the segment in a lookahead,
+          // and require the same text right after the pattern's match
+          reg = `(?=[^/]+(?<${rest}>\\/[\\s\\S]*)$)(?:${part.pattern})(?=\\k<${rest}>$)|${encodedReg}`;
+        }
+      }
+
+      if (part.repeat) {
+        const repeatedReg = `(?:(?:${reg})\\/)+`;
+
+        regexString += `(?<${PARAM_GROUP_PREFIX}${index}>${repeatedReg})${
+          part.repeat === 'zero-or-more' ? '?' : ''
+        }`;
+      } else {
+        regexString += `(((?<${PARAM_GROUP_PREFIX}${index}>${reg})\\/)${part.optional ? '?' : ''})`;
+      }
+    } else if (part.type === 'wildcard') {
+      regexString += `.*\\/`;
+    } else {
+      regexString += `${getStaticSegmentPattern(part.segment)}\\/`;
+    }
+
+    index++;
+  }
+
+  regexString += ')$';
+
+  return new RegExp(regexString);
+};
+
 const createConfigItem = (
   screen: string,
   routeNames: string[],
@@ -964,74 +1017,26 @@ const createConfigItem = (
   hasNestedScreens = false,
   shared = false
 ): RouteConfig => {
-  let regex: RegExp | undefined;
-
   const segments: string[] = [];
   const params: RouteConfig['params'] = [];
   const pathParamNames = new Set<string>();
 
-  if (parts.length) {
-    let regexString = '^(';
-    let index = 0;
+  for (const [index, part] of parts.entries()) {
+    segments.push(part.segment);
 
-    for (const part of parts) {
-      segments.push(part.segment);
+    if (part.type === 'param') {
+      params.push({
+        index,
+        screen: part.screen,
+        name: part.name,
+        regex: part.regex,
+        ...(part.repeat ? { repeat: part.repeat } : {}),
+      });
 
-      if (part.type === 'param') {
-        // A custom regex may not match the percent-encoded form of the value
-        // So also accept segments containing an encoded character and validate them after decoding
-        let reg = '[^/]+';
-
-        if (part.pattern) {
-          const encodedReg = `(?=[^/]*%[0-9A-F]{2})[^/]+`;
-
-          if (part.repeat) {
-            // We don't limit a repeated param's pattern to a single segment here,
-            // since doing it for every segment gets slow for long paths
-            // Instead, we check each segment against the pattern after matching
-            reg = `(?:${encodedReg})|(?![^/]*%[0-9A-F]{2})(?:${part.pattern})`;
-          } else {
-            const rest = `${REST_GROUP_PREFIX}${index}`;
-
-            // A custom regex can match `/`, but a param should only match a single segment
-            // So we capture the rest of the path after the segment in a lookahead,
-            // and require the same text right after the pattern's match
-            reg = `(?=[^/]+(?<${rest}>\\/[\\s\\S]*)$)(?:${part.pattern})(?=\\k<${rest}>$)|${encodedReg}`;
-          }
-        }
-
-        if (part.repeat) {
-          const repeatedReg = `(?:(?:${reg})\\/)+`;
-
-          regexString += `(?<${PARAM_GROUP_PREFIX}${index}>${repeatedReg})${
-            part.repeat === 'zero-or-more' ? '?' : ''
-          }`;
-        } else {
-          regexString += `(((?<${PARAM_GROUP_PREFIX}${index}>${reg})\\/)${part.optional ? '?' : ''})`;
-        }
-
-        params.push({
-          index,
-          screen: part.screen,
-          name: part.name,
-          regex: part.regex,
-          ...(part.repeat ? { repeat: part.repeat } : {}),
-        });
-
-        if (part.screen === screen) {
-          pathParamNames.add(part.name);
-        }
-      } else if (part.type === 'wildcard') {
-        regexString += `.*\\/`;
-      } else {
-        regexString += `${part.pattern}\\/`;
+      if (part.screen === screen) {
+        pathParamNames.add(part.name);
       }
-
-      index++;
     }
-
-    regexString += ')$';
-    regex = new RegExp(regexString);
   }
 
   const pattern = segments.join('/');
@@ -1039,7 +1044,6 @@ const createConfigItem = (
   return {
     screen,
     order: 0,
-    regex,
     pattern,
     segments,
     parts,
