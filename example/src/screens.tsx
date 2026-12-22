@@ -15,6 +15,7 @@ import { ComponentsReservedRegionsView } from './Screens/ComponentsReservedRegio
 import { ComponentsSFSymbols } from './Screens/ComponentsSFSymbols';
 import { ComponentsWindowInsetsView } from './Screens/ComponentsWindowInsetsView';
 import { DrawerMasterDetail } from './Screens/DrawerMasterDetail';
+import { DrawerMaterialTopTabs } from './Screens/DrawerMaterialTopTabs';
 import { LibrariesDrawerLayout } from './Screens/LibrariesDrawerLayout';
 import { LibrariesTabView } from './Screens/LibrariesTabView';
 import { Loaders } from './Screens/Loaders';
@@ -71,6 +72,7 @@ export const SCREENS = {
   BottomTabsFullHistory,
   BottomTabsPreloadFlow,
   DrawerMasterDetail,
+  DrawerMaterialTopTabs,
   MaterialTopTabsBasic,
   LibrariesDrawerLayout,
   LibrariesTabView,
