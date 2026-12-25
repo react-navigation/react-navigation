@@ -66,6 +66,13 @@ function NativeStackViewContent({
       const currentState = navigation.getState();
       const index = currentState.routes.findIndex((route) => route.key === key);
 
+      // Retained and preloaded routes aren't in the native stack
+      if (index > currentState.index) {
+        return;
+      }
+
+      dispatch({ type: 'ADD_NATIVELY_DISMISSED_ROUTE', key });
+
       // The route can be already removed in JS, e.g. if it was popped while user swiped back
       // In this case, native dismissal finishes the pop, so it doesn't need to be rendered anymore
       if (index === -1) {
@@ -73,17 +80,6 @@ function NativeStackViewContent({
 
         return;
       }
-
-      if (index > currentState.index) {
-        return;
-      }
-
-      dispatch({
-        type: 'ADD_NATIVELY_DISMISSED_ROUTES',
-        keys: currentState.routes
-          .slice(index, currentState.index + 1)
-          .map((route) => route.key),
-      });
 
       navigation.dispatch({
         ...StackActions.dismiss(),

@@ -66,9 +66,9 @@ export type NativeStackViewStateAction =
     }
   | { type: 'SYNC_DESCRIPTORS'; descriptors: NativeStackDescriptorMap }
   | { type: 'REMOVE_POPPED_ROUTE'; key: string }
-  | { type: 'ADD_NATIVELY_DISMISSED_ROUTES'; keys: string[] };
+  | { type: 'ADD_NATIVELY_DISMISSED_ROUTE'; key: string };
 
-export function reducer(
+function reducer(
   state: NativeStackViewState,
   action: NativeStackViewStateAction
 ): NativeStackViewState {
@@ -236,9 +236,12 @@ export function reducer(
       };
     }
 
-    case 'ADD_NATIVELY_DISMISSED_ROUTES': {
+    case 'ADD_NATIVELY_DISMISSED_ROUTE': {
       if (
-        action.keys.every((key) => state.nativelyDismissedRouteKeys.has(key))
+        state.nativelyDismissedRouteKeys.has(action.key) ||
+        // Popped routes are removed directly, so there's nothing to track
+        // Otherwise the key would be used if the route is added back later
+        state.poppedByKey.has(action.key)
       ) {
         return state;
       }
@@ -247,7 +250,7 @@ export function reducer(
         ...state,
         nativelyDismissedRouteKeys: new Set([
           ...state.nativelyDismissedRouteKeys,
-          ...action.keys,
+          action.key,
         ]),
       };
     }
