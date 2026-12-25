@@ -263,7 +263,7 @@ export function BottomTabViewNative({
       }
     }
 
-    if (actionOrigin === 'programmatic-js' || focusedRouteKey === route.key) {
+    if (actionOrigin === 'programmaticJs' || focusedRouteKey === route.key) {
       dispatch({
         type: 'CONFIRM_STATE',
         confirmed,
@@ -765,6 +765,9 @@ const TabScene = React.memo(function TabScene({
       preventNativeSelection={tabBarSelectionEnabled === false}
       badgeValue={tabBarBadge?.toString()}
       title={tabTitle}
+      // FIXME: `animation` is available in `react-native-screens` 4.31.0, but not in 5.0.0-beta.2.
+      // It's ignored until a 5.0.0 release includes it, and this can be removed after updating.
+      // @ts-expect-error: the prop is missing in the types for 5.0.0-beta.2
       animation={animation === 'none' ? 'none' : 'default'}
       style={{ backgroundColor: colors.background }}
       specialEffects={{
