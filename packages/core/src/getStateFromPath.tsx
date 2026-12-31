@@ -236,6 +236,9 @@ export function getStateFromPath<ParamList extends {}>(
 
   const screens = options?.screens;
 
+  // The fragment (e.g. `#top` in `myapp://user/42#top`) is not part of the path or the query
+  const pathWithoutFragment = path.replace(/#.*$/, '');
+
   // When a matched config is shared, the same pattern can resolve to multiple branches
   // pick the one that best matches the current navigation state
   const resolveSharedConfig = (config: RouteConfig) => {
@@ -250,7 +253,7 @@ export function getStateFromPath<ParamList extends {}>(
     return config;
   };
 
-  let remaining = path
+  let remaining = pathWithoutFragment
     .replace(/\/+/g, '/') // Replace multiple slash (//) with single ones
     .replace(/^\//, '') // Remove extra leading slash
     .replace(/\?.*$/, '') // Remove query params which we will handle later
@@ -287,7 +290,11 @@ export function getStateFromPath<ParamList extends {}>(
     }
 
     if (routes.length) {
-      return createNestedStateObject(path, routes, initialRoutes);
+      return createNestedStateObject(
+        pathWithoutFragment,
+        routes,
+        initialRoutes
+      );
     }
 
     return undefined;
@@ -304,7 +311,7 @@ export function getStateFromPath<ParamList extends {}>(
       const config = resolveSharedConfig(match);
 
       const state = createNestedStateObject(
-        path,
+        pathWithoutFragment,
         config.routeNames.map((name) => ({ name })),
         initialRoutes,
         config
@@ -337,7 +344,7 @@ export function getStateFromPath<ParamList extends {}>(
         }
 
         const state = createNestedStateObject(
-          path,
+          pathWithoutFragment,
           selectedRoutes,
           initialRoutes,
           selectedConfig
@@ -397,7 +404,7 @@ export function getStateFromPath<ParamList extends {}>(
     }
 
     const state = createNestedStateObject(
-      path,
+      pathWithoutFragment,
       selectedRoutes,
       initialRoutes,
       selectedConfig

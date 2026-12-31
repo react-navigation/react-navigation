@@ -5986,3 +5986,46 @@ test('supports named capture groups in repeated custom regex params', () => {
     ],
   });
 });
+
+test('ignores the fragment of the path', () => {
+  const config = {
+    screens: {
+      Home: '',
+      Search: 'search',
+      Profile: 'user/:id',
+    },
+  };
+
+  expect(getStateFromPath<object>('/user/42#top', config)).toEqual({
+    routes: [{ name: 'Profile', params: { id: '42' }, path: '/user/42' }],
+  });
+
+  expect(getStateFromPath<object>('/search#results', config)).toEqual({
+    routes: [{ name: 'Search', path: '/search' }],
+  });
+
+  expect(getStateFromPath<object>('/search?q=react#results', config)).toEqual({
+    routes: [
+      { name: 'Search', params: { q: 'react' }, path: '/search?q=react' },
+    ],
+  });
+
+  expect(getStateFromPath<object>('/#top', config)).toEqual({
+    routes: [{ name: 'Home', path: '' }],
+  });
+
+  expect(getStateFromPath<object>('/search?q=a%23b', config)).toEqual({
+    routes: [{ name: 'Search', params: { q: 'a#b' }, path: '/search?q=a%23b' }],
+  });
+});
+
+test('ignores the fragment of the path without a config', () => {
+  expect(getStateFromPath<object>('/foo/bar#baz')).toEqual({
+    routes: [
+      {
+        name: 'foo',
+        state: { routes: [{ name: 'bar', path: '/foo/bar' }] },
+      },
+    ],
+  });
+});
